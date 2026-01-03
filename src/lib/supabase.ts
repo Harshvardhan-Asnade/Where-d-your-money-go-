@@ -8,4 +8,6 @@ if (!supabaseUrl || !supabaseAnonKey) {
     console.error('Missing Supabase environment variables');
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+import { Database } from '../types/supabase';
+
+export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);

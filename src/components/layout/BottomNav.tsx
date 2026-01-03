@@ -30,7 +30,7 @@ export const BottomNav = ({ activeTab, onTabChange, isHidden = false, hasFAB = f
             "fixed bottom-6 h-20 bg-[#0D3E36] rounded-[2.5rem] shadow-2xl z-50 flex items-center justify-between px-6 border border-[#FFFFFF]/10",
             hasFAB
               ? "left-6 right-[7.5rem] md:left-1/2 md:-translate-x-[60px] md:w-[20rem]" // With FAB: leave space on right
-              : "left-6 right-6 md:left-1/2 md:-translate-x-1/2 md:w-[20rem]" // No FAB: full width
+              : "left-6 right-6 md:left-1/2 md:-translate-x-1/2 md:w-[24rem]" // No FAB: expanded width
           )}
           role="navigation"
           aria-label="Main navigation"
