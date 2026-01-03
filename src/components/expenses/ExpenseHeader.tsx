@@ -1,4 +1,4 @@
-import { Menu, Eye, MoreHorizontal, Plus, BarChart3 } from 'lucide-react';
+import { Eye, MoreHorizontal, Plus, BarChart3 } from 'lucide-react';
 import { months } from '@/data/mockData';
 import { motion, useSpring, useTransform } from 'framer-motion';
 import { useEffect } from 'react';
@@ -37,9 +37,7 @@ export const ExpenseHeader = ({
     <header className="pt-6 pb-2 px-6">
       {/* Top Bar */}
       <div className="flex items-center justify-between mb-8">
-        <button className="p-2 -ml-2 text-primary">
-          <Menu className="w-8 h-8" strokeWidth={2.5} />
-        </button>
+        <span className="text-2xl font-bold text-primary tracking-tight">GrowTrack</span>
 
         <div className="flex items-center gap-4">
           <button className="text-primary">
