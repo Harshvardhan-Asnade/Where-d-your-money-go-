@@ -7,9 +7,10 @@ import { motion } from 'framer-motion';
 interface TransactionListProps {
   transactions: Transaction[];
   onAddClick: () => void;
+  onTransactionClick: (transaction: Transaction) => void;
 }
 
-export const TransactionList = ({ transactions, onAddClick }: TransactionListProps) => {
+export const TransactionList = ({ transactions, onAddClick, onTransactionClick }: TransactionListProps) => {
 
   const groupedTransactions = useMemo(() => {
     const groups: Record<string, Transaction[]> = {};
@@ -57,7 +58,11 @@ export const TransactionList = ({ transactions, onAddClick }: TransactionListPro
             {/* Items */}
             <div className="px-4 space-y-4">
               {items.map((transaction) => (
-                <TransactionItem key={transaction.id} transaction={transaction} />
+                <TransactionItem
+                  key={transaction.id}
+                  transaction={transaction}
+                  onClick={() => onTransactionClick(transaction)}
+                />
               ))}
             </div>
           </motion.div>

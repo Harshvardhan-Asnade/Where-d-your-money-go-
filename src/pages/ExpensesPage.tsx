@@ -1,16 +1,20 @@
-
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ExpenseHeader } from '@/components/expenses/ExpenseHeader';
 import { TransactionList } from '@/components/expenses/TransactionList';
 import { FloatingActionButton } from '@/components/expenses/FloatingActionButton';
 import { AddTransactionModal } from '@/components/expenses/AddTransactionModal';
+import { TransactionDetailModal } from '@/components/expenses/TransactionDetailModal';
 import { api } from '@/lib/api';
 import { Transaction } from '@/types/expense';
 import { toast } from 'sonner';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export const ExpensesPage = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+    const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
+
     const queryClient = useQueryClient();
 
     const { data: transactions = [], isLoading } = useQuery({
@@ -30,6 +34,31 @@ export const ExpensesPage = () => {
         },
     });
 
+    const updateTransactionMutation = useMutation({
+        mutationFn: ({ id, updates }: { id: string; updates: Partial<Transaction> }) =>
+            api.updateTransaction(id, updates),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['transactions'] });
+            toast.success('Transaction updated successfully');
+            setIsDetailModalOpen(false);
+        },
+        onError: (error: any) => {
+            toast.error(error.message || 'Failed to update transaction');
+        },
+    });
+
+    const deleteTransactionMutation = useMutation({
+        mutationFn: api.deleteTransaction,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['transactions'] });
+            toast.success('Transaction deleted');
+            setIsDetailModalOpen(false);
+        },
+        onError: (error: any) => {
+            toast.error(error.message || 'Failed to delete transaction');
+        },
+    });
+
     const handleAddTransaction = (newTransaction: Omit<Transaction, 'id' | 'date' | 'emoji'>) => {
         // Generate emoji based on category (simplified logic, ideally use an API or map)
         const categoryEmojiMap: Record<string, string> = {
@@ -38,6 +67,7 @@ export const ExpensesPage = () => {
             'Transport': '🚗',
             'Shopping': '🛒',
             'Entertainment': '🎬',
+            'Subscription': '📅'
         };
 
         createTransactionMutation.mutate({
@@ -45,6 +75,19 @@ export const ExpensesPage = () => {
             date: new Date().toISOString().split('T')[0], // Today's date
             emoji: categoryEmojiMap[newTransaction.category] || '💰',
         });
+    };
+
+    const handleTransactionClick = (transaction: Transaction) => {
+        setSelectedTransaction(transaction);
+        setIsDetailModalOpen(true);
+    };
+
+    const handleUpdateTransaction = (id: string, updates: Partial<Transaction>) => {
+        updateTransactionMutation.mutate({ id, updates });
+    };
+
+    const handleDeleteTransaction = (id: string) => {
+        deleteTransactionMutation.mutate(id);
     };
 
     const calculateBalance = () => {
@@ -77,11 +120,16 @@ export const ExpensesPage = () => {
 
             <div className="bg-background rounded-t-[32px] -mt-6 relative z-10 pt-6 min-h-[500px]">
                 {isLoading ? (
-                    <div className="flex justify-center p-8 text-muted-foreground">Loading transactions...</div>
+                    <div className="px-6 space-y-4 pt-4">
+                        {[1, 2, 3, 4].map((i) => (
+                            <Skeleton key={i} className="h-20 w-full rounded-[32px]" />
+                        ))}
+                    </div>
                 ) : (
                     <TransactionList
                         transactions={transactions}
                         onAddClick={() => setIsModalOpen(true)}
+                        onTransactionClick={handleTransactionClick}
                     />
                 )}
             </div>
@@ -92,6 +140,14 @@ export const ExpensesPage = () => {
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
                 onAdd={handleAddTransaction}
+            />
+
+            <TransactionDetailModal
+                isOpen={isDetailModalOpen}
+                onClose={() => setIsDetailModalOpen(false)}
+                transaction={selectedTransaction}
+                onUpdate={handleUpdateTransaction}
+                onDelete={handleDeleteTransaction}
             />
         </div>
     );

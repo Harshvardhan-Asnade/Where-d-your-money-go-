@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 
 interface TransactionItemProps {
   transaction: Transaction;
+  onClick?: () => void;
 }
 
 // Logic to get styles based on category/type
@@ -62,7 +63,7 @@ const getIcon = (category: string) => {
   }
 }
 
-export const TransactionItem = ({ transaction }: TransactionItemProps) => {
+export const TransactionItem = ({ transaction, onClick }: TransactionItemProps) => {
   const styles = getStyle(transaction);
   const Icon = getIcon(transaction.category);
 
@@ -80,6 +81,7 @@ export const TransactionItem = ({ transaction }: TransactionItemProps) => {
     <motion.div
       variants={itemVariants}
       whileTap={{ scale: 0.98 }}
+      onClick={onClick}
       className={cn(
         "rounded-[32px] p-5 flex items-center gap-5 cursor-pointer shadow-sm transition-colors duration-300",
         styles.bg

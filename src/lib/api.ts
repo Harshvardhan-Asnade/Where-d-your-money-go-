@@ -47,6 +47,23 @@ export const api = {
         return data;
     },
 
+    updateTransaction: async (id: string, updates: Partial<Transaction>) => {
+        const { error } = await supabase
+            .from('transactions')
+            .update({
+                title: updates.title,
+                amount: updates.amount,
+                date: updates.date,
+                type: updates.type,
+                category: updates.category,
+                emoji: updates.emoji,
+                person: updates.person,
+            })
+            .eq('id', id);
+
+        if (error) throw error;
+    },
+
     deleteTransaction: async (id: string) => {
         const { error } = await supabase.from('transactions').delete().eq('id', id);
         if (error) throw error;
