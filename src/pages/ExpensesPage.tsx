@@ -130,6 +130,7 @@ export const ExpensesPage = () => {
                         transactions={transactions}
                         onAddClick={() => setIsModalOpen(true)}
                         onTransactionClick={handleTransactionClick}
+                        onDeleteTransaction={handleDeleteTransaction}
                     />
                 )}
             </div>

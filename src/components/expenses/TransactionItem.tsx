@@ -1,11 +1,14 @@
 import { Transaction } from '@/types/expense';
-import { Car, Briefcase, Coffee, ShoppingBag, Clapperboard, DollarSign } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Car, Briefcase, Coffee, ShoppingBag, Clapperboard, DollarSign, Pencil, Trash2 } from 'lucide-react';
+import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { useState } from 'react';
 
 interface TransactionItemProps {
   transaction: Transaction;
   onClick?: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
 }
 
 // Logic to get styles based on category/type
@@ -63,9 +66,21 @@ const getIcon = (category: string) => {
   }
 }
 
-export const TransactionItem = ({ transaction, onClick }: TransactionItemProps) => {
+export const TransactionItem = ({ transaction, onClick, onEdit, onDelete }: TransactionItemProps) => {
   const styles = getStyle(transaction);
   const Icon = getIcon(transaction.category);
+  const [isRevealed, setIsRevealed] = useState(false);
+
+  const x = useMotionValue(0);
+  const opacity = useTransform(x, [-100, 0], [1, 0]);
+
+  const handleDragEnd = (_event: any, info: any) => {
+    if (info.offset.x < -50) {
+      setIsRevealed(true);
+    } else {
+      setIsRevealed(false);
+    }
+  };
 
   const itemVariants = {
     hidden: { opacity: 0, y: 20, scale: 0.95 },
@@ -78,43 +93,82 @@ export const TransactionItem = ({ transaction, onClick }: TransactionItemProps) 
   };
 
   return (
-    <motion.div
-      variants={itemVariants}
-      whileTap={{ scale: 0.98 }}
-      onClick={onClick}
-      className={cn(
-        "rounded-[32px] p-5 flex items-center gap-5 cursor-pointer shadow-sm transition-colors duration-300",
-        styles.bg
-      )}
-    >
-      {/* Icon */}
-      <div className={cn(
-        "w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0 text-xl",
-        styles.iconBg,
-        styles.iconColor
-      )}>
-        <Icon className="w-7 h-7" strokeWidth={2} />
-      </div>
+    <div className="relative overflow-hidden rounded-[32px]">
+      {/* Action Buttons */}
+      <motion.div
+        className="absolute right-0 top-0 bottom-0 flex items-center gap-0 z-0"
+        style={{ opacity }}
+      >
+        <motion.button
+          onClick={(e) => {
+            e.stopPropagation();
+            onEdit?.();
+            setIsRevealed(false);
+          }}
+          className="h-full px-8 bg-blue-500 flex items-center justify-center text-white transition-colors hover:bg-blue-600"
+          whileTap={{ scale: 0.95 }}
+        >
+          <Pencil className="w-6 h-6" />
+        </motion.button>
+        <motion.button
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete?.();
+            setIsRevealed(false);
+          }}
+          className="h-full px-8 bg-red-500 flex items-center justify-center text-white transition-colors hover:bg-red-600 rounded-r-[32px]"
+          whileTap={{ scale: 0.95 }}
+        >
+          <Trash2 className="w-6 h-6" />
+        </motion.button>
+      </motion.div>
 
-      {/* Details */}
-      <div className="flex-1 min-w-0">
-        <p className={cn("font-bold text-lg leading-tight", styles.iconColor)}>
-          {transaction.title}
-        </p>
-        <p className="text-sm font-medium text-muted-foreground mt-0.5 opacity-80">
-          {transaction.category} • {transaction.date.split('T')[1]?.slice(0, 5) || "10:00 AM"}
-        </p>
-      </div>
-
-      {/* Amount */}
-      <div className="text-right flex-shrink-0">
-        <p className={cn(
-          "font-bold text-2xl tracking-tight",
-          styles.amountColor
+      {/* Swipeable Transaction Card */}
+      <motion.div
+        variants={itemVariants}
+        drag="x"
+        dragConstraints={{ left: -160, right: 0 }}
+        dragElastic={0.1}
+        onDragEnd={handleDragEnd}
+        style={{ x }}
+        animate={{ x: isRevealed ? -160 : 0 }}
+        transition={{ type: "spring", stiffness: 300, damping: 25 }}
+        whileTap={{ scale: 0.98 }}
+        onClick={onClick}
+        className={cn(
+          "rounded-[32px] p-5 flex items-center gap-5 cursor-pointer shadow-sm transition-colors duration-300 relative z-10",
+          styles.bg
+        )}
+      >
+        {/* Icon */}
+        <div className={cn(
+          "w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0 text-xl",
+          styles.iconBg,
+          styles.iconColor
         )}>
-          {transaction.type === 'expense' ? '-' : '+'} ₹{Math.abs(transaction.amount)}
-        </p>
-      </div>
-    </motion.div>
+          <Icon className="w-7 h-7" strokeWidth={2} />
+        </div>
+
+        {/* Details */}
+        <div className="flex-1 min-w-0">
+          <p className={cn("font-bold text-lg leading-tight", styles.iconColor)}>
+            {transaction.title}
+          </p>
+          <p className="text-sm font-medium text-muted-foreground mt-0.5 opacity-80">
+            {transaction.category} • {transaction.date.split('T')[1]?.slice(0, 5) || "10:00 AM"}
+          </p>
+        </div>
+
+        {/* Amount */}
+        <div className="text-right flex-shrink-0">
+          <p className={cn(
+            "font-bold text-2xl tracking-tight",
+            styles.amountColor
+          )}>
+            {transaction.type === 'expense' ? '-' : '+'} ₹{Math.abs(transaction.amount)}
+          </p>
+        </div>
+      </motion.div>
+    </div>
   );
 };

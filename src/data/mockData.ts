@@ -1,11 +1,31 @@
 import { Transaction, Category, Goal } from '@/types/expense';
 
 export const categories: Category[] = [
-  { id: '1', name: 'Food', emoji: '🍽️', color: 'category-food' },
-  { id: '2', name: 'Work', emoji: '💼', color: 'category-work' },
-  { id: '3', name: 'Transport', emoji: '🚗', color: 'category-transport' },
-  { id: '4', name: 'Shopping', emoji: '🛒', color: 'category-shopping' },
-  { id: '5', name: 'Entertainment', emoji: '🎬', color: 'category-entertainment' },
+  { id: '1', name: 'Clothes', emoji: '👕', color: 'category-clothes' },
+  { id: '2', name: 'Papa', emoji: '📈', color: 'category-papa' },
+  { id: '3', name: 'Accommodation', emoji: '🛏️', color: 'category-accommodation' },
+  { id: '4', name: 'Apple Pay', emoji: '💳', color: 'category-applepay' },
+  { id: '5', name: 'Business', emoji: '💼', color: 'category-business' },
+  { id: '6', name: 'Car Wash', emoji: '🚗', color: 'category-carwash' },
+  { id: '7', name: 'Education', emoji: '🎓', color: 'category-education' },
+  { id: '8', name: 'Entertainment', emoji: '🎬', color: 'category-entertainment' },
+  { id: '9', name: 'Fitness', emoji: '💪', color: 'category-fitness' },
+  { id: '10', name: 'Food', emoji: '🍽️', color: 'category-food' },
+  { id: '11', name: 'Fuel', emoji: '⛽', color: 'category-fuel' },
+  { id: '12', name: 'Gas', emoji: '💧', color: 'category-gas' },
+  { id: '13', name: 'Gift', emoji: '🎁', color: 'category-gift' },
+  { id: '14', name: 'Health', emoji: '❄️', color: 'category-health' },
+  { id: '15', name: 'Home', emoji: '🏠', color: 'category-home' },
+  { id: '16', name: 'Investment', emoji: '📊', color: 'category-investment' },
+  { id: '17', name: 'Other', emoji: '⋯', color: 'category-other' },
+  { id: '18', name: 'Personal', emoji: '✂️', color: 'category-personal' },
+  { id: '19', name: 'Refund', emoji: '🔄', color: 'category-refund' },
+  { id: '20', name: 'Salary', emoji: '💰', color: 'category-salary' },
+  { id: '21', name: 'Shopping', emoji: '🛒', color: 'category-shopping' },
+  { id: '22', name: 'Transport', emoji: '🚌', color: 'category-transport' },
+  { id: '23', name: 'Travel', emoji: '✈️', color: 'category-travel' },
+  { id: '24', name: 'Utilities', emoji: '⚡', color: 'category-utilities' },
+  { id: '25', name: 'Work', emoji: '🔧', color: 'category-work' },
 ];
 
 export const mockTransactions: Transaction[] = [

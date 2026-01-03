@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { categories } from '@/data/mockData';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
+import { CategorySelectionModal } from './CategorySelectionModal';
+import { categories } from '@/data/mockData';
 
 interface AddTransactionModalProps {
   isOpen: boolean;
@@ -13,6 +14,7 @@ interface AddTransactionModalProps {
     category: string;
     amount: number;
     type: 'expense' | 'income' | 'loan';
+    hint?: string;
   }) => void;
 }
 
@@ -22,6 +24,8 @@ export const AddTransactionModal = ({ isOpen, onClose, onAdd }: AddTransactionMo
   const [category, setCategory] = useState('Food');
   const [amount, setAmount] = useState('');
   const [type, setType] = useState<'expense' | 'income' | 'loan'>('expense');
+  const [hint, setHint] = useState('');
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
   const handleSubmit = () => {
     if (!title || !person || !amount) return;
@@ -32,12 +36,14 @@ export const AddTransactionModal = ({ isOpen, onClose, onAdd }: AddTransactionMo
       category,
       amount: parseFloat(amount),
       type,
+      hint: hint || undefined,
     });
 
     setTitle('');
     setPerson('');
     setCategory('Food');
     setAmount('');
+    setHint('');
     onClose();
   };
 
@@ -115,15 +121,15 @@ export const AddTransactionModal = ({ isOpen, onClose, onAdd }: AddTransactionMo
                 </button>
               </div>
 
-              {/* Title */}
+              {/* Description */}
               <div>
-                <label className="text-sm text-foreground/80 pl-1">Title</label>
+                <label className="text-sm text-foreground/80 pl-1 font-semibold">Description</label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g., Groceries"
-                  className="w-full mt-1 p-4 bg-muted/50 rounded-2xl outline-none focus:ring-2 focus:ring-primary transition-all"
+                  placeholder="What did you spend on?"
+                  className="w-full mt-1 p-4 bg-muted/50 rounded-2xl outline-none focus:ring-2 focus:ring-primary transition-all text-base"
                 />
               </div>
 
@@ -141,38 +147,42 @@ export const AddTransactionModal = ({ isOpen, onClose, onAdd }: AddTransactionMo
 
               {/* Category */}
               <div>
-                <label className="text-sm text-foreground/80 pl-1">Category</label>
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat.id}
-                      onClick={() => setCategory(cat.name)}
-                      className={cn(
-                        "px-4 py-2 rounded-xl text-sm font-medium transition-all active:scale-95",
-                        category === cat.name
-                          ? "bg-primary text-primary-foreground shadow-md"
-                          : "bg-muted/50 text-foreground hover:bg-muted"
-                      )}
-                    >
-                      {cat.emoji} {cat.name}
-                    </button>
-                  ))}
-                </div>
+                <label className="text-sm text-foreground/80 pl-1 font-semibold">Category</label>
+                <button
+                  type="button"
+                  onClick={() => setIsCategoryModalOpen(true)}
+                  className="w-full mt-1 p-4 bg-muted/50 rounded-2xl outline-none focus:ring-2 focus:ring-primary transition-all text-left flex items-center gap-3"
+                >
+                  <span className="text-2xl">{category ? categories.find(c => c.name === category)?.emoji : '📁'}</span>
+                  <span className="text-base text-foreground">{category || 'Select category'}</span>
+                </button>
               </div>
 
               {/* Amount */}
               <div>
-                <label className="text-sm text-foreground/80 pl-1">Amount</label>
+                <label className="text-sm text-foreground/80 pl-1 font-semibold">Amount</label>
                 <div className="flex items-center gap-2 mt-1 p-4 bg-muted/50 rounded-2xl focus-within:ring-2 focus-within:ring-primary transition-all">
                   <span className="text-2xl font-medium text-foreground">₹</span>
                   <input
                     type="number"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    placeholder="0"
+                    placeholder="0.00"
                     className="flex-1 bg-transparent outline-none text-2xl font-medium"
                   />
                 </div>
+              </div>
+
+              {/* Hint */}
+              <div>
+                <label className="text-sm text-foreground/80 pl-1 font-semibold">Hint <span className="text-muted-foreground font-normal">(optional)</span></label>
+                <input
+                  type="text"
+                  value={hint}
+                  onChange={(e) => setHint(e.target.value)}
+                  placeholder="Add a note or context..."
+                  className="w-full mt-1 p-4 bg-muted/50 rounded-2xl outline-none focus:ring-2 focus:ring-primary transition-all text-base"
+                />
               </div>
 
               {/* Submit Button */}
@@ -184,6 +194,14 @@ export const AddTransactionModal = ({ isOpen, onClose, onAdd }: AddTransactionMo
               </button>
             </div>
           </motion.div>
+
+          {/* Category Selection Modal */}
+          <CategorySelectionModal
+            isOpen={isCategoryModalOpen}
+            onClose={() => setIsCategoryModalOpen(false)}
+            onSelect={setCategory}
+            selectedCategory={category}
+          />
         </>
       )}
     </AnimatePresence>

@@ -8,9 +8,10 @@ interface TransactionListProps {
   transactions: Transaction[];
   onAddClick: () => void;
   onTransactionClick: (transaction: Transaction) => void;
+  onDeleteTransaction: (id: string) => void;
 }
 
-export const TransactionList = ({ transactions, onAddClick, onTransactionClick }: TransactionListProps) => {
+export const TransactionList = ({ transactions, onAddClick, onTransactionClick, onDeleteTransaction }: TransactionListProps) => {
 
   const groupedTransactions = useMemo(() => {
     const groups: Record<string, Transaction[]> = {};
@@ -62,6 +63,8 @@ export const TransactionList = ({ transactions, onAddClick, onTransactionClick }
                   key={transaction.id}
                   transaction={transaction}
                   onClick={() => onTransactionClick(transaction)}
+                  onEdit={() => onTransactionClick(transaction)}
+                  onDelete={() => onDeleteTransaction(transaction.id)}
                 />
               ))}
             </div>
