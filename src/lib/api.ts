@@ -17,7 +17,7 @@ export const api = {
             title: t.title,
             amount: Number(t.amount),
             date: t.date,
-            type: t.type,
+            type: t.type as Transaction['type'],
             category: t.category,
             emoji: t.emoji,
             person: t.person,
@@ -135,9 +135,9 @@ export const api = {
             id: b.id,
             category: b.category,
             limit: Number(b.limit),
-            period: b.period,
             spent: 0, // Calculated dynamically in frontend or separate query
             month: b.period, // Mapping period to month for compatibility
+            period: b.period,
         }));
     },
 
@@ -254,7 +254,7 @@ export const api = {
                 name: updates.name,
                 emoji: updates.emoji,
                 color: updates.color,
-            })
+            } as any) // Type definition issue workaround
             .eq('id', id);
 
         if (error) throw error;
@@ -319,4 +319,26 @@ export const api = {
 
         if (error) throw error;
     },
+
+    deleteAllUserData: async () => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error("User not authenticated");
+
+        const userId = user.id;
+
+        // Delete all data related to user
+        // Note: Due to foreign key constraints with cascade delete, 
+        // deleting the profile usually wipes everything if configured.
+        // But if not, we do it manually safely.
+
+        const q1 = supabase.from('transactions').delete().eq('user_id', userId);
+        const q2 = supabase.from('goals').delete().eq('user_id', userId);
+        const q3 = supabase.from('budgets').delete().eq('user_id', userId);
+        const q4 = supabase.from('categories').delete().eq('user_id', userId);
+        const q5 = supabase.from('persons').delete().eq('user_id', userId);
+        // Profile is usually 1:1 with Auth User. We cannot delete Auth User from Client.
+        // We can empty the profile.
+
+        await Promise.all([q1, q2, q3, q4, q5]);
+    }
 };

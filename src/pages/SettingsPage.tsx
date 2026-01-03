@@ -22,12 +22,22 @@ import { toast } from 'sonner';
 import { CategoryManagementModal } from '@/components/settings/CategoryManagementModal';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { useLanguage } from '@/context/LanguageContext';
+import { useCurrency, CurrencyCode } from '@/context/CurrencyContext';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export const SettingsPage = () => {
   const [dailyReminders, setDailyReminders] = useState(true);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const { signOut, user, profilePhoto, displayName } = useAuth();
   const navigate = useNavigate();
+  const { language, setLanguage, t } = useLanguage();
+  const { currency, setCurrency, availableCurrencies } = useCurrency();
 
   const { data: transactions = [] } = useQuery({
     queryKey: ['transactions'],
@@ -78,6 +88,42 @@ export const SettingsPage = () => {
     }
   };
 
+  const handleDeleteAccount = async () => {
+    if (window.confirm("Are you SURE you want to delete your account? This will wipe ALL your transactions, goals, and budgets. This action CANNOT be undone.")) {
+      try {
+        await api.deleteAllUserData();
+        await signOut();
+        toast.success("Account data deleted and signed out.");
+        navigate('/auth');
+      } catch (error: any) {
+        toast.error("Failed to delete account data: " + error.message);
+      }
+    }
+  }
+
+  const handleReminderToggle = async (checked: boolean) => {
+    setDailyReminders(checked);
+    if (checked) {
+      if (!("Notification" in window)) {
+        toast.error("This browser does not support desktop notification");
+        return;
+      }
+
+      let permission = Notification.permission;
+      if (permission !== "granted") {
+        permission = await Notification.requestPermission();
+      }
+
+      if (permission === "granted") {
+        toast.success("Reminders enabled! We'll notify you daily.");
+        new Notification("Reminder Enabled", { body: "We will remind you to track your expenses!" });
+      } else {
+        toast.error("Permission denied for notifications");
+        setDailyReminders(false);
+      }
+    }
+  }
+
   // Get user's initials for avatar fallback
   const getUserInitials = () => {
     if (displayName) {
@@ -101,7 +147,7 @@ export const SettingsPage = () => {
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-xl font-bold">Settings</h1>
+        <h1 className="text-xl font-bold">{t('settings')}</h1>
       </div>
 
       {/* Profile Section */}
@@ -136,7 +182,7 @@ export const SettingsPage = () => {
       {/* Account Section */}
       <div className="px-4 mb-6">
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
-          Account
+          {t('account')}
         </h3>
         <div className="bg-card rounded-2xl card-shadow overflow-hidden">
           <div className="flex items-center px-5 py-4 hover:bg-muted/30 transition-all cursor-pointer">
@@ -144,7 +190,7 @@ export const SettingsPage = () => {
               <Mail className="w-5 h-5 text-primary" />
             </div>
             <div className="flex-1">
-              <p className="font-medium text-sm">Email</p>
+              <p className="font-medium text-sm">{t('email')}</p>
               <p className="text-xs text-muted-foreground">{user?.email || 'user@example.com'}</p>
             </div>
           </div>
@@ -154,7 +200,7 @@ export const SettingsPage = () => {
       {/* Data & Preferences Section */}
       <div className="px-4 mb-6">
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
-          Preferences
+          {t('preferences')}
         </h3>
         <div className="bg-card rounded-2xl card-shadow overflow-hidden">
           <button
@@ -164,23 +210,30 @@ export const SettingsPage = () => {
             <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center mr-4">
               <Download className="w-5 h-5 text-blue-600" />
             </div>
-            <span className="flex-1 text-left font-medium text-sm">Export Data</span>
+            <span className="flex-1 text-left font-medium text-sm">{t('export_data')}</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
 
-          <button
-            onClick={() => toast.info("Multi-language support coming soon!")}
-            className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
-          >
-            <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center mr-4">
-              <Globe className="w-5 h-5 text-purple-600" />
-            </div>
-            <div className="flex-1 text-left">
-              <p className="font-medium text-sm">Language</p>
-              <p className="text-xs text-muted-foreground">English</p>
-            </div>
-            <ChevronRight className="w-5 h-5 text-muted-foreground" />
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
+              >
+                <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center mr-4">
+                  <Globe className="w-5 h-5 text-purple-600" />
+                </div>
+                <div className="flex-1 text-left">
+                  <p className="font-medium text-sm">{t('language')}</p>
+                  <p className="text-xs text-muted-foreground">{language === 'en' ? 'English' : 'Hindi'}</p>
+                </div>
+                <ChevronRight className="w-5 h-5 text-muted-foreground" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={() => setLanguage('en')}>English</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setLanguage('hi')}>Hindi (हिंदी)</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <button
             onClick={() => setIsCategoryModalOpen(true)}
@@ -189,30 +242,52 @@ export const SettingsPage = () => {
             <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center mr-4">
               <FolderOpen className="w-5 h-5 text-orange-600" />
             </div>
-            <span className="flex-1 text-left font-medium text-sm">Manage Categories</span>
+            <span className="flex-1 text-left font-medium text-sm">{t('manage_categories')}</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
 
           <button
-            onClick={() => toast.info("Multi-currency support coming soon!")}
+            onClick={() => navigate('/persons')}
             className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
           >
-            <div className="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center mr-4">
-              <DollarSign className="w-5 h-5 text-green-600" />
+            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center mr-4">
+              <User className="w-5 h-5 text-cyan-600" />
             </div>
-            <div className="flex-1 text-left">
-              <p className="font-medium text-sm">Currency</p>
-              <p className="text-xs text-muted-foreground">₹ INR</p>
-            </div>
+            <span className="flex-1 text-left font-medium text-sm">Manage Persons</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
+              >
+                <div className="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center mr-4">
+                  <DollarSign className="w-5 h-5 text-green-600" />
+                </div>
+                <div className="flex-1 text-left">
+                  <p className="font-medium text-sm">{t('currency')}</p>
+                  <p className="text-xs text-muted-foreground">{currency.code} ({currency.symbol})</p>
+                </div>
+                <ChevronRight className="w-5 h-5 text-muted-foreground" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              {Object.values(availableCurrencies).map((curr) => (
+                <DropdownMenuItem key={curr.code} onClick={() => setCurrency(curr.code)}>
+                  {curr.code} ({curr.symbol})
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
 
           <div className="flex items-center px-5 py-4">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center mr-4">
               <Bell className="w-5 h-5 text-amber-600" />
             </div>
-            <span className="flex-1 font-medium text-sm">Daily Reminders</span>
-            <Switch checked={dailyReminders} onCheckedChange={setDailyReminders} />
+            <span className="flex-1 font-medium text-sm">{t('daily_reminders')}</span>
+            <Switch checked={dailyReminders} onCheckedChange={handleReminderToggle} />
           </div>
         </div>
       </div>
@@ -220,39 +295,41 @@ export const SettingsPage = () => {
       {/* About App Section */}
       <div className="px-4 mb-6">
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
-          About
+          {t('about')}
         </h3>
         <div className="bg-card rounded-2xl card-shadow overflow-hidden">
-          <button
-            onClick={() => toast.info("Privacy Policy: Your data is stored securely on Supabase.")}
-            className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
-          >
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center mr-4">
-              <Shield className="w-5 h-5 text-indigo-600" />
-            </div>
-            <span className="flex-1 text-left font-medium text-sm">Privacy Policy</span>
-            <ChevronRight className="w-5 h-5 text-muted-foreground" />
-          </button>
+          {/* Privacy Policy REMOVED as requested */}
 
           <button
-            onClick={() => toast.info("Where Did My Money Go v1.0.0")}
+            onClick={() => toast.info("Developed by Harshvardhan Asnade")}
             className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
           >
             <div className="w-10 h-10 rounded-xl bg-teal-500/10 flex items-center justify-center mr-4">
               <Info className="w-5 h-5 text-teal-600" />
             </div>
-            <span className="flex-1 text-left font-medium text-sm">About App</span>
+            <span className="flex-1 text-left font-medium text-sm">{t('about_app')}</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
 
           <button
-            onClick={() => toast.info("FAQ section needs to be implemented.")}
+            onClick={() => toast.info("Designed & Developed by Harshvardhan Asnade", { description: "Using Supabase, React, and Tailwind." })}
+            className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
+          >
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center mr-4">
+              <Shield className="w-5 h-5 text-indigo-600" />
+            </div>
+            <span className="flex-1 text-left font-medium text-sm">Credits</span>
+            <ChevronRight className="w-5 h-5 text-muted-foreground" />
+          </button>
+
+          <button
+            onClick={() => toast.info("Q: Is my data safe?\nA: Yes, stored securely on Supabase.\n\nQ: Can I export?\nA: Yes, use the Export Data button.", { duration: 5000 })}
             className="w-full flex items-center px-5 py-4 hover:bg-muted/30 transition-all active:scale-[0.99]"
           >
             <div className="w-10 h-10 rounded-xl bg-pink-500/10 flex items-center justify-center mr-4">
               <HelpCircle className="w-5 h-5 text-pink-600" />
             </div>
-            <span className="flex-1 text-left font-medium text-sm">FAQ</span>
+            <span className="flex-1 text-left font-medium text-sm">{t('faq')}</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
         </div>
@@ -261,7 +338,7 @@ export const SettingsPage = () => {
       {/* Actions Section */}
       <div className="px-4 mb-6">
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
-          Actions
+          {t('actions')}
         </h3>
         <div className="bg-card rounded-2xl card-shadow overflow-hidden">
           <button
@@ -271,17 +348,17 @@ export const SettingsPage = () => {
             <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center mr-4">
               <LogOut className="w-5 h-5 text-slate-600" />
             </div>
-            <span className="flex-1 text-left font-medium text-sm">Sign Out</span>
+            <span className="flex-1 text-left font-medium text-sm">{t('sign_out')}</span>
           </button>
 
           <button
-            onClick={() => toast.error("Account deletion is disabled in this demo.", { duration: 3000 })}
+            onClick={handleDeleteAccount}
             className="w-full flex items-center px-5 py-4 hover:bg-destructive/10 transition-all active:scale-[0.99]"
           >
             <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center mr-4">
               <Trash2 className="w-5 h-5 text-red-600" />
             </div>
-            <span className="flex-1 text-left font-medium text-sm text-destructive">Delete Account</span>
+            <span className="flex-1 text-left font-medium text-sm text-destructive">{t('delete_account')}</span>
           </button>
         </div>
       </div>

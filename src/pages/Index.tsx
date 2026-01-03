@@ -39,6 +39,7 @@ const Index = () => {
             <ExpensesPage
               onProfileClick={handleProfileClick}
               onModalStateChange={setIsModalOpen}
+              onAnalyticsClick={() => setActiveTab('trends')}
             />
           )}
           {activeTab === 'buckets' && <BucketsPage />}

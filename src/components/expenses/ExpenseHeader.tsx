@@ -1,4 +1,13 @@
-import { MoreHorizontal, Plus, BarChart3 } from 'lucide-react';
+import { MoreHorizontal, Plus, BarChart3, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { months } from '@/data/mockData';
 import { motion, useSpring, useTransform } from 'framer-motion';
 import { useEffect } from 'react';
@@ -11,10 +20,13 @@ interface ExpenseHeaderProps {
   selectedYear: number;
   spent: number;
   income: number;
-  onMonthClick: () => void;
+  onMonthClick?: () => void;
+  onPrevMonth?: () => void;
+  onNextMonth?: () => void;
   onAddMoney?: () => void;
   onAnalytics?: () => void;
   onProfileClick?: () => void;
+  onExport?: () => void;
 }
 
 const CountingNumber = ({ value }: { value: number }) => {
@@ -36,9 +48,12 @@ export const ExpenseHeader = ({
   spent,
   income,
   onMonthClick,
+  onPrevMonth,
+  onNextMonth,
   onAddMoney,
   onAnalytics,
   onProfileClick,
+  onExport,
 }: ExpenseHeaderProps) => {
   const net = income - spent;
   const { profilePhoto, user } = useAuth();
@@ -64,9 +79,21 @@ export const ExpenseHeader = ({
         </button>
       </div>
 
-      {/* Balance Section */}
       <div className="mb-6">
-        <p className="text-sm font-bold text-primary/60 tracking-wider uppercase mb-1">Total Balance</p>
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-sm font-bold text-primary/60 tracking-wider uppercase">Period Balance</p>
+          <div className="flex items-center gap-2 bg-white rounded-full px-3 py-1 shadow-sm border border-border">
+            <button onClick={onPrevMonth} className="p-1 hover:bg-gray-100 rounded-full transition-colors">
+              <ChevronLeft className="w-4 h-4 text-primary" />
+            </button>
+            <span className="text-sm font-semibold text-primary min-w-[100px] text-center">
+              {months[selectedMonth]} {selectedYear}
+            </span>
+            <button onClick={onNextMonth} className="p-1 hover:bg-gray-100 rounded-full transition-colors">
+              <ChevronRight className="w-4 h-4 text-primary" />
+            </button>
+          </div>
+        </div>
         <div className="flex items-baseline text-primary">
           <span className="text-6xl font-normal mr-2">₹</span>
           <h1 className="text-7xl font-bold tracking-tight">
@@ -97,13 +124,26 @@ export const ExpenseHeader = ({
             <span className="font-semibold text-base">Analytics</span>
           </button>
 
-          {/* More (Icon Only) */}
-          <button
-            onClick={() => toast.info('More options coming soon!')}
-            className="w-[3.5rem] h-[3.5rem] flex items-center justify-center bg-white text-primary border-2 border-primary/20 rounded-[20px] hover:bg-primary/5 hover:border-primary/30 active:scale-95 transition-all"
-          >
-            <MoreHorizontal className="w-5 h-5" />
-          </button>
+          {/* More (Dropdown) */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                className="w-[3.5rem] h-[3.5rem] flex items-center justify-center bg-white text-primary border-2 border-primary/20 rounded-[20px] hover:bg-primary/5 hover:border-primary/30 active:scale-95 transition-all outline-none"
+                aria-label="More options"
+              >
+                <MoreHorizontal className="w-5 h-5" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 rounded-xl">
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={onExport} className="cursor-pointer">
+                <Download className="w-4 h-4 mr-2" />
+                Export CSV
+              </DropdownMenuItem>
+              {/* Future: Add Search or other options here */}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>

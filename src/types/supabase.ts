@@ -20,7 +20,8 @@ export type Database = {
                     created_at: string | null
                     emoji: string | null
                     id: string
-                    limit_amount: number
+                    limit: number
+                    period: string
                     updated_at: string | null
                     user_id: string | null
                 }
@@ -29,7 +30,8 @@ export type Database = {
                     created_at?: string | null
                     emoji?: string | null
                     id?: string
-                    limit_amount: number
+                    limit: number
+                    period: string
                     updated_at?: string | null
                     user_id?: string | null
                 }
@@ -38,7 +40,8 @@ export type Database = {
                     created_at?: string | null
                     emoji?: string | null
                     id?: string
-                    limit_amount?: number
+                    limit?: number
+                    period?: string
                     updated_at?: string | null
                     user_id?: string | null
                 }

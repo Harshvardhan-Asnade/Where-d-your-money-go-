@@ -127,8 +127,9 @@ export default function Auth() {
                     </div>
 
                     {/* Footer */}
-                    <div className="text-sm text-primary-foreground/40">
-                        © 2026 Where Did My Money Go Inc. All rights reserved.
+                    <div className="text-sm text-primary-foreground/40 space-y-1">
+                        <p>© 2026 Where Did My Money Go Inc. All rights reserved.</p>
+                        <p className="opacity-80">Developed by <span className="text-secondary font-medium">Harshvardhan Asnade</span></p>
                     </div>
                 </div>
             </div>
