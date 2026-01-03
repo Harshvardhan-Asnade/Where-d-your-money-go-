@@ -1,0 +1,36 @@
+{
+    "name": "Where Did My Money Go - Track Your Spending",
+    "short_name": "Money Tracker",
+    "description": "Track your expenses, set budgets, and achieve your savings goals with our intuitive expense tracker app.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#F2F9F7",
+    "theme_color": "#0D3E36",
+    "orientation": "portrait",
+    "scope": "/",
+    "icons": [
+        {
+            "src": "/logo.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ],
+    "categories": [
+        "finance",
+        "productivity"
+    ],
+    "screenshots": []
+}
