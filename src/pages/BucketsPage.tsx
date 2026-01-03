@@ -211,7 +211,10 @@ export const BucketsPage = () => {
               <Copy className="w-4 h-4" />
               Copy from Last Month
             </button>
-            <button className="text-primary font-semibold border-2 border-primary/30 py-3 rounded-xl w-full">
+            <button
+              onClick={() => toast.info("Detailed guide coming soon!")}
+              className="text-primary font-semibold border-2 border-primary/30 py-3 rounded-xl w-full"
+            >
               Learn More
             </button>
           </div>

@@ -86,23 +86,35 @@ export const SettingsPage = () => {
           Data & Preferences
         </h3>
         <div className="bg-card rounded-xl card-shadow overflow-hidden">
-          <button className="w-full flex items-center px-4 py-4 border-b border-border">
+          <button
+            onClick={() => toast.info("Exporting data feature coming soon!")}
+            className="w-full flex items-center px-4 py-4 border-b border-border hover:bg-muted/50 transition-colors"
+          >
             <Download className="w-5 h-5 text-muted-foreground mr-3" />
             <span className="flex-1 text-left">Export Data</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
-          <button className="w-full flex items-center px-4 py-4 border-b border-border">
+          <button
+            onClick={() => toast.info("Multi-language support coming soon!")}
+            className="w-full flex items-center px-4 py-4 border-b border-border hover:bg-muted/50 transition-colors"
+          >
             <Globe className="w-5 h-5 text-muted-foreground mr-3" />
             <span className="flex-1 text-left">Language</span>
             <span className="text-muted-foreground text-sm mr-2">English</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
-          <button className="w-full flex items-center px-4 py-4 border-b border-border">
+          <button
+            onClick={() => toast.info("Category management coming soon!")}
+            className="w-full flex items-center px-4 py-4 border-b border-border hover:bg-muted/50 transition-colors"
+          >
             <FolderOpen className="w-5 h-5 text-muted-foreground mr-3" />
             <span className="flex-1 text-left">Manage Categories</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
-          <button className="w-full flex items-center px-4 py-4 border-b border-border">
+          <button
+            onClick={() => toast.info("Multi-currency support coming soon!")}
+            className="w-full flex items-center px-4 py-4 border-b border-border hover:bg-muted/50 transition-colors"
+          >
             <DollarSign className="w-5 h-5 text-muted-foreground mr-3" />
             <span className="flex-1 text-left">Currency</span>
             <span className="text-muted-foreground text-sm mr-2">₹ INR</span>
@@ -113,7 +125,10 @@ export const SettingsPage = () => {
             <span className="flex-1">Daily Reminders</span>
             <Switch checked={dailyReminders} onCheckedChange={setDailyReminders} />
           </div>
-          <button className="w-full flex items-center px-4 py-4">
+          <button
+            onClick={() => toast.info("Check back at the end of 2026!")}
+            className="w-full flex items-center px-4 py-4 hover:bg-muted/50 transition-colors"
+          >
             <Gift className="w-5 h-5 text-muted-foreground mr-3" />
             <span className="flex-1 text-left">2026 Wrapped</span>
             <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full mr-2">
@@ -130,17 +145,26 @@ export const SettingsPage = () => {
           About App
         </h3>
         <div className="bg-card rounded-xl card-shadow overflow-hidden">
-          <button className="w-full flex items-center px-4 py-4 border-b border-border">
+          <button
+            onClick={() => toast.info("Privacy Policy: Your data is stored securely on Supabase.")}
+            className="w-full flex items-center px-4 py-4 border-b border-border hover:bg-muted/50 transition-colors"
+          >
             <Shield className="w-5 h-5 text-muted-foreground mr-3" />
             <span className="flex-1 text-left">Privacy Policy</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
-          <button className="w-full flex items-center px-4 py-4 border-b border-border">
+          <button
+            onClick={() => toast.info("Where Did My Money Go v1.0.0")}
+            className="w-full flex items-center px-4 py-4 border-b border-border hover:bg-muted/50 transition-colors"
+          >
             <Info className="w-5 h-5 text-muted-foreground mr-3" />
             <span className="flex-1 text-left">About App</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
-          <button className="w-full flex items-center px-4 py-4">
+          <button
+            onClick={() => toast.info("FAQ section needs to be implemented.")}
+            className="w-full flex items-center px-4 py-4 hover:bg-muted/50 transition-colors"
+          >
             <HelpCircle className="w-5 h-5 text-muted-foreground mr-3" />
             <span className="flex-1 text-left">FAQ</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
@@ -161,7 +185,10 @@ export const SettingsPage = () => {
             <LogOut className="w-5 h-5 text-muted-foreground mr-3" />
             <span className="flex-1 text-left">Sign Out</span>
           </button>
-          <button className="w-full flex items-center px-4 py-4 text-destructive hover:bg-destructive/10 transition-colors">
+          <button
+            onClick={() => toast.error("Account deletion is disabled in this demo.", { duration: 3000 })}
+            className="w-full flex items-center px-4 py-4 text-destructive hover:bg-destructive/10 transition-colors"
+          >
             <Trash2 className="w-5 h-5 mr-3" />
             <span className="flex-1 text-left">Delete Account</span>
           </button>

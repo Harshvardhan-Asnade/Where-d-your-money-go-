@@ -115,7 +115,7 @@ export const ExpensesPage = () => {
                 selectedYear={new Date().getFullYear()}
                 spent={calculateExpense()}
                 income={calculateIncome()}
-                onMonthClick={() => { }}
+                onMonthClick={() => toast.info("Previous month view coming in next update!")}
             />
 
             <div className="bg-background rounded-t-[32px] -mt-6 relative z-10 pt-6 min-h-[500px]">
