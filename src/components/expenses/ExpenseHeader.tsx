@@ -37,7 +37,7 @@ export const ExpenseHeader = ({
     <header className="pt-6 pb-2 px-6">
       {/* Top Bar */}
       <div className="flex items-center justify-between mb-8">
-        <span className="text-2xl font-bold text-primary tracking-tight">GrowTrack</span>
+        <span className="text-2xl font-bold text-primary tracking-tight">Where Did My Money Go</span>
 
         <div className="flex items-center gap-4">
           <button className="text-primary">

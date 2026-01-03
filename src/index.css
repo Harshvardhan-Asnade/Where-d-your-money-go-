@@ -51,27 +51,7 @@
     --font-display: 'Google Sans', 'Roboto', system-ui, sans-serif;
   }
 
-  .dark {
-    /* Dark Mode (Inverted Forest - speculative as image was light) */
-    --background: 170 65% 5%;
-    --foreground: 168 25% 90%;
 
-    --card: 170 65% 8%;
-    --card-foreground: 168 25% 90%;
-
-    --primary: 160 60% 71%;
-    --primary-foreground: 170 65% 15%;
-
-    --secondary: 170 65% 20%;
-    --secondary-foreground: 160 60% 71%;
-
-    --muted: 170 30% 15%;
-    --muted-foreground: 170 20% 60%;
-
-    --border: 170 30% 20%;
-    --input: 170 30% 20%;
-    --ring: 160 60% 71%;
-  }
 }
 
 @layer base {

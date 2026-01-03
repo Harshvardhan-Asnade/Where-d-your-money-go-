@@ -80,7 +80,7 @@ export default function Auth() {
                         <div className="rounded-xl bg-white/10 backdrop-blur-md p-2 border border-white/10">
                             <img src="/logo.png" alt="ExpenseTracker Logo" className="w-8 h-8 object-contain" />
                         </div>
-                        <span className="text-xl font-bold tracking-tight">ExpenseTracker</span>
+                        <span className="text-xl font-bold tracking-tight">Where Did My Money Go</span>
                     </div>
 
                     {/* Main Content */}
@@ -127,7 +127,7 @@ export default function Auth() {
 
                     {/* Footer */}
                     <div className="text-sm text-primary-foreground/40">
-                        © 2026 ExpenseTracker Inc. All rights reserved.
+                        © 2026 Where Did My Money Go Inc. All rights reserved.
                     </div>
                 </div>
             </div>

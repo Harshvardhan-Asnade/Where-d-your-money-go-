@@ -1,5 +1,6 @@
 
 import { useState, useMemo } from 'react';
+import { Loader2 } from 'lucide-react';
 import { TrendsHeader } from '@/components/trends/TrendsHeader';
 import { SpendingCharts } from '@/components/trends/SpendingCharts';
 import { CustomPeriodPicker } from '@/components/trends/CustomPeriodPicker';
@@ -95,7 +96,11 @@ export const TrendsPage = () => {
   };
 
   if (isLoading) {
-    return <div className="flex items-center justify-center min-h-screen">Loading trends...</div>;
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
   }
 
   return (
