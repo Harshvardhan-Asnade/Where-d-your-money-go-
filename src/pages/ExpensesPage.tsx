@@ -1,82 +1,98 @@
-import { useState, useMemo } from 'react';
+
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ExpenseHeader } from '@/components/expenses/ExpenseHeader';
 import { TransactionList } from '@/components/expenses/TransactionList';
-import { MonthPicker } from '@/components/expenses/MonthPicker';
-import { AddTransactionModal } from '@/components/expenses/AddTransactionModal';
 import { FloatingActionButton } from '@/components/expenses/FloatingActionButton';
+import { AddTransactionModal } from '@/components/expenses/AddTransactionModal';
+import { api } from '@/lib/api';
 import { Transaction } from '@/types/expense';
-import { mockTransactions } from '@/data/mockData';
+import { toast } from 'sonner';
 
 export const ExpensesPage = () => {
-  const [transactions, setTransactions] = useState<Transaction[]>(mockTransactions);
-  const [selectedMonth, setSelectedMonth] = useState(0); // January
-  const [selectedYear, setSelectedYear] = useState(2026);
-  const [isMonthPickerOpen, setIsMonthPickerOpen] = useState(false);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const queryClient = useQueryClient();
 
-  const filteredTransactions = useMemo(() => {
-    return transactions.filter((t) => {
-      const date = new Date(t.date);
-      return date.getMonth() === selectedMonth && date.getFullYear() === selectedYear;
+    const { data: transactions = [], isLoading } = useQuery({
+        queryKey: ['transactions'],
+        queryFn: api.getTransactions,
     });
-  }, [transactions, selectedMonth, selectedYear]);
 
-  const { spent, income } = useMemo(() => {
-    return filteredTransactions.reduce(
-      (acc, t) => {
-        if (t.type === 'expense') {
-          acc.spent += t.amount;
-        } else {
-          acc.income += t.amount;
-        }
-        return acc;
-      },
-      { spent: 0, income: 0 }
-    );
-  }, [filteredTransactions]);
+    const createTransactionMutation = useMutation({
+        mutationFn: api.createTransaction,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['transactions'] });
+            toast.success('Transaction added successfully');
+            setIsModalOpen(false);
+        },
+        onError: (error: any) => {
+            toast.error(error.message || 'Failed to add transaction');
+        },
+    });
 
-  const handleAddTransaction = (newTransaction: Omit<Transaction, 'id' | 'date'>) => {
-    const transaction: Transaction = {
-      ...newTransaction,
-      id: Date.now().toString(),
-      date: new Date().toISOString().split('T')[0],
+    const handleAddTransaction = (newTransaction: Omit<Transaction, 'id' | 'date' | 'emoji'>) => {
+        // Generate emoji based on category (simplified logic, ideally use an API or map)
+        const categoryEmojiMap: Record<string, string> = {
+            'Food': '🍽️',
+            'Work': '💼',
+            'Transport': '🚗',
+            'Shopping': '🛒',
+            'Entertainment': '🎬',
+        };
+
+        createTransactionMutation.mutate({
+            ...newTransaction,
+            date: new Date().toISOString().split('T')[0], // Today's date
+            emoji: categoryEmojiMap[newTransaction.category] || '💰',
+        });
     };
-    setTransactions([transaction, ...transactions]);
-  };
 
-  return (
-    <div className="min-h-screen bg-background pb-24">
-      <ExpenseHeader
-        selectedMonth={selectedMonth}
-        selectedYear={selectedYear}
-        spent={spent}
-        income={income}
-        onMonthClick={() => setIsMonthPickerOpen(true)}
-      />
+    const calculateBalance = () => {
+        return transactions.reduce((acc, curr) => {
+            return curr.type === 'income' ? acc + curr.amount : acc - curr.amount;
+        }, 0);
+    };
 
-      <TransactionList
-        transactions={filteredTransactions}
-        onAddClick={() => setIsAddModalOpen(true)}
-      />
+    const calculateIncome = () => {
+        return transactions
+            .filter((t) => t.type === 'income')
+            .reduce((acc, curr) => acc + curr.amount, 0);
+    };
 
-      <FloatingActionButton onClick={() => setIsAddModalOpen(true)} />
+    const calculateExpense = () => {
+        return transactions
+            .filter((t) => t.type === 'expense')
+            .reduce((acc, curr) => acc + curr.amount, 0);
+    };
 
-      <MonthPicker
-        isOpen={isMonthPickerOpen}
-        onClose={() => setIsMonthPickerOpen(false)}
-        selectedMonth={selectedMonth}
-        selectedYear={selectedYear}
-        onSelect={(month, year) => {
-          setSelectedMonth(month);
-          setSelectedYear(year);
-        }}
-      />
+    return (
+        <div className="bg-background min-h-screen relative pb-24">
+            <ExpenseHeader
+                selectedMonth={new Date().getMonth()}
+                selectedYear={new Date().getFullYear()}
+                spent={calculateExpense()}
+                income={calculateIncome()}
+                onMonthClick={() => { }}
+            />
 
-      <AddTransactionModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onAdd={handleAddTransaction}
-      />
-    </div>
-  );
+            <div className="bg-background rounded-t-[32px] -mt-6 relative z-10 pt-6 min-h-[500px]">
+                {isLoading ? (
+                    <div className="flex justify-center p-8 text-muted-foreground">Loading transactions...</div>
+                ) : (
+                    <TransactionList
+                        transactions={transactions}
+                        onAddClick={() => setIsModalOpen(true)}
+                    />
+                )}
+            </div>
+
+            <FloatingActionButton onClick={() => setIsModalOpen(true)} />
+
+            <AddTransactionModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                onAdd={handleAddTransaction}
+            />
+        </div>
+    );
 };

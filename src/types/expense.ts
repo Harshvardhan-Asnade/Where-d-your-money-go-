@@ -6,7 +6,7 @@ export interface Transaction {
   category: string;
   amount: number;
   date: string;
-  type: 'expense' | 'income';
+  type: 'expense' | 'income' | 'loan';
 }
 
 export interface Category {

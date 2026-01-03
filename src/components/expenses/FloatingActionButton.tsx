@@ -1,4 +1,5 @@
-import { Mic } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 interface FloatingActionButtonProps {
   onClick: () => void;
@@ -6,11 +7,20 @@ interface FloatingActionButtonProps {
 
 export const FloatingActionButton = ({ onClick }: FloatingActionButtonProps) => {
   return (
-    <button
+    <motion.button
       onClick={onClick}
-      className="fixed bottom-24 right-4 z-40 w-14 h-14 bg-primary text-primary-foreground rounded-full flex items-center justify-center fab-shadow active:scale-95 transition-transform"
+      initial={{ scale: 0, rotate: -90 }}
+      animate={{ scale: 1, rotate: 0 }}
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.90 }}
+      transition={{
+        type: "spring",
+        stiffness: 300,
+        damping: 15
+      }}
+      className="fixed bottom-6 right-6 z-50 w-20 h-20 bg-[#88E2C8] text-[#0D3E36] rounded-[2.5rem] flex items-center justify-center shadow-2xl border-4 border-[#F2F9F7] md:left-auto md:right-auto md:ml-[14rem]"
     >
-      <Mic className="w-6 h-6" />
-    </button>
+      <Plus className="w-10 h-10" strokeWidth={3} />
+    </motion.button>
   );
 };

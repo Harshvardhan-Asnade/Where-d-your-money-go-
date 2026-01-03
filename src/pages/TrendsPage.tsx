@@ -1,16 +1,23 @@
+
 import { useState, useMemo } from 'react';
 import { TrendsHeader } from '@/components/trends/TrendsHeader';
 import { SpendingCharts } from '@/components/trends/SpendingCharts';
 import { CustomPeriodPicker } from '@/components/trends/CustomPeriodPicker';
 import { TrendsPeriod, CustomPeriod } from '@/types/expense';
-import { mockTransactions } from '@/data/mockData';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/lib/api';
 
 export const TrendsPage = () => {
   const [period, setPeriod] = useState<TrendsPeriod>('month');
-  const [selectedMonth, setSelectedMonth] = useState(0);
-  const [selectedYear, setSelectedYear] = useState(2026);
+  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [customPeriod, setCustomPeriod] = useState<CustomPeriod>('last3months');
   const [isCustomPickerOpen, setIsCustomPickerOpen] = useState(false);
+
+  const { data: transactions = [], isLoading } = useQuery({
+    queryKey: ['transactions'],
+    queryFn: api.getTransactions,
+  });
 
   const filteredTransactions = useMemo(() => {
     const now = new Date();
@@ -19,7 +26,9 @@ export const TrendsPage = () => {
     if (period === 'month') {
       startDate = new Date(selectedYear, selectedMonth, 1);
       const endDate = new Date(selectedYear, selectedMonth + 1, 0);
-      return mockTransactions.filter((t) => {
+      endDate.setHours(23, 59, 59, 999);
+
+      return transactions.filter((t) => {
         const date = new Date(t.date);
         return date >= startDate && date <= endDate;
       });
@@ -44,8 +53,8 @@ export const TrendsPage = () => {
         break;
     }
 
-    return mockTransactions.filter((t) => new Date(t.date) >= startDate);
-  }, [period, selectedMonth, selectedYear, customPeriod]);
+    return transactions.filter((t) => new Date(t.date) >= startDate);
+  }, [period, selectedMonth, selectedYear, customPeriod, transactions]);
 
   const stats = useMemo(() => {
     const spent = filteredTransactions
@@ -55,10 +64,10 @@ export const TrendsPage = () => {
     const daysInPeriod = period === 'month'
       ? new Date(selectedYear, selectedMonth + 1, 0).getDate()
       : customPeriod === 'last7days' ? 7
-      : customPeriod === 'last30days' ? 30
-      : customPeriod === 'last3months' ? 90
-      : customPeriod === 'last6months' ? 180
-      : 365;
+        : customPeriod === 'last30days' ? 30
+          : customPeriod === 'last3months' ? 90
+            : customPeriod === 'last6months' ? 180
+              : 365;
 
     return {
       spent,
@@ -84,6 +93,10 @@ export const TrendsPage = () => {
       setSelectedMonth(selectedMonth + 1);
     }
   };
+
+  if (isLoading) {
+    return <div className="flex items-center justify-center min-h-screen">Loading trends...</div>;
+  }
 
   return (
     <div className="min-h-screen bg-background pb-24">

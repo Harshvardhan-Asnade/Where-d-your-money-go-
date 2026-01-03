@@ -4,102 +4,73 @@
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
-    --foreground: 220 20% 10%;
+    /* Exact Replica - Forest Theme */
 
-    --card: 0 0% 100%;
-    --card-foreground: 220 20% 10%;
+    /* Backgrounds */
+    --background: 168 25% 96%;
+    /* #F2F9F7 - Pale Mint */
+    --foreground: 170 65% 15%;
+    /* Dark Green/Black Text */
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 10%;
-
-    --primary: 187 85% 38%;
+    /* Primary (Deep Forest Green) */
+    --primary: 170 65% 15%;
+    /* #0D3E36 */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 187 30% 95%;
-    --secondary-foreground: 187 85% 38%;
+    /* Secondary / Accents */
+    --secondary: 160 60% 71%;
+    /* #88E2C8 - The Bright Teal/Mint FAB */
+    --secondary-foreground: 170 65% 15%;
 
-    --muted: 210 20% 96%;
-    --muted-foreground: 220 10% 45%;
+    /* Surface Colors (Cards) */
+    --card: 0 0% 100%;
+    /* Default White */
+    --card-foreground: 170 65% 15%;
 
-    --accent: 187 30% 92%;
-    --accent-foreground: 187 85% 30%;
+    /* Specific Card Tints (defined as utility classes mostly, but mapped here for consistency) */
+    --color-cream: 39 100% 95%;
+    /* #FFF6E5 */
+    --color-sage: 133 26% 78%;
+    /* #B8D8BF */
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --muted: 168 15% 90%;
+    --muted-foreground: 170 20% 40%;
 
-    --success: 142 76% 36%;
-    --success-foreground: 0 0% 100%;
+    --border: 168 20% 90%;
+    --input: 168 20% 90%;
+    --ring: 170 65% 15%;
 
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
+    --radius: 2rem;
+    /* 32px - Extra Rounded */
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 187 85% 38%;
+    /* Custom Tokens */
+    --fab-bg: 163 61% 71%;
+    /* #88E2C8 */
+    --fab-fg: 170 65% 15%;
 
-    --radius: 1rem;
-
-    /* Custom app colors */
-    --header-gradient-start: 187 85% 35%;
-    --header-gradient-end: 187 70% 45%;
-    --transaction-icon-bg: 187 50% 92%;
-    --fab-color: 187 85% 38%;
-
-    /* Category colors */
-    --category-food: 210 80% 50%;
-    --category-work: 270 60% 55%;
-    --category-transport: 142 60% 45%;
-    --category-shopping: 340 75% 55%;
-    --category-entertainment: 38 90% 50%;
-
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --font-display: 'Google Sans', 'Roboto', system-ui, sans-serif;
   }
 
   .dark {
-    --background: 220 20% 10%;
-    --foreground: 210 20% 98%;
+    /* Dark Mode (Inverted Forest - speculative as image was light) */
+    --background: 170 65% 5%;
+    --foreground: 168 25% 90%;
 
-    --card: 220 20% 14%;
-    --card-foreground: 210 20% 98%;
+    --card: 170 65% 8%;
+    --card-foreground: 168 25% 90%;
 
-    --popover: 220 20% 14%;
-    --popover-foreground: 210 20% 98%;
+    --primary: 160 60% 71%;
+    --primary-foreground: 170 65% 15%;
 
-    --primary: 187 85% 45%;
-    --primary-foreground: 220 20% 10%;
+    --secondary: 170 65% 20%;
+    --secondary-foreground: 160 60% 71%;
 
-    --secondary: 187 30% 20%;
-    --secondary-foreground: 187 85% 70%;
+    --muted: 170 30% 15%;
+    --muted-foreground: 170 20% 60%;
 
-    --muted: 220 20% 18%;
-    --muted-foreground: 220 10% 60%;
-
-    --accent: 187 30% 22%;
-    --accent-foreground: 187 85% 70%;
-
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 220 20% 20%;
-    --input: 220 20% 20%;
-    --ring: 187 85% 45%;
-
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --border: 170 30% 20%;
+    --input: 170 30% 20%;
+    --ring: 160 60% 71%;
   }
 }
 
@@ -109,38 +80,27 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    @apply bg-background text-foreground antialiased transition-colors duration-300;
+    font-family: var(--font-display);
   }
 }
 
 @layer utilities {
-  .gradient-header {
-    background: linear-gradient(180deg, hsl(var(--header-gradient-start)) 0%, hsl(var(--header-gradient-end)) 100%);
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
-  .card-shadow {
-    box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.08), 0 4px 16px -4px rgba(0, 0, 0, 0.05);
-  }
-
-  .fab-shadow {
-    box-shadow: 0 4px 14px -4px hsl(var(--primary) / 0.5);
-  }
-
-  .bottom-nav-shadow {
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
-  }
-
-  .safe-bottom {
-    padding-bottom: max(env(safe-area-inset-bottom), 1rem);
-  }
-
-  .hide-scrollbar {
+  .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
 
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
+  /* Custom Card Colors */
+  .bg-cream {
+    background-color: hsl(39, 100%, 95%);
+  }
+
+  .bg-sage {
+    background-color: hsl(133, 26%, 78%);
   }
 }

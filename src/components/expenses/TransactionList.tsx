@@ -1,6 +1,8 @@
 import { Transaction } from '@/types/expense';
 import { TransactionItem } from './TransactionItem';
-import { SlidersHorizontal, Plus } from 'lucide-react';
+import { useMemo } from 'react';
+import { format, isToday, isYesterday, parseISO } from 'date-fns';
+import { motion } from 'framer-motion';
 
 interface TransactionListProps {
   transactions: Transaction[];
@@ -8,31 +10,65 @@ interface TransactionListProps {
 }
 
 export const TransactionList = ({ transactions, onAddClick }: TransactionListProps) => {
-  return (
-    <div className="px-4 py-6">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <h2 className="text-lg font-bold">Recent Transactions</h2>
-          <button className="p-1">
-            <SlidersHorizontal className="w-5 h-5 text-muted-foreground" />
-          </button>
-        </div>
-        <button
-          onClick={onAddClick}
-          className="flex items-center gap-1 text-primary font-semibold"
-        >
-          Add Transaction
-          <Plus className="w-5 h-5" />
-        </button>
-      </div>
 
-      {/* List */}
-      <div className="space-y-3">
-        {transactions.map((transaction) => (
-          <TransactionItem key={transaction.id} transaction={transaction} />
-        ))}
-      </div>
+  const groupedTransactions = useMemo(() => {
+    const groups: Record<string, Transaction[]> = {};
+
+    transactions.forEach(t => {
+      const date = parseISO(t.date);
+      let key = format(date, 'd MMMM yyyy');
+
+      if (isToday(date)) key = "TODAY";
+      else if (isYesterday(date)) key = "YESTERDAY";
+      else key = key.toUpperCase();
+
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(t);
+    });
+
+    return groups;
+  }, [transactions]);
+
+  return (
+    <div className="pb-32">
+      {Object.entries(groupedTransactions).map(([date, items], groupIndex) => {
+        const total = items.reduce((sum, t) => sum + (t.type === 'income' ? t.amount : -t.amount), 0);
+
+        return (
+          <motion.div
+            key={date}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-50px" }}
+            variants={{
+              visible: { transition: { staggerChildren: 0.05, delayChildren: groupIndex * 0.1 } }
+            }}
+          >
+            {/* Header with Day Total Pill */}
+            <div className="flex items-center justify-between px-6 py-4 mt-2">
+              <h3 className="text-sm font-bold text-muted-foreground/80 tracking-widest">{date}</h3>
+              <div className="bg-[#E0EBE9] px-3 py-1 rounded-lg">
+                <span className="text-xs font-bold text-primary/70">
+                  {total > 0 ? '+' : '-'} ₹{Math.abs(total).toLocaleString()}
+                </span>
+              </div>
+            </div>
+
+            {/* Items */}
+            <div className="px-4 space-y-4">
+              {items.map((transaction) => (
+                <TransactionItem key={transaction.id} transaction={transaction} />
+              ))}
+            </div>
+          </motion.div>
+        );
+      })}
+
+      {transactions.length === 0 && (
+        <div className="text-center py-20 opacity-50">
+          <p>No transactions found</p>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,12 +1,15 @@
+
 import { useState } from 'react';
 import { Wallet, Flag, Calendar, Plus, Copy } from 'lucide-react';
 import { BucketTab, Goal } from '@/types/expense';
 import { goalIcons, goalColors, months } from '@/data/mockData';
 import { cn } from '@/lib/utils';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api';
+import { toast } from 'sonner';
 
 export const BucketsPage = () => {
   const [activeTab, setActiveTab] = useState<BucketTab>('budgets');
-  const [goals, setGoals] = useState<Goal[]>([]);
   const [isCreatingGoal, setIsCreatingGoal] = useState(false);
   const [newGoal, setNewGoal] = useState({
     name: '',
@@ -15,24 +18,31 @@ export const BucketsPage = () => {
     color: '#10B981',
   });
 
+  const queryClient = useQueryClient();
   const currentMonth = new Date().getMonth();
   const currentYear = new Date().getFullYear();
 
+  const { data: goals = [] } = useQuery({
+    queryKey: ['goals'],
+    queryFn: api.getGoals,
+  });
+
+  const createGoalMutation = useMutation({
+    mutationFn: api.createGoal,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['goals'] });
+      toast.success('Goal created successfully');
+      setNewGoal({ name: '', emoji: '💰', targetAmount: 0, color: '#10B981' });
+      setIsCreatingGoal(false);
+    },
+    onError: (error: any) => {
+      toast.error(error.message || 'Failed to create goal');
+    },
+  });
+
   const handleCreateGoal = () => {
     if (!newGoal.name || newGoal.targetAmount <= 0) return;
-
-    const goal: Goal = {
-      id: Date.now().toString(),
-      name: newGoal.name,
-      emoji: newGoal.emoji,
-      targetAmount: newGoal.targetAmount,
-      currentAmount: 0,
-      color: newGoal.color,
-    };
-
-    setGoals([...goals, goal]);
-    setNewGoal({ name: '', emoji: '💰', targetAmount: 0, color: '#10B981' });
-    setIsCreatingGoal(false);
+    createGoalMutation.mutate(newGoal);
   };
 
   if (isCreatingGoal) {
@@ -131,13 +141,13 @@ export const BucketsPage = () => {
         </div>
 
         {/* Submit Button */}
-        <div className="fixed bottom-24 left-0 right-0 p-4">
+        <div className="fixed bottom-24 left-0 right-0 p-4 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-full md:max-w-md">
           <button
             onClick={handleCreateGoal}
-            disabled={!newGoal.name || newGoal.targetAmount <= 0}
-            className="w-full bg-primary/70 text-primary-foreground py-4 rounded-xl font-semibold disabled:opacity-50"
+            disabled={!newGoal.name || newGoal.targetAmount <= 0 || createGoalMutation.isPending}
+            className="w-full bg-primary/70 text-primary-foreground py-4 rounded-full font-semibold disabled:opacity-50"
           >
-            Create Goal
+            {createGoalMutation.isPending ? 'Creating...' : 'Create Goal'}
           </button>
         </div>
       </div>
@@ -188,7 +198,7 @@ export const BucketsPage = () => {
       <div className="p-4">
         {activeTab === 'budgets' ? (
           <div className="bg-card rounded-2xl p-6 card-shadow text-center">
-            <div className="w-16 h-16 mx-auto mb-4 bg-secondary rounded-2xl flex items-center justify-center">
+            <div className="w-16 h-16 mx-auto mb-4 bg-[hsl(var(--transaction-icon-bg))] rounded-2xl flex items-center justify-center">
               <Wallet className="w-8 h-8 text-primary" />
             </div>
             <h3 className="text-xl font-bold mb-4">Monthly Budgets</h3>
@@ -206,62 +216,63 @@ export const BucketsPage = () => {
             </button>
           </div>
         ) : (
-          <div className="bg-card rounded-2xl p-6 card-shadow text-center">
-            <div className="w-16 h-16 mx-auto mb-4 bg-secondary rounded-2xl flex items-center justify-center">
-              <Flag className="w-8 h-8 text-primary" />
+          goals.length === 0 ? (
+            <div className="bg-card rounded-[28px] p-6 card-shadow text-center">
+              <div className="w-16 h-16 mx-auto mb-4 bg-[hsl(var(--transaction-icon-bg))] rounded-2xl flex items-center justify-center">
+                <Flag className="w-8 h-8 text-primary" />
+              </div>
+              <h3 className="text-xl font-bold mb-4">Savings Goals</h3>
+              <ol className="text-left text-muted-foreground space-y-2 mb-6">
+                <li>1. Set a target amount</li>
+                <li>2. Add money over time</li>
+                <li>3. Track your progress</li>
+              </ol>
+              <button className="text-primary font-semibold border-2 border-primary/30 py-3 rounded-xl w-full">
+                Learn More
+              </button>
             </div>
-            <h3 className="text-xl font-bold mb-4">Savings Goals</h3>
-            <ol className="text-left text-muted-foreground space-y-2 mb-6">
-              <li>1. Set a target amount</li>
-              <li>2. Add money over time</li>
-              <li>3. Track your progress</li>
-            </ol>
-            <button className="text-primary font-semibold border-2 border-primary/30 py-3 rounded-xl w-full">
-              Learn More
-            </button>
-          </div>
-        )}
-
-        {/* Goals List */}
-        {activeTab === 'goals' && goals.length > 0 && (
-          <div className="mt-4 space-y-3">
-            {goals.map((goal) => (
-              <div
-                key={goal.id}
-                className="bg-card rounded-xl p-4 card-shadow border-l-4"
-                style={{ borderColor: goal.color }}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">{goal.emoji}</span>
-                  <div className="flex-1">
-                    <p className="font-bold">{goal.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      ₹{goal.currentAmount} / ₹{goal.targetAmount}
-                    </p>
+          ) : (
+            <div className="mt-4 space-y-3">
+              {goals.map((goal) => (
+                <div
+                  key={goal.id}
+                  className="bg-card rounded-xl p-4 card-shadow border-l-4"
+                  style={{ borderColor: goal.color }}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">{goal.emoji}</span>
+                    <div className="flex-1">
+                      <p className="font-bold">{goal.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        ₹{goal.currentAmount} / ₹{goal.targetAmount}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{
+                        width: `${(goal.currentAmount / goal.targetAmount) * 100}%`,
+                        backgroundColor: goal.color,
+                      }}
+                    />
                   </div>
                 </div>
-                <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all"
-                    style={{
-                      width: `${(goal.currentAmount / goal.targetAmount) * 100}%`,
-                      backgroundColor: goal.color,
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )
         )}
       </div>
 
-      {/* FAB */}
-      <button
-        onClick={() => setIsCreatingGoal(true)}
-        className="fixed bottom-24 right-4 z-40 w-14 h-14 bg-primary text-primary-foreground rounded-full flex items-center justify-center fab-shadow active:scale-95 transition-transform"
-      >
-        <Plus className="w-6 h-6" />
-      </button>
+      {/* FAB - Only for Goals for now as per original design flow */}
+      {activeTab === 'goals' && (
+        <button
+          onClick={() => setIsCreatingGoal(true)}
+          className="fixed bottom-24 right-4 z-40 w-14 h-14 bg-primary text-primary-foreground rounded-2xl flex items-center justify-center fab-shadow active:scale-95 transition-transform md:left-1/2 md:right-auto md:ml-[160px]"
+        >
+          <Plus className="w-6 h-6" />
+        </button>
+      )}
     </div>
   );
 };

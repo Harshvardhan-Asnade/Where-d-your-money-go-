@@ -113,7 +113,7 @@ export const SpendingCharts = ({ transactions, selectedMonth, selectedYear }: Sp
   return (
     <div className="px-4 pb-6 space-y-4">
       {/* Budget Usage */}
-      <div className="bg-card rounded-xl p-4 card-shadow">
+      <div className="bg-card rounded-[28px] p-6 card-shadow">
         <h3 className="font-bold mb-4">Budget</h3>
         <div className="relative w-32 h-32 mx-auto mb-4">
           <svg className="w-full h-full transform -rotate-90">
@@ -154,7 +154,7 @@ export const SpendingCharts = ({ transactions, selectedMonth, selectedYear }: Sp
       </div>
 
       {/* Daily Spending Chart */}
-      <div className="bg-card rounded-xl p-4 card-shadow">
+      <div className="bg-card rounded-[28px] p-6 card-shadow">
         <h3 className="font-bold mb-4">Daily Spending</h3>
         <ResponsiveContainer width="100%" height={120}>
           <AreaChart data={dailyData}>
@@ -192,7 +192,7 @@ export const SpendingCharts = ({ transactions, selectedMonth, selectedYear }: Sp
       </div>
 
       {/* Category Pie Chart */}
-      <div className="bg-card rounded-xl p-4 card-shadow">
+      <div className="bg-card rounded-[28px] p-6 card-shadow">
         <h3 className="font-bold mb-4">Spending by Category</h3>
         <div className="relative w-40 h-40 mx-auto mb-4">
           <ResponsiveContainer width="100%" height="100%">
@@ -234,7 +234,7 @@ export const SpendingCharts = ({ transactions, selectedMonth, selectedYear }: Sp
       </div>
 
       {/* Spending by Day */}
-      <div className="bg-card rounded-xl p-4 card-shadow">
+      <div className="bg-card rounded-[28px] p-6 card-shadow">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-bold">Spending by Day</h3>
           <span className="text-xs text-primary bg-secondary px-2 py-1 rounded">📅 Weekly</span>
@@ -263,7 +263,7 @@ export const SpendingCharts = ({ transactions, selectedMonth, selectedYear }: Sp
       </div>
 
       {/* Top Expenses */}
-      <div className="bg-card rounded-xl p-4 card-shadow">
+      <div className="bg-card rounded-[28px] p-6 card-shadow">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-bold">Top Expenses</h3>
           <span className="text-xs text-primary flex items-center gap-1">
@@ -287,7 +287,7 @@ export const SpendingCharts = ({ transactions, selectedMonth, selectedYear }: Sp
       </div>
 
       {/* Insights */}
-      <div className="bg-card rounded-xl p-4 card-shadow">
+      <div className="bg-card rounded-[28px] p-6 card-shadow">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-bold">Insights</h3>
           <span className="text-xs text-warning">⭐ 3</span>

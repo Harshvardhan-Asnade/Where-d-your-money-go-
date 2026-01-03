@@ -1,6 +1,7 @@
 import { Wallet, ShoppingBag, BarChart3, Settings } from 'lucide-react';
 import { TabType } from '@/types/expense';
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
 
 interface BottomNavProps {
   activeTab: TabType;
@@ -8,7 +9,7 @@ interface BottomNavProps {
 }
 
 const navItems: { id: TabType; label: string; icon: typeof Wallet }[] = [
-  { id: 'expenses', label: 'Expenses', icon: Wallet },
+  { id: 'expenses', label: 'Home', icon: Wallet },
   { id: 'buckets', label: 'Buckets', icon: ShoppingBag },
   { id: 'trends', label: 'Trends', icon: BarChart3 },
   { id: 'settings', label: 'Settings', icon: Settings },
@@ -16,32 +17,38 @@ const navItems: { id: TabType; label: string; icon: typeof Wallet }[] = [
 
 export const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-card bottom-nav-shadow safe-bottom z-50">
-      <div className="flex items-center justify-around py-2">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeTab === item.id;
-          
-          return (
-            <button
-              key={item.id}
-              onClick={() => onTabChange(item.id)}
+    <nav className="fixed bottom-6 left-6 right-[7.5rem] md:left-1/2 md:-translate-x-[60px] md:w-[20rem] h-20 bg-[#0D3E36] rounded-[2.5rem] shadow-2xl z-50 flex items-center justify-between px-6 border border-[#FFFFFF]/10">
+      {navItems.map((item) => {
+        const Icon = item.icon;
+        const isActive = activeTab === item.id;
+
+        return (
+          <button
+            key={item.id}
+            onClick={() => onTabChange(item.id)}
+            className="relative p-2"
+          >
+            <motion.div
+              animate={{
+                scale: isActive ? 1.1 : 1,
+                color: isActive ? "#FFFFFF" : "#88E2C8"
+              }}
               className={cn(
-                "flex flex-col items-center gap-1 px-4 py-2 transition-colors",
-                isActive ? "text-primary" : "text-muted-foreground"
+                "flex flex-col items-center justify-center transition-colors duration-300",
+                isActive ? "text-white" : "text-[#88E2C8]/50 hover:text-[#88E2C8]"
               )}
             >
-              <Icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 2} />
-              <span className={cn(
-                "text-xs",
-                isActive ? "font-semibold" : "font-medium"
-              )}>
-                {item.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              <Icon className={cn("w-7 h-7")} strokeWidth={isActive ? 2.5 : 2} />
+              {isActive && (
+                <motion.div
+                  layoutId="nav-dot"
+                  className="absolute -bottom-2 w-1.5 h-1.5 bg-[#88E2C8] rounded-full"
+                />
+              )}
+            </motion.div>
+          </button>
+        );
+      })}
     </nav>
   );
 };

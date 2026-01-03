@@ -18,15 +18,30 @@ import {
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { useState } from 'react';
+import { useAuth } from '@/context/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 export const SettingsPage = () => {
   const [dailyReminders, setDailyReminders] = useState(true);
+  const { signOut, user } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast.success('Signed out successfully');
+      navigate('/auth');
+    } catch (error: any) {
+      toast.error('Error signing out');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Header */}
       <div className="bg-card px-4 py-4 flex items-center gap-4">
-        <button className="p-1">
+        <button className="p-1" onClick={() => navigate(-1)}>
           <ArrowLeft className="w-6 h-6" />
         </button>
         <h1 className="text-xl font-bold">Settings</h1>
@@ -50,7 +65,7 @@ export const SettingsPage = () => {
           <div className="flex items-center px-4 py-4 border-b border-border">
             <Mail className="w-5 h-5 text-muted-foreground mr-3" />
             <span className="flex-1">Email</span>
-            <span className="text-muted-foreground text-sm">user@example.com</span>
+            <span className="text-muted-foreground text-sm">{user?.email || 'user@example.com'}</span>
           </div>
           <div className="flex items-center px-4 py-4 border-b border-border">
             <Crown className="w-5 h-5 text-warning mr-3" />
@@ -139,11 +154,14 @@ export const SettingsPage = () => {
           Actions
         </h3>
         <div className="bg-card rounded-xl card-shadow overflow-hidden">
-          <button className="w-full flex items-center px-4 py-4 border-b border-border">
+          <button
+            onClick={handleSignOut}
+            className="w-full flex items-center px-4 py-4 border-b border-border hover:bg-muted/50 transition-colors"
+          >
             <LogOut className="w-5 h-5 text-muted-foreground mr-3" />
             <span className="flex-1 text-left">Sign Out</span>
           </button>
-          <button className="w-full flex items-center px-4 py-4 text-destructive">
+          <button className="w-full flex items-center px-4 py-4 text-destructive hover:bg-destructive/10 transition-colors">
             <Trash2 className="w-5 h-5 mr-3" />
             <span className="flex-1 text-left">Delete Account</span>
           </button>
