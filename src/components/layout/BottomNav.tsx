@@ -7,6 +7,7 @@ interface BottomNavProps {
   activeTab: TabType;
   onTabChange: (tab: TabType) => void;
   isHidden?: boolean;
+  hasFAB?: boolean; // Whether the FAB is visible on current page
 }
 
 const navItems: { id: TabType; label: string; icon: typeof Wallet }[] = [
@@ -16,7 +17,7 @@ const navItems: { id: TabType; label: string; icon: typeof Wallet }[] = [
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
-export const BottomNav = ({ activeTab, onTabChange, isHidden = false }: BottomNavProps) => {
+export const BottomNav = ({ activeTab, onTabChange, isHidden = false, hasFAB = false }: BottomNavProps) => {
   return (
     <AnimatePresence>
       {!isHidden && (
@@ -25,7 +26,12 @@ export const BottomNav = ({ activeTab, onTabChange, isHidden = false }: BottomNa
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className="fixed bottom-6 left-6 right-[7.5rem] md:left-1/2 md:-translate-x-[60px] md:w-[20rem] h-20 bg-[#0D3E36] rounded-[2.5rem] shadow-2xl z-50 flex items-center justify-between px-6 border border-[#FFFFFF]/10"
+          className={cn(
+            "fixed bottom-6 h-20 bg-[#0D3E36] rounded-[2.5rem] shadow-2xl z-50 flex items-center justify-between px-6 border border-[#FFFFFF]/10",
+            hasFAB
+              ? "left-6 right-[7.5rem] md:left-1/2 md:-translate-x-[60px] md:w-[20rem]" // With FAB: leave space on right
+              : "left-6 right-6 md:left-1/2 md:-translate-x-1/2 md:w-[20rem]" // No FAB: full width
+          )}
           role="navigation"
           aria-label="Main navigation"
         >

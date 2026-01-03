@@ -13,6 +13,16 @@ interface TransactionItemProps {
 
 // Logic to get styles based on category/type
 const getStyle = (transaction: Transaction) => {
+  // Loan transactions get special black styling
+  if (transaction.type === 'loan') {
+    return {
+      bg: "bg-black",
+      iconBg: "bg-white/20",
+      iconColor: "text-white",
+      amountColor: "text-white"
+    };
+  }
+
   if (transaction.type === 'income') {
     return {
       bg: "bg-[#B8D8BF]", // Sage Green
@@ -154,8 +164,14 @@ export const TransactionItem = ({ transaction, onClick, onEdit, onDelete }: Tran
           <p className={cn("font-bold text-lg leading-tight", styles.iconColor)}>
             {transaction.title}
           </p>
-          <p className="text-sm font-medium text-muted-foreground mt-0.5 opacity-80">
-            {transaction.category} • {transaction.date.split('T')[1]?.slice(0, 5) || "10:00 AM"}
+          <p className={cn(
+            "text-sm font-medium mt-0.5 opacity-80",
+            transaction.type === 'loan' ? "text-white/80" : "text-muted-foreground"
+          )}>
+            {transaction.type === 'loan'
+              ? `Loan • ${transaction.person}`
+              : `${transaction.category} • ${transaction.date.split('T')[1]?.slice(0, 5) || "10:00 AM"}`
+            }
           </p>
         </div>
 

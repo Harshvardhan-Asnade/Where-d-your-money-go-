@@ -77,12 +77,12 @@ export const ExpenseHeader = ({
       </div>
 
       {/* Action Buttons Row - Wrapped in Container */}
-      <div className="bg-white/60 backdrop-blur-sm rounded-[24px] p-2 shadow-sm border border-border/50 mb-4">
+      <div className="bg-white rounded-[24px] p-2 shadow-md border border-border mb-4">
         <div className="flex items-center gap-2">
           {/* Add Money (Primary) */}
           <button
             onClick={() => onAddMoney ? onAddMoney() : toast.info('Add Money feature coming soon!')}
-            className="flex-1 flex items-center justify-center gap-2 bg-primary text-white px-4 py-3.5 rounded-[20px] shadow-md active:scale-95 transition-transform"
+            className="flex-1 flex items-center justify-center gap-2 bg-primary text-white px-4 py-3.5 rounded-[20px] shadow-sm hover:bg-primary/90 active:scale-95 transition-all"
           >
             <Plus className="w-5 h-5" />
             <span className="font-semibold text-base">Add Money</span>
@@ -91,7 +91,7 @@ export const ExpenseHeader = ({
           {/* Analytics (Secondary) */}
           <button
             onClick={() => onAnalytics ? onAnalytics() : toast.info('Analytics feature coming soon!')}
-            className="flex-1 flex items-center justify-center gap-2 bg-transparent text-primary border border-primary/30 px-4 py-3.5 rounded-[20px] hover:bg-primary/5 active:scale-95 transition-all"
+            className="flex-1 flex items-center justify-center gap-2 bg-white text-primary border-2 border-primary/20 px-4 py-3.5 rounded-[20px] hover:bg-primary/5 hover:border-primary/30 active:scale-95 transition-all"
           >
             <BarChart3 className="w-5 h-5" />
             <span className="font-semibold text-base">Analytics</span>
@@ -100,7 +100,7 @@ export const ExpenseHeader = ({
           {/* More (Icon Only) */}
           <button
             onClick={() => toast.info('More options coming soon!')}
-            className="w-[3.5rem] h-[3.5rem] flex items-center justify-center bg-transparent text-primary border border-primary/30 rounded-[20px] hover:bg-primary/5 active:scale-95 transition-all"
+            className="w-[3.5rem] h-[3.5rem] flex items-center justify-center bg-white text-primary border-2 border-primary/20 rounded-[20px] hover:bg-primary/5 hover:border-primary/30 active:scale-95 transition-all"
           >
             <MoreHorizontal className="w-5 h-5" />
           </button>

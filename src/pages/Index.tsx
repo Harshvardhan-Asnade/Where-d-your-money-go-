@@ -21,6 +21,9 @@ const Index = () => {
     setActiveTab('settings');
   };
 
+  // FAB is only visible on expenses page
+  const hasFAB = activeTab === 'expenses';
+
   return (
     <div className="min-h-screen bg-background md:max-w-md md:mx-auto md:border-x md:border-border md:shadow-2xl relative">
       <AnimatePresence mode="wait">
@@ -44,7 +47,12 @@ const Index = () => {
         </motion.div>
       </AnimatePresence>
 
-      <BottomNav activeTab={activeTab} onTabChange={setActiveTab} isHidden={isModalOpen} />
+      <BottomNav
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        isHidden={isModalOpen}
+        hasFAB={hasFAB}
+      />
     </div>
   );
 };
