@@ -1,6 +1,6 @@
 
 import { supabase } from './supabase';
-import { Transaction, Goal, Budget, Category } from '@/types/expense';
+import { Transaction, Goal, Budget, Category, Person } from '@/types/expense';
 
 export const api = {
     // Transactions
@@ -263,6 +263,57 @@ export const api = {
     deleteCategory: async (id: string) => {
         const { error } = await supabase
             .from('categories')
+            .delete()
+            .eq('id', id);
+
+        if (error) throw error;
+    },
+
+    // Persons (for loan transactions)
+    getPersons: async (): Promise<Person[]> => {
+        const { data, error } = await supabase
+            .from('persons')
+            .select('*')
+            .order('name');
+
+        if (error) {
+            console.warn('Persons table not ready:', error);
+            return [];
+        }
+
+        return data.map((p) => ({
+            id: p.id,
+            name: p.name,
+            userId: p.user_id,
+            createdAt: p.created_at,
+        }));
+    },
+
+    createPerson: async (name: string) => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error('User not authenticated');
+
+        const { data, error } = await supabase
+            .from('persons')
+            .insert({
+                user_id: user.id,
+                name: name,
+            })
+            .select()
+            .single();
+
+        if (error) throw error;
+        return {
+            id: data.id,
+            name: data.name,
+            userId: data.user_id,
+            createdAt: data.created_at,
+        };
+    },
+
+    deletePerson: async (id: string) => {
+        const { error } = await supabase
+            .from('persons')
             .delete()
             .eq('id', id);
 

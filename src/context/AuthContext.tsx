@@ -8,6 +8,8 @@ interface AuthContextType {
     session: Session | null;
     loading: boolean;
     signOut: () => Promise<void>;
+    profilePhoto: string | null;
+    displayName: string | null;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -15,18 +17,30 @@ const AuthContext = createContext<AuthContextType>({
     session: null,
     loading: true,
     signOut: async () => { },
+    profilePhoto: null,
+    displayName: null,
 });
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [session, setSession] = useState<Session | null>(null);
     const [loading, setLoading] = useState(true);
+    const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
+    const [displayName, setDisplayName] = useState<string | null>(null);
 
     useEffect(() => {
         // Check active sessions and sets the user
         supabase.auth.getSession().then(({ data: { session } }) => {
             setSession(session);
             setUser(session?.user ?? null);
+
+            // Extract Google profile data from user metadata
+            if (session?.user) {
+                const metadata = session.user.user_metadata;
+                setProfilePhoto(metadata?.avatar_url || metadata?.picture || null);
+                setDisplayName(metadata?.full_name || metadata?.name || null);
+            }
+
             setLoading(false);
         });
 
@@ -34,6 +48,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
             setSession(session);
             setUser(session?.user ?? null);
+
+            // Extract Google profile data from user metadata
+            if (session?.user) {
+                const metadata = session.user.user_metadata;
+                setProfilePhoto(metadata?.avatar_url || metadata?.picture || null);
+                setDisplayName(metadata?.full_name || metadata?.name || null);
+            } else {
+                setProfilePhoto(null);
+                setDisplayName(null);
+            }
+
             setLoading(false);
         });
 
@@ -45,7 +70,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, session, loading, signOut }}>
+        <AuthContext.Provider value={{ user, session, loading, signOut, profilePhoto, displayName }}>
             {!loading && children}
         </AuthContext.Provider>
     );

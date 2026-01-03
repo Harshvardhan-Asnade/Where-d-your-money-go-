@@ -4,6 +4,7 @@ import { motion, useSpring, useTransform } from 'framer-motion';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { Logo } from '@/components/ui/Logo';
+import { useAuth } from '@/context/AuthContext';
 
 interface ExpenseHeaderProps {
   selectedMonth: number;
@@ -13,6 +14,7 @@ interface ExpenseHeaderProps {
   onMonthClick: () => void;
   onAddMoney?: () => void;
   onAnalytics?: () => void;
+  onProfileClick?: () => void;
 }
 
 const CountingNumber = ({ value }: { value: number }) => {
@@ -36,8 +38,13 @@ export const ExpenseHeader = ({
   onMonthClick,
   onAddMoney,
   onAnalytics,
+  onProfileClick,
 }: ExpenseHeaderProps) => {
   const net = income - spent;
+  const { profilePhoto, user } = useAuth();
+
+  // Fallback avatar if no Google photo
+  const avatarUrl = profilePhoto || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.email || 'default'}`;
 
   return (
     <header className="pt-6 pb-2 px-6">
@@ -48,13 +55,17 @@ export const ExpenseHeader = ({
           <span className="text-xl font-bold text-primary tracking-tight">Where Did My Money Go</span>
         </div>
 
-        <div className="w-10 h-10 rounded-full bg-cream border-2 border-white overflow-hidden shadow-sm flex-shrink-0">
-          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Profile" className="w-full h-full" />
-        </div>
+        <button
+          onClick={onProfileClick}
+          className="w-10 h-10 rounded-full bg-cream border-2 border-white overflow-hidden shadow-sm flex-shrink-0 hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+          aria-label="Open settings"
+        >
+          <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+        </button>
       </div>
 
       {/* Balance Section */}
-      <div className="mb-8">
+      <div className="mb-6">
         <p className="text-sm font-bold text-primary/60 tracking-wider uppercase mb-1">Total Balance</p>
         <div className="flex items-baseline text-primary">
           <span className="text-6xl font-normal mr-2">₹</span>
@@ -65,33 +76,35 @@ export const ExpenseHeader = ({
         </div>
       </div>
 
-      {/* Action Buttons Row */}
-      <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-2">
-        {/* Add Money (Dark) */}
-        <button
-          onClick={() => onAddMoney ? onAddMoney() : toast.info('Add Money feature coming soon!')}
-          className="flex items-center gap-2 bg-primary text-white pl-4 pr-6 py-4 rounded-full shadow-lg active:scale-95 transition-transform flex-shrink-0"
-        >
-          <Plus className="w-6 h-6" />
-          <span className="font-semibold text-lg">Add Money</span>
-        </button>
+      {/* Action Buttons Row - Wrapped in Container */}
+      <div className="bg-white/60 backdrop-blur-sm rounded-[24px] p-2 shadow-sm border border-border/50 mb-4">
+        <div className="flex items-center gap-2">
+          {/* Add Money (Primary) */}
+          <button
+            onClick={() => onAddMoney ? onAddMoney() : toast.info('Add Money feature coming soon!')}
+            className="flex-1 flex items-center justify-center gap-2 bg-primary text-white px-4 py-3.5 rounded-[20px] shadow-md active:scale-95 transition-transform"
+          >
+            <Plus className="w-5 h-5" />
+            <span className="font-semibold text-base">Add Money</span>
+          </button>
 
-        {/* Analytics (Light) */}
-        <button
-          onClick={() => onAnalytics ? onAnalytics() : toast.info('Analytics feature coming soon!')}
-          className="flex items-center gap-2 bg-white text-primary border border-border pl-4 pr-6 py-4 rounded-full shadow-sm active:scale-95 transition-transform flex-shrink-0"
-        >
-          <BarChart3 className="w-6 h-6" />
-          <span className="font-semibold text-lg">Analytics</span>
-        </button>
+          {/* Analytics (Secondary) */}
+          <button
+            onClick={() => onAnalytics ? onAnalytics() : toast.info('Analytics feature coming soon!')}
+            className="flex-1 flex items-center justify-center gap-2 bg-transparent text-primary border border-primary/30 px-4 py-3.5 rounded-[20px] hover:bg-primary/5 active:scale-95 transition-all"
+          >
+            <BarChart3 className="w-5 h-5" />
+            <span className="font-semibold text-base">Analytics</span>
+          </button>
 
-        {/* More (Circle) */}
-        <button
-          onClick={() => toast.info('More options coming soon!')}
-          className="w-[3.75rem] h-[3.75rem] flex items-center justify-center bg-white border border-border rounded-full shadow-sm active:scale-95 transition-transform flex-shrink-0"
-        >
-          <MoreHorizontal className="w-6 h-6 text-primary" />
-        </button>
+          {/* More (Icon Only) */}
+          <button
+            onClick={() => toast.info('More options coming soon!')}
+            className="w-[3.5rem] h-[3.5rem] flex items-center justify-center bg-transparent text-primary border border-primary/30 rounded-[20px] hover:bg-primary/5 active:scale-95 transition-all"
+          >
+            <MoreHorizontal className="w-5 h-5" />
+          </button>
+        </div>
       </div>
     </header>
   );

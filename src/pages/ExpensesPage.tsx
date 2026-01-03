@@ -10,7 +10,12 @@ import { Transaction } from '@/types/expense';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
 
-export const ExpensesPage = () => {
+interface ExpensesPageProps {
+    onProfileClick?: () => void;
+    onModalStateChange?: (isOpen: boolean) => void;
+}
+
+export const ExpensesPage = ({ onProfileClick, onModalStateChange }: ExpensesPageProps = {}) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
     const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
@@ -27,7 +32,7 @@ export const ExpensesPage = () => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['transactions'] });
             toast.success('Transaction added successfully');
-            setIsModalOpen(false);
+            handleCloseModal();
         },
         onError: (error: any) => {
             toast.error(error.message || 'Failed to add transaction');
@@ -58,6 +63,16 @@ export const ExpensesPage = () => {
             toast.error(error.message || 'Failed to delete transaction');
         },
     });
+
+    const handleOpenModal = () => {
+        setIsModalOpen(true);
+        onModalStateChange?.(true);
+    };
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
+        onModalStateChange?.(false);
+    };
 
     const handleAddTransaction = (newTransaction: Omit<Transaction, 'id' | 'date' | 'emoji'>) => {
         // Generate emoji based on category (simplified logic, ideally use an API or map)
@@ -116,6 +131,7 @@ export const ExpensesPage = () => {
                 spent={calculateExpense()}
                 income={calculateIncome()}
                 onMonthClick={() => toast.info("Previous month view coming in next update!")}
+                onProfileClick={onProfileClick}
             />
 
             <div className="bg-background rounded-t-[32px] -mt-6 relative z-10 pt-6 min-h-[500px]">
@@ -128,18 +144,18 @@ export const ExpensesPage = () => {
                 ) : (
                     <TransactionList
                         transactions={transactions}
-                        onAddClick={() => setIsModalOpen(true)}
+                        onAddClick={handleOpenModal}
                         onTransactionClick={handleTransactionClick}
                         onDeleteTransaction={handleDeleteTransaction}
                     />
                 )}
             </div>
 
-            <FloatingActionButton onClick={() => setIsModalOpen(true)} />
+            <FloatingActionButton onClick={handleOpenModal} />
 
             <AddTransactionModal
                 isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
+                onClose={handleCloseModal}
                 onAdd={handleAddTransaction}
             />
 

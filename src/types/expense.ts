@@ -37,6 +37,13 @@ export interface Goal {
   color: string;
 }
 
+export interface Person {
+  id: string;
+  name: string;
+  userId: string;
+  createdAt: string;
+}
+
 export type TabType = 'expenses' | 'buckets' | 'trends' | 'settings';
 export type BucketTab = 'budgets' | 'goals';
 export type TrendsPeriod = 'month' | 'custom';

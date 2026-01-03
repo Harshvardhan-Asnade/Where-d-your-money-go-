@@ -26,7 +26,7 @@ import { api } from '@/lib/api';
 export const SettingsPage = () => {
   const [dailyReminders, setDailyReminders] = useState(true);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
-  const { signOut, user } = useAuth();
+  const { signOut, user, profilePhoto, displayName } = useAuth();
   const navigate = useNavigate();
 
   const { data: transactions = [] } = useQuery({
@@ -78,12 +78,18 @@ export const SettingsPage = () => {
     }
   };
 
-  // Get user's initials for avatar
+  // Get user's initials for avatar fallback
   const getUserInitials = () => {
+    if (displayName) {
+      return displayName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    }
     if (!user?.email) return 'U';
     const email = user.email;
     return email.charAt(0).toUpperCase();
   };
+
+  // Fallback avatar if no Google photo
+  const avatarUrl = profilePhoto || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.email || 'default'}`;
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -102,18 +108,24 @@ export const SettingsPage = () => {
       <div className="p-6">
         <div className="bg-gradient-to-br from-primary/10 via-secondary/20 to-primary/10 rounded-3xl p-6 card-shadow-hover">
           <div className="flex items-center gap-4">
-            {/* Avatar with gradient */}
+            {/* Avatar with Google photo or fallback */}
             <div className="relative">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-2xl font-bold card-shadow">
-                {getUserInitials()}
-              </div>
+              {profilePhoto ? (
+                <div className="w-16 h-16 rounded-full overflow-hidden card-shadow border-2 border-white">
+                  <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+                </div>
+              ) : (
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-2xl font-bold card-shadow">
+                  {getUserInitials()}
+                </div>
+              )}
               <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-card"></div>
             </div>
 
             {/* User Info */}
             <div className="flex-1">
               <h2 className="text-lg font-bold text-foreground">
-                {user?.email?.split('@')[0] || 'User'}
+                {displayName || user?.email?.split('@')[0] || 'User'}
               </h2>
               <p className="text-sm text-muted-foreground">{user?.email || 'user@example.com'}</p>
             </div>

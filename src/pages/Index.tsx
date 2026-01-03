@@ -9,11 +9,16 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState<TabType>('expenses');
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const pageVariants = {
     initial: { opacity: 0, y: 10 },
     animate: { opacity: 1, y: 0 },
     exit: { opacity: 0, y: -10 }
+  };
+
+  const handleProfileClick = () => {
+    setActiveTab('settings');
   };
 
   return (
@@ -27,14 +32,19 @@ const Index = () => {
           exit="exit"
           transition={{ duration: 0.2, ease: 'easeInOut' }}
         >
-          {activeTab === 'expenses' && <ExpensesPage />}
+          {activeTab === 'expenses' && (
+            <ExpensesPage
+              onProfileClick={handleProfileClick}
+              onModalStateChange={setIsModalOpen}
+            />
+          )}
           {activeTab === 'buckets' && <BucketsPage />}
           {activeTab === 'trends' && <TrendsPage />}
           {activeTab === 'settings' && <SettingsPage />}
         </motion.div>
       </AnimatePresence>
 
-      <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
+      <BottomNav activeTab={activeTab} onTabChange={setActiveTab} isHidden={isModalOpen} />
     </div>
   );
 };

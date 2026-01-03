@@ -1,9 +1,12 @@
-import { useState } from 'react';
-import { X } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { X, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CategorySelectionModal } from './CategorySelectionModal';
 import { categories } from '@/data/mockData';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/lib/api';
+import { toast } from 'sonner';
 
 interface AddTransactionModalProps {
   isOpen: boolean;
@@ -26,25 +29,74 @@ export const AddTransactionModal = ({ isOpen, onClose, onAdd }: AddTransactionMo
   const [type, setType] = useState<'expense' | 'income' | 'loan'>('expense');
   const [hint, setHint] = useState('');
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+  const [isAddingPerson, setIsAddingPerson] = useState(false);
+  const [newPersonName, setNewPersonName] = useState('');
+
+  const queryClient = useQueryClient();
+
+  // Fetch persons for dropdown
+  const { data: persons = [] } = useQuery({
+    queryKey: ['persons'],
+    queryFn: api.getPersons,
+  });
+
+  // Create person mutation
+  const createPersonMutation = useMutation({
+    mutationFn: api.createPerson,
+    onSuccess: (newPerson) => {
+      queryClient.invalidateQueries({ queryKey: ['persons'] });
+      setPerson(newPerson.name);
+      setIsAddingPerson(false);
+      setNewPersonName('');
+      toast.success('Person added successfully');
+    },
+    onError: () => {
+      toast.error('Failed to add person');
+    },
+  });
+
+  // Auto-set category to "Loan" when type is loan
+  useEffect(() => {
+    if (type === 'loan') {
+      setCategory('Loan');
+    } else if (category === 'Loan') {
+      setCategory('Food'); // Reset to default if switching away from loan
+    }
+  }, [type]);
 
   const handleSubmit = () => {
-    if (!title || !person || !amount) return;
+    if (!title || !amount) return;
+
+    // For loan type, person is required
+    if (type === 'loan' && !person) {
+      toast.error('Please select a person for loan transaction');
+      return;
+    }
 
     onAdd({
       title,
-      person,
+      person: type === 'loan' ? person : '', // Only include person for loan type
       category,
       amount: parseFloat(amount),
       type,
       hint: hint || undefined,
     });
 
+    // Reset form
     setTitle('');
     setPerson('');
     setCategory('Food');
     setAmount('');
     setHint('');
-    onClose();
+    setType('expense');
+  };
+
+  const handleAddNewPerson = () => {
+    if (!newPersonName.trim()) {
+      toast.error('Please enter a person name');
+      return;
+    }
+    createPersonMutation.mutate(newPersonName.trim());
   };
 
   return (
@@ -83,7 +135,7 @@ export const AddTransactionModal = ({ isOpen, onClose, onAdd }: AddTransactionMo
               </button>
             </div>
 
-            <div className="p-4 space-y-4">
+            <div className="p-4 space-y-4 max-h-[70vh] overflow-y-auto">
               {/* Type Toggle */}
               <div className="flex gap-2 p-1 bg-muted rounded-lg">
                 <button
@@ -133,30 +185,77 @@ export const AddTransactionModal = ({ isOpen, onClose, onAdd }: AddTransactionMo
                 />
               </div>
 
-              {/* Person */}
-              <div>
-                <label className="text-sm text-foreground/80 pl-1">Person</label>
-                <input
-                  type="text"
-                  value={person}
-                  onChange={(e) => setPerson(e.target.value)}
-                  placeholder="e.g., John"
-                  className="w-full mt-1 p-4 bg-muted/50 rounded-2xl outline-none focus:ring-2 focus:ring-primary transition-all"
-                />
-              </div>
+              {/* Person Field (Only for Loan) */}
+              {type === 'loan' && (
+                <div>
+                  <label className="text-sm text-foreground/80 pl-1 font-semibold">Person</label>
+                  {!isAddingPerson ? (
+                    <div className="relative mt-1">
+                      <select
+                        value={person}
+                        onChange={(e) => {
+                          if (e.target.value === '__add_new__') {
+                            setIsAddingPerson(true);
+                          } else {
+                            setPerson(e.target.value);
+                          }
+                        }}
+                        className="w-full p-4 bg-muted/50 rounded-2xl outline-none focus:ring-2 focus:ring-primary transition-all text-base appearance-none cursor-pointer"
+                      >
+                        <option value="">Select a person</option>
+                        {persons.map((p) => (
+                          <option key={p.id} value={p.name}>
+                            {p.name}
+                          </option>
+                        ))}
+                        <option value="__add_new__">+ Add new person</option>
+                      </select>
+                    </div>
+                  ) : (
+                    <div className="mt-1 flex gap-2">
+                      <input
+                        type="text"
+                        value={newPersonName}
+                        onChange={(e) => setNewPersonName(e.target.value)}
+                        placeholder="Enter person name"
+                        className="flex-1 p-4 bg-muted/50 rounded-2xl outline-none focus:ring-2 focus:ring-primary transition-all text-base"
+                        autoFocus
+                      />
+                      <button
+                        onClick={handleAddNewPerson}
+                        disabled={createPersonMutation.isPending}
+                        className="px-6 bg-primary text-white rounded-2xl font-semibold hover:bg-primary/90 active:scale-95 transition-all disabled:opacity-50"
+                      >
+                        <Plus className="w-5 h-5" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          setIsAddingPerson(false);
+                          setNewPersonName('');
+                        }}
+                        className="px-6 bg-muted text-foreground rounded-2xl font-semibold hover:bg-muted/80 active:scale-95 transition-all"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
 
-              {/* Category */}
-              <div>
-                <label className="text-sm text-foreground/80 pl-1 font-semibold">Category</label>
-                <button
-                  type="button"
-                  onClick={() => setIsCategoryModalOpen(true)}
-                  className="w-full mt-1 p-4 bg-muted/50 rounded-2xl outline-none focus:ring-2 focus:ring-primary transition-all text-left flex items-center gap-3"
-                >
-                  <span className="text-2xl">{category ? categories.find(c => c.name === category)?.emoji : '📁'}</span>
-                  <span className="text-base text-foreground">{category || 'Select category'}</span>
-                </button>
-              </div>
+              {/* Category (Hidden for Loan) */}
+              {type !== 'loan' && (
+                <div>
+                  <label className="text-sm text-foreground/80 pl-1 font-semibold">Category</label>
+                  <button
+                    type="button"
+                    onClick={() => setIsCategoryModalOpen(true)}
+                    className="w-full mt-1 p-4 bg-muted/50 rounded-2xl outline-none focus:ring-2 focus:ring-primary transition-all text-left flex items-center gap-3"
+                  >
+                    <span className="text-2xl">{category ? categories.find(c => c.name === category)?.emoji : '📁'}</span>
+                    <span className="text-base text-foreground">{category || 'Select category'}</span>
+                  </button>
+                </div>
+              )}
 
               {/* Amount */}
               <div>
