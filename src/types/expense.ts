@@ -14,6 +14,8 @@ export interface Category {
   name: string;
   emoji: string;
   color: string;
+  isDefault?: boolean;
+  userId?: string;
 }
 
 export interface Budget {
@@ -21,7 +23,9 @@ export interface Budget {
   category: string;
   limit: number;
   spent: number;
-  month: string;
+  month: string; // Format: "2026-01"
+  userId?: string;
+  period?: string;
 }
 
 export interface Goal {

@@ -131,3 +131,34 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+
+-- Create custom categories table
+create table if not exists public.categories (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references public.profiles(id) not null,
+  name text not null,
+  emoji text not null,
+  color text not null,
+  is_default boolean default false,
+  created_at timestamptz default now()
+);
+
+-- Enable RLS for categories
+alter table public.categories enable row level security;
+
+-- Policies for categories
+drop policy if exists "Users can view own categories" on public.categories;
+create policy "Users can view own categories" on public.categories 
+  for select using (auth.uid() = user_id or is_default = true);
+
+drop policy if exists "Users can insert own categories" on public.categories;
+create policy "Users can insert own categories" on public.categories 
+  for insert with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update own categories" on public.categories;
+create policy "Users can update own categories" on public.categories 
+  for update using (auth.uid() = user_id);
+
+drop policy if exists "Users can delete own categories" on public.categories;
+create policy "Users can delete own categories" on public.categories 
+  for delete using (auth.uid() = user_id and is_default = false);

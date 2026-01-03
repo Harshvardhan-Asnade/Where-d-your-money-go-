@@ -19,11 +19,54 @@ import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { CategoryManagementModal } from '@/components/settings/CategoryManagementModal';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/lib/api';
 
 export const SettingsPage = () => {
   const [dailyReminders, setDailyReminders] = useState(true);
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const { signOut, user } = useAuth();
   const navigate = useNavigate();
+
+  const { data: transactions = [] } = useQuery({
+    queryKey: ['transactions'],
+    queryFn: api.getTransactions,
+  });
+
+  const handleExportData = () => {
+    if (transactions.length === 0) {
+      toast.error('No transactions to export');
+      return;
+    }
+
+    // Create CSV content
+    const headers = ['Date', 'Title', 'Category', 'Amount', 'Type', 'Person'];
+    const csvContent = [
+      headers.join(','),
+      ...transactions.map(t => [
+        t.date,
+        `"${t.title}"`,
+        t.category,
+        t.amount,
+        t.type,
+        t.person || ''
+      ].join(','))
+    ].join('\n');
+
+    // Create and download file
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `transactions_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    toast.success('Transactions exported successfully!');
+  };
 
   const handleSignOut = async () => {
     try {
@@ -103,7 +146,7 @@ export const SettingsPage = () => {
         </h3>
         <div className="bg-card rounded-2xl card-shadow overflow-hidden">
           <button
-            onClick={() => toast.info("Exporting data feature coming soon!")}
+            onClick={handleExportData}
             className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
           >
             <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center mr-4">
@@ -128,7 +171,7 @@ export const SettingsPage = () => {
           </button>
 
           <button
-            onClick={() => toast.info("Category management coming soon!")}
+            onClick={() => setIsCategoryModalOpen(true)}
             className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
           >
             <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center mr-4">
@@ -230,6 +273,12 @@ export const SettingsPage = () => {
           </button>
         </div>
       </div>
+
+      {/* Category Management Modal */}
+      <CategoryManagementModal
+        isOpen={isCategoryModalOpen}
+        onClose={() => setIsCategoryModalOpen(false)}
+      />
     </div>
   );
 };

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 
 export default function Auth() {
     const [isLoading, setIsLoading] = useState(false);
@@ -78,7 +79,7 @@ export default function Auth() {
                     {/* Logo Area */}
                     <div className="flex items-center gap-3">
                         <div className="rounded-xl bg-white/10 backdrop-blur-md p-2 border border-white/10">
-                            <img src="/logo.png" alt="ExpenseTracker Logo" className="w-8 h-8 object-contain" />
+                            <Logo width={32} height={32} />
                         </div>
                         <span className="text-xl font-bold tracking-tight">Where Did My Money Go</span>
                     </div>
@@ -140,7 +141,7 @@ export default function Auth() {
                 <div className="w-full max-w-[420px] mx-auto space-y-8">
                     {/* Compact Mobile Header */}
                     <div className="lg:hidden flex justify-center mb-8">
-                        <img src="/logo.png" alt="ExpenseTracker Logo" className="w-12 h-12 object-contain" />
+                        <Logo width={48} height={48} />
                     </div>
 
                     <div className="space-y-2 text-center lg:text-left">

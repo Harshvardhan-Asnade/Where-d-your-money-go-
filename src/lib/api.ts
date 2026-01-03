@@ -1,6 +1,6 @@
 
 import { supabase } from './supabase';
-import { Transaction, Goal, Budget } from '@/types/expense';
+import { Transaction, Goal, Budget, Category } from '@/types/expense';
 
 export const api = {
     // Transactions
@@ -158,5 +158,114 @@ export const api = {
 
         if (error) throw error;
         return data;
-    }
+    },
+
+    updateBudget: async (id: string, updates: Partial<Budget>) => {
+        const { error } = await supabase
+            .from('budgets')
+            .update({
+                category: updates.category,
+                "limit": updates.limit,
+                period: updates.month,
+            })
+            .eq('id', id);
+
+        if (error) throw error;
+    },
+
+    deleteBudget: async (id: string) => {
+        const { error } = await supabase.from('budgets').delete().eq('id', id);
+        if (error) throw error;
+    },
+
+    calculateBudgetSpent: async (category: string, month: string): Promise<number> => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error('User not authenticated');
+
+        // Parse month format "2026-01" to get start and end dates
+        const [year, monthNum] = month.split('-');
+        const startDate = `${year}-${monthNum}-01`;
+        const endDate = new Date(parseInt(year), parseInt(monthNum), 0).toISOString().split('T')[0];
+
+        const { data, error } = await supabase
+            .from('transactions')
+            .select('amount')
+            .eq('user_id', user.id)
+            .eq('category', category)
+            .eq('type', 'expense')
+            .gte('date', startDate)
+            .lte('date', endDate);
+
+        if (error) throw error;
+
+        return data.reduce((sum, t) => sum + Number(t.amount), 0);
+    },
+
+    // Categories
+    getCategories: async () => {
+        const { data: { user } } = await supabase.auth.getUser();
+
+        const { data, error } = await supabase
+            .from('categories')
+            .select('*')
+            .or(`user_id.eq.${user?.id},is_default.eq.true`)
+            .order('name');
+
+        if (error) {
+            // If table doesn't exist yet, return empty array
+            console.warn('Categories table not ready:', error);
+            return [];
+        }
+
+        return data.map((c) => ({
+            id: c.id,
+            name: c.name,
+            emoji: c.emoji,
+            color: c.color,
+            isDefault: c.is_default,
+            userId: c.user_id,
+        }));
+    },
+
+    createCategory: async (category: Omit<Category, 'id'>) => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error('User not authenticated');
+
+        const { data, error } = await supabase
+            .from('categories')
+            .insert({
+                user_id: user.id,
+                name: category.name,
+                emoji: category.emoji,
+                color: category.color,
+                is_default: false,
+            })
+            .select()
+            .single();
+
+        if (error) throw error;
+        return data;
+    },
+
+    updateCategory: async (id: string, updates: Partial<Category>) => {
+        const { error } = await supabase
+            .from('categories')
+            .update({
+                name: updates.name,
+                emoji: updates.emoji,
+                color: updates.color,
+            })
+            .eq('id', id);
+
+        if (error) throw error;
+    },
+
+    deleteCategory: async (id: string) => {
+        const { error } = await supabase
+            .from('categories')
+            .delete()
+            .eq('id', id);
+
+        if (error) throw error;
+    },
 };

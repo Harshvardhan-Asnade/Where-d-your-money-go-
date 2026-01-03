@@ -1,16 +1,19 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Wallet, Flag, Calendar, Plus, Copy } from 'lucide-react';
-import { BucketTab, Goal } from '@/types/expense';
+import { BucketTab, Goal, Budget } from '@/types/expense';
 import { goalIcons, goalColors, months } from '@/data/mockData';
 import { cn } from '@/lib/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
+import { BudgetCreationModal } from '@/components/buckets/BudgetCreationModal';
+import { BudgetItem } from '@/components/buckets/BudgetItem';
 
 export const BucketsPage = () => {
   const [activeTab, setActiveTab] = useState<BucketTab>('budgets');
   const [isCreatingGoal, setIsCreatingGoal] = useState(false);
+  const [isCreatingBudget, setIsCreatingBudget] = useState(false);
   const [newGoal, setNewGoal] = useState({
     name: '',
     emoji: '💰',
@@ -21,11 +24,43 @@ export const BucketsPage = () => {
   const queryClient = useQueryClient();
   const currentMonth = new Date().getMonth();
   const currentYear = new Date().getFullYear();
+  const currentMonthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
 
   const { data: goals = [] } = useQuery({
     queryKey: ['goals'],
     queryFn: api.getGoals,
   });
+
+  const { data: budgets = [], isLoading: budgetsLoading } = useQuery({
+    queryKey: ['budgets'],
+    queryFn: api.getBudgets,
+  });
+
+  // Calculate spent amounts for each budget
+  const [budgetsWithSpent, setBudgetsWithSpent] = useState<Budget[]>([]);
+
+  useEffect(() => {
+    const calculateSpent = async () => {
+      const budgetsWithCalculatedSpent = await Promise.all(
+        budgets.map(async (budget) => {
+          try {
+            const spent = await api.calculateBudgetSpent(budget.category, budget.month);
+            return { ...budget, spent };
+          } catch (error) {
+            console.error('Error calculating spent:', error);
+            return { ...budget, spent: 0 };
+          }
+        })
+      );
+      setBudgetsWithSpent(budgetsWithCalculatedSpent);
+    };
+
+    if (budgets.length > 0) {
+      calculateSpent();
+    } else {
+      setBudgetsWithSpent([]);
+    }
+  }, [budgets]);
 
   const createGoalMutation = useMutation({
     mutationFn: api.createGoal,
@@ -40,9 +75,42 @@ export const BucketsPage = () => {
     },
   });
 
+  const createBudgetMutation = useMutation({
+    mutationFn: api.createBudget,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['budgets'] });
+      toast.success('Budget created successfully');
+      setIsCreatingBudget(false);
+    },
+    onError: (error: any) => {
+      toast.error(error.message || 'Failed to create budget');
+    },
+  });
+
+  const deleteBudgetMutation = useMutation({
+    mutationFn: api.deleteBudget,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['budgets'] });
+      toast.success('Budget deleted successfully');
+    },
+    onError: (error: any) => {
+      toast.error(error.message || 'Failed to delete budget');
+    },
+  });
+
   const handleCreateGoal = () => {
     if (!newGoal.name || newGoal.targetAmount <= 0) return;
     createGoalMutation.mutate(newGoal);
+  };
+
+  const handleCreateBudget = (budget: Omit<Budget, 'id' | 'spent'>) => {
+    createBudgetMutation.mutate(budget);
+  };
+
+  const handleDeleteBudget = (id: string) => {
+    if (window.confirm('Are you sure you want to delete this budget?')) {
+      deleteBudgetMutation.mutate(id);
+    }
   };
 
   if (isCreatingGoal) {
@@ -197,27 +265,36 @@ export const BucketsPage = () => {
       {/* Content */}
       <div className="p-4">
         {activeTab === 'budgets' ? (
-          <div className="bg-card rounded-2xl p-6 card-shadow text-center">
-            <div className="w-16 h-16 mx-auto mb-4 bg-[hsl(var(--transaction-icon-bg))] rounded-2xl flex items-center justify-center">
-              <Wallet className="w-8 h-8 text-primary" />
+          budgetsWithSpent.length === 0 ? (
+            <div className="bg-card rounded-2xl p-6 card-shadow text-center">
+              <div className="w-16 h-16 mx-auto mb-4 bg-[hsl(var(--transaction-icon-bg))] rounded-2xl flex items-center justify-center">
+                <Wallet className="w-8 h-8 text-primary" />
+              </div>
+              <h3 className="text-xl font-bold mb-4">Monthly Budgets</h3>
+              <ol className="text-left text-muted-foreground space-y-2 mb-6">
+                <li>1. Pick a category</li>
+                <li>2. Set a spending limit</li>
+                <li>3. Track what's left</li>
+              </ol>
+              <button
+                onClick={() => setIsCreatingBudget(true)}
+                className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-semibold flex items-center justify-center gap-2 mb-3"
+              >
+                <Plus className="w-4 h-4" />
+                Create Your First Budget
+              </button>
             </div>
-            <h3 className="text-xl font-bold mb-4">Monthly Budgets</h3>
-            <ol className="text-left text-muted-foreground space-y-2 mb-6">
-              <li>1. Pick a category</li>
-              <li>2. Set a spending limit</li>
-              <li>3. Track what's left</li>
-            </ol>
-            <button className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-semibold flex items-center justify-center gap-2 mb-3">
-              <Copy className="w-4 h-4" />
-              Copy from Last Month
-            </button>
-            <button
-              onClick={() => toast.info("Detailed guide coming soon!")}
-              className="text-primary font-semibold border-2 border-primary/30 py-3 rounded-xl w-full"
-            >
-              Learn More
-            </button>
-          </div>
+          ) : (
+            <div className="space-y-3">
+              {budgetsWithSpent.map((budget) => (
+                <BudgetItem
+                  key={budget.id}
+                  budget={budget}
+                  onDelete={handleDeleteBudget}
+                />
+              ))}
+            </div>
+          )
         ) : (
           goals.length === 0 ? (
             <div className="bg-card rounded-[28px] p-6 card-shadow text-center">
@@ -230,8 +307,11 @@ export const BucketsPage = () => {
                 <li>2. Add money over time</li>
                 <li>3. Track your progress</li>
               </ol>
-              <button className="text-primary font-semibold border-2 border-primary/30 py-3 rounded-xl w-full">
-                Learn More
+              <button
+                onClick={() => setIsCreatingGoal(true)}
+                className="text-primary font-semibold border-2 border-primary/30 py-3 rounded-xl w-full"
+              >
+                Create Your First Goal
               </button>
             </div>
           ) : (
@@ -267,7 +347,16 @@ export const BucketsPage = () => {
         )}
       </div>
 
-      {/* FAB - Only for Goals for now as per original design flow */}
+      {/* FAB */}
+      {activeTab === 'budgets' && budgetsWithSpent.length > 0 && (
+        <button
+          onClick={() => setIsCreatingBudget(true)}
+          className="fixed bottom-24 right-4 z-40 w-14 h-14 bg-primary text-primary-foreground rounded-2xl flex items-center justify-center fab-shadow active:scale-95 transition-transform md:left-1/2 md:right-auto md:ml-[160px]"
+        >
+          <Plus className="w-6 h-6" />
+        </button>
+      )}
+
       {activeTab === 'goals' && (
         <button
           onClick={() => setIsCreatingGoal(true)}
@@ -276,6 +365,14 @@ export const BucketsPage = () => {
           <Plus className="w-6 h-6" />
         </button>
       )}
+
+      {/* Budget Creation Modal */}
+      <BudgetCreationModal
+        isOpen={isCreatingBudget}
+        onClose={() => setIsCreatingBudget(false)}
+        onSubmit={handleCreateBudget}
+        isLoading={createBudgetMutation.isPending}
+      />
     </div>
   );
 };
