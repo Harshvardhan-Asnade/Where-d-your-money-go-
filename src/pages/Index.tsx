@@ -5,16 +5,34 @@ import { BucketsPage } from '@/pages/BucketsPage';
 import { TrendsPage } from '@/pages/TrendsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { TabType } from '@/types/expense';
+import { AnimatePresence, motion } from 'framer-motion';
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState<TabType>('expenses');
 
+  const pageVariants = {
+    initial: { opacity: 0, y: 10 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -10 }
+  };
+
   return (
     <div className="min-h-screen bg-background md:max-w-md md:mx-auto md:border-x md:border-border md:shadow-2xl relative">
-      {activeTab === 'expenses' && <ExpensesPage />}
-      {activeTab === 'buckets' && <BucketsPage />}
-      {activeTab === 'trends' && <TrendsPage />}
-      {activeTab === 'settings' && <SettingsPage />}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          variants={pageVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          transition={{ duration: 0.2, ease: 'easeInOut' }}
+        >
+          {activeTab === 'expenses' && <ExpensesPage />}
+          {activeTab === 'buckets' && <BucketsPage />}
+          {activeTab === 'trends' && <TrendsPage />}
+          {activeTab === 'settings' && <SettingsPage />}
+        </motion.div>
+      </AnimatePresence>
 
       <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
     </div>

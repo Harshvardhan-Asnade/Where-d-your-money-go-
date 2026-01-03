@@ -239,7 +239,7 @@ export const BucketsPage = () => {
               {goals.map((goal) => (
                 <div
                   key={goal.id}
-                  className="bg-card rounded-xl p-4 card-shadow border-l-4"
+                  className="bg-card rounded-xl p-4 card-shadow hover:card-shadow-hover transition-premium border-l-4 cursor-pointer"
                   style={{ borderColor: goal.color }}
                 >
                   <div className="flex items-center gap-3">
@@ -253,7 +253,7 @@ export const BucketsPage = () => {
                   </div>
                   <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all"
+                      className="h-full rounded-full transition-all duration-500 ease-out"
                       style={{
                         width: `${(goal.currentAmount / goal.targetAmount) * 100}%`,
                         backgroundColor: goal.color,

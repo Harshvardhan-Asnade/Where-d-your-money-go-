@@ -59,9 +59,24 @@
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply bg-background text-foreground antialiased transition-colors duration-300;
     font-family: var(--font-display);
+  }
+
+  /* Keyboard Focus Indicators - Accessible & Premium */
+  *:focus-visible {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
+    transition: box-shadow 0.2s ease-in-out;
+  }
+
+  /* Improve button focus states */
+  button:focus-visible {
+    @apply ring-2 ring-primary ring-offset-2;
   }
 }
 
@@ -82,5 +97,23 @@
 
   .bg-sage {
     background-color: hsl(133, 26%, 78%);
+  }
+
+  /* Premium Transitions */
+  .transition-premium {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .transition-smooth {
+    transition: all 0.2s ease-in-out;
+  }
+
+  /* Enhanced Card Shadow */
+  .card-shadow {
+    box-shadow: 0 1px 3px 0 rgba(13, 62, 54, 0.1), 0 1px 2px 0 rgba(13, 62, 54, 0.06);
+  }
+
+  .card-shadow-hover {
+    box-shadow: 0 4px 6px -1px rgba(13, 62, 54, 0.15), 0 2px 4px -1px rgba(13, 62, 54, 0.1);
   }
 }

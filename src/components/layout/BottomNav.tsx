@@ -17,7 +17,11 @@ const navItems: { id: TabType; label: string; icon: typeof Wallet }[] = [
 
 export const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => {
   return (
-    <nav className="fixed bottom-6 left-6 right-[7.5rem] md:left-1/2 md:-translate-x-[60px] md:w-[20rem] h-20 bg-[#0D3E36] rounded-[2.5rem] shadow-2xl z-50 flex items-center justify-between px-6 border border-[#FFFFFF]/10">
+    <nav
+      className="fixed bottom-6 left-6 right-[7.5rem] md:left-1/2 md:-translate-x-[60px] md:w-[20rem] h-20 bg-[#0D3E36] rounded-[2.5rem] shadow-2xl z-50 flex items-center justify-between px-6 border border-[#FFFFFF]/10"
+      role="navigation"
+      aria-label="Main navigation"
+    >
       {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = activeTab === item.id;
@@ -26,7 +30,9 @@ export const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => {
           <button
             key={item.id}
             onClick={() => onTabChange(item.id)}
-            className="relative p-2"
+            className="relative p-2 transition-smooth"
+            aria-label={`Navigate to ${item.label}`}
+            aria-current={isActive ? 'page' : undefined}
           >
             <motion.div
               animate={{
