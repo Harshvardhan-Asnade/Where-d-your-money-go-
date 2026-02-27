@@ -7,6 +7,8 @@ import { format, parseISO } from 'date-fns';
 import { AmountText } from '@/components/ui/AmountText';
 import { StatusChip } from '@/components/ui/StatusChip';
 
+let globalSwipeHintPlayed = false;
+
 interface TransactionItemProps {
   transaction: Transaction;
   isLoanVerified?: boolean;
@@ -144,12 +146,19 @@ export const TransactionItem = memo(({ transaction, isLoanVerified = false, onCl
 
   // Swipe hint animation — plays once on first item to teach swipe gesture
   useEffect(() => {
+    if (globalSwipeHintPlayed) return;
     const alreadyHinted = sessionStorage.getItem('swipeHinted');
-    if (alreadyHinted || hasHinted) return;
+    if (alreadyHinted) return;
+
+    globalSwipeHintPlayed = true;
     const timer = setTimeout(() => {
       x.set(-32);
-      setTimeout(() => { x.set(0); setHasHinted(true); sessionStorage.setItem('swipeHinted', '1'); }, 400);
+      setTimeout(() => {
+        x.set(0);
+        sessionStorage.setItem('swipeHinted', '1');
+      }, 400);
     }, 1200);
+
     return () => clearTimeout(timer);
   }, []);
 

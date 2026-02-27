@@ -114,6 +114,13 @@ export const AddTransactionModal = ({ isOpen, onClose, onAdd }: AddTransactionMo
     setErrors({});
   };
 
+  // Reset form when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      resetForm();
+    }
+  }, [isOpen]);
+
   const validate = () => {
     const newErrors: Record<string, string> = {};
     const parsedAmount = Number(amount);

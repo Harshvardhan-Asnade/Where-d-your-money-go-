@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { Wallet, Flag, Calendar, Plus, Copy } from 'lucide-react';
+import { Wallet, Flag, Calendar, Plus, X as XIcon } from 'lucide-react';
 import { BucketTab, Goal, Budget } from '@/types/expense';
 import { goalIcons, goalColors, months } from '@/data/mockData';
 import { cn } from '@/lib/utils';
@@ -122,8 +122,12 @@ export const BucketsPage = () => {
       <div className="min-h-screen bg-background pb-24">
         {/* Header */}
         <div className="bg-card px-4 py-4 flex items-center gap-4 border-b border-border">
-          <button onClick={() => setIsCreatingGoal(false)} className="text-lg">
-            ✕
+          <button
+            onClick={() => setIsCreatingGoal(false)}
+            className="p-2 hover:bg-muted rounded-full transition-colors"
+            aria-label="Cancel"
+          >
+            <XIcon className="w-5 h-5" />
           </button>
           <h1 className="text-lg font-bold flex-1 text-center pr-8">New Savings Goal</h1>
         </div>

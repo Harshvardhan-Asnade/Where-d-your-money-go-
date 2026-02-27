@@ -261,7 +261,8 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
     };
 
     const calculateBalance = () => {
-        return transactions.reduce((acc, curr) => {
+        // Use filtered transactions (current month) for balance, not all-time
+        return filteredTransactions.reduce((acc, curr) => {
             const isLoanTaken = curr.type === 'loan' && curr.category.toLowerCase().includes('taken');
             return curr.type === 'income' || isLoanTaken ? acc + curr.amount : acc - curr.amount;
         }, 0);

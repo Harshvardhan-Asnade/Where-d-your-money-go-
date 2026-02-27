@@ -62,7 +62,8 @@ export default function Auth() {
                     },
                 });
                 if (error) throw error;
-                toast.success("Account created! Your username is @" + username);
+                toast.success("Account created! Check your email to confirm your account.");
+                // Switch to sign-in mode so user can log in after confirming email
                 setIsSignUp(false);
                 setUsername("");
                 setFullName("");
@@ -91,6 +92,22 @@ export default function Auth() {
                 }
             });
             if (error) throw error;
+        } catch (error: any) {
+            toast.error(error.message);
+        }
+    };
+
+    const handleForgotPassword = async () => {
+        if (!email) {
+            toast.error("Enter your email address first, then click Forgot Password.");
+            return;
+        }
+        try {
+            const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                redirectTo: `${window.location.origin}/auth`,
+            });
+            if (error) throw error;
+            toast.success("Password reset link sent to " + email);
         } catch (error: any) {
             toast.error(error.message);
         }
@@ -245,10 +262,10 @@ export default function Auth() {
                                                     required={isSignUp}
                                                     maxLength={20}
                                                     className={`h-14 pl-10 pr-4 rounded-2xl bg-muted/30 border-transparent hover:bg-muted/50 focus:bg-background transition-all duration-300 placeholder:text-muted-foreground/50 ${usernameError
-                                                            ? "border-red-500/50 focus:border-red-500"
-                                                            : username.length >= 3
-                                                                ? "border-green-500/50 focus:border-green-500"
-                                                                : "focus:border-primary"
+                                                        ? "border-red-500/50 focus:border-red-500"
+                                                        : username.length >= 3
+                                                            ? "border-green-500/50 focus:border-green-500"
+                                                            : "focus:border-primary"
                                                         }`}
                                                 />
                                             </div>
@@ -289,7 +306,7 @@ export default function Auth() {
                                 />
                                 {!isSignUp && (
                                     <div className="flex justify-end">
-                                        <button type="button" className="text-xs font-medium text-primary hover:text-primary/80 transition-colors">
+                                        <button type="button" onClick={handleForgotPassword} className="text-xs font-medium text-primary hover:text-primary/80 transition-colors">
                                             Forgot password?
                                         </button>
                                     </div>

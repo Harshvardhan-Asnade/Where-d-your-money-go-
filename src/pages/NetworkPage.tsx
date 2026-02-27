@@ -172,8 +172,7 @@ const FriendCard = memo(({ connection, onOpenChat }: { connection: PersonConnect
                     Chat
                 </button>
                 <button
-                    // A proper implementation would open the quick loan modal specifically for this person
-                    onClick={onOpenChat}
+                    onClick={() => toast.info('Direct loan requests coming soon!')}
                     className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 font-semibold text-sm rounded-2xl transition-colors"
                 >
                     <DollarSign className="w-4 h-4" />
