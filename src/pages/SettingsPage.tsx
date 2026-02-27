@@ -140,7 +140,7 @@ export const SettingsPage = () => {
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Header */}
-      <div className="bg-card px-4 py-3 flex items-center gap-4 card-shadow sticky top-0 z-10">
+      <div className="bg-card px-4 py-3 flex items-center gap-4 elevation-1 border-b border-border/50 sticky top-0 z-10">
         <button
           className="p-2 rounded-full hover:bg-muted/50 transition-all active:scale-95"
           onClick={() => navigate(-1)}
@@ -153,16 +153,16 @@ export const SettingsPage = () => {
 
       {/* Profile Section */}
       <div className="p-6">
-        <div className="bg-gradient-to-br from-primary/10 via-secondary/20 to-primary/10 rounded-3xl p-6 card-shadow-hover">
+        <div className="bg-gradient-to-br from-primary/10 via-secondary/20 to-primary/10 rounded-3xl p-6 elevation-1 hover:elevation-2 transition-smooth">
           <div className="flex items-center gap-4">
             {/* Avatar with Google photo or fallback */}
             <div className="relative">
               {profilePhoto ? (
-                <div className="w-16 h-16 rounded-full overflow-hidden card-shadow border-2 border-white">
+                <div className="w-16 h-16 rounded-full overflow-hidden elevation-1 border-2 border-background">
                   <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
                 </div>
               ) : (
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-2xl font-bold card-shadow">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-2xl font-bold elevation-1">
                   {getUserInitials()}
                 </div>
               )}
@@ -188,8 +188,8 @@ export const SettingsPage = () => {
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
           {t('account')}
         </h3>
-        <div className="bg-card rounded-2xl card-shadow overflow-hidden">
-          <div className="flex items-center px-5 py-4 hover:bg-muted/30 transition-all cursor-pointer">
+        <div className="bg-card rounded-3xl elevation-1 overflow-hidden">
+          <div className="flex items-center px-5 py-4 state-layer interactive-card relative cursor-pointer">
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mr-4">
               <Mail className="w-5 h-5 text-primary" />
             </div>
@@ -206,10 +206,10 @@ export const SettingsPage = () => {
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
           {t('preferences')}
         </h3>
-        <div className="bg-card rounded-2xl card-shadow overflow-hidden">
+        <div className="bg-card rounded-3xl elevation-1 overflow-hidden flex flex-col">
           <button
             onClick={handleExportData}
-            className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
+            className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
           >
             <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center mr-4">
               <Download className="w-5 h-5 text-blue-600" />
@@ -221,7 +221,7 @@ export const SettingsPage = () => {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
-                className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
+                className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
               >
                 <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center mr-4">
                   <Globe className="w-5 h-5 text-purple-600" />
@@ -241,7 +241,7 @@ export const SettingsPage = () => {
 
           <button
             onClick={() => setIsCategoryModalOpen(true)}
-            className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
+            className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
           >
             <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center mr-4">
               <FolderOpen className="w-5 h-5 text-orange-600" />
@@ -252,7 +252,7 @@ export const SettingsPage = () => {
 
           <button
             onClick={() => navigate('/persons')}
-            className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
+            className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
           >
             <div className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center mr-4">
               <User className="w-5 h-5 text-cyan-600" />
@@ -264,7 +264,7 @@ export const SettingsPage = () => {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
-                className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
+                className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
               >
                 <div className="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center mr-4">
                   <DollarSign className="w-5 h-5 text-green-600" />
@@ -301,12 +301,12 @@ export const SettingsPage = () => {
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
           {t('about')}
         </h3>
-        <div className="bg-card rounded-2xl card-shadow overflow-hidden">
+        <div className="bg-card rounded-3xl elevation-1 overflow-hidden flex flex-col">
           {/* Privacy Policy REMOVED as requested */}
 
           <button
             onClick={() => toast.info("Developed by Harshvardhan Asnade")}
-            className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
+            className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
           >
             <div className="w-10 h-10 rounded-xl bg-teal-500/10 flex items-center justify-center mr-4">
               <Info className="w-5 h-5 text-teal-600" />
@@ -317,7 +317,7 @@ export const SettingsPage = () => {
 
           <button
             onClick={() => toast.info("Designed & Developed by Harshvardhan Asnade", { description: "Using Supabase, React, and Tailwind." })}
-            className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
+            className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
           >
             <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center mr-4">
               <Shield className="w-5 h-5 text-indigo-600" />
@@ -328,7 +328,7 @@ export const SettingsPage = () => {
 
           <button
             onClick={() => toast.info("Q: Is my data safe?\nA: Yes, stored securely on Supabase.\n\nQ: Can I export?\nA: Yes, use the Export Data button.", { duration: 5000 })}
-            className="w-full flex items-center px-5 py-4 hover:bg-muted/30 transition-all active:scale-[0.99]"
+            className="w-full flex items-center px-5 py-4 state-layer interactive-card relative text-left"
           >
             <div className="w-10 h-10 rounded-xl bg-pink-500/10 flex items-center justify-center mr-4">
               <HelpCircle className="w-5 h-5 text-pink-600" />
@@ -344,10 +344,10 @@ export const SettingsPage = () => {
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
           {t('actions')}
         </h3>
-        <div className="bg-card rounded-2xl card-shadow overflow-hidden">
+        <div className="bg-card rounded-3xl elevation-1 overflow-hidden flex flex-col">
           <button
             onClick={handleSignOut}
-            className="w-full flex items-center px-5 py-4 border-b border-border hover:bg-muted/30 transition-all active:scale-[0.99]"
+            className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
           >
             <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center mr-4">
               <LogOut className="w-5 h-5 text-slate-600" />
@@ -357,7 +357,7 @@ export const SettingsPage = () => {
 
           <button
             onClick={handleDeleteAccount}
-            className="w-full flex items-center px-5 py-4 hover:bg-destructive/10 transition-all active:scale-[0.99]"
+            className="w-full flex items-center px-5 py-4 hover:bg-destructive/10 transition-colors relative text-left"
           >
             <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center mr-4">
               <Trash2 className="w-5 h-5 text-red-600" />

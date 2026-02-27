@@ -45,14 +45,14 @@ export const BottomNav = ({ activeTab, onTabChange, isHidden = false, hasFAB = f
               <button
                 key={item.id}
                 onClick={() => onTabChange(item.id)}
-                className="relative p-2 w-14 h-14 flex items-center justify-center transition-smooth"
+                className="relative p-2 w-16 h-12 flex items-center justify-center transition-smooth"
                 aria-label={`Navigate to ${item.label}`}
                 aria-current={isActive ? 'page' : undefined}
               >
                 {isActive && (
                   <motion.div
                     layoutId="nav-pill"
-                    className="absolute inset-0 bg-[#88E2C8]/20 rounded-2xl"
+                    className="absolute inset-0 bg-[#88E2C8]/20 rounded-full"
                     transition={{ type: "spring", stiffness: 300, damping: 30 }}
                   />
                 )}

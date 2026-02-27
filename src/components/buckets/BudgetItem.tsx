@@ -29,7 +29,7 @@ export const BudgetItem = ({ budget, onDelete }: BudgetItemProps) => {
     };
 
     return (
-        <div className="bg-card rounded-2xl p-4 card-shadow interactive-card transition-all border-l-4 border-primary">
+        <div className="bg-card elevation-1 hover:elevation-2 state-layer interactive-card rounded-3xl p-5 transition-smooth border-l-4 border-primary relative overflow-hidden">
             <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
                     <span className="text-3xl">{category?.emoji || '💰'}</span>

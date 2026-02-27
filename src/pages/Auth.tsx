@@ -164,7 +164,7 @@ export default function Auth() {
                     <div className="space-y-4">
                         <Button
                             variant="outline"
-                            className="w-full h-12 rounded-2xl border-input hover:bg-muted/50 hover:text-foreground hover:border-primary/50 transition-all duration-300 relative group overflow-hidden"
+                            className="w-full relative group overflow-hidden"
                             onClick={handleGoogleLogin}
                         >
                             <div className="absolute inset-0 w-full h-full bg-secondary/10 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500" />
@@ -202,7 +202,6 @@ export default function Auth() {
                                                 value={fullName}
                                                 onChange={(e) => setFullName(e.target.value)}
                                                 required={isSignUp}
-                                                className="h-14 px-4 rounded-2xl bg-muted/30 border-transparent hover:bg-muted/50 focus:bg-background focus:border-primary transition-all duration-300 placeholder:text-muted-foreground/50"
                                             />
                                         </div>
                                     </motion.div>
@@ -217,7 +216,6 @@ export default function Auth() {
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     required
-                                    className="h-14 px-4 rounded-2xl bg-muted/30 border-transparent hover:bg-muted/50 focus:bg-background focus:border-primary transition-all duration-300 placeholder:text-muted-foreground/50"
                                 />
                             </div>
                             <div className="space-y-2">
@@ -229,7 +227,6 @@ export default function Auth() {
                                     onChange={(e) => setPassword(e.target.value)}
                                     required
                                     minLength={6}
-                                    className="h-14 px-4 rounded-2xl bg-muted/30 border-transparent hover:bg-muted/50 focus:bg-background focus:border-primary transition-all duration-300 placeholder:text-muted-foreground/50"
                                 />
                                 {!isSignUp && (
                                     <div className="flex justify-end">
@@ -241,7 +238,7 @@ export default function Auth() {
                             </div>
 
                             <Button
-                                className="w-full h-14 rounded-2xl text-base font-semibold shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 group"
+                                className="w-full h-14 text-base font-semibold shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 group"
                                 type="submit"
                                 disabled={isLoading}
                             >

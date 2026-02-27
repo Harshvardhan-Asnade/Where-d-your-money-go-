@@ -160,7 +160,7 @@ export const TransactionItem = memo(({ transaction, isLoanVerified = false, onCl
         transition={{ type: "spring", stiffness: 300, damping: 25 }}
         onClick={onClick}
         className={cn(
-          "interactive-card rounded-[32px] p-5 flex items-center gap-4 shadow-sm transition-colors duration-300 relative z-10",
+          "interactive-card rounded-[32px] p-5 flex items-center gap-4 elevation-1 hover:elevation-2 state-layer overflow-hidden transition-smooth relative z-10",
           styles.bg
         )}
       >

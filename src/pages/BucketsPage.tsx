@@ -362,10 +362,10 @@ export const BucketsPage = () => {
               {goals.map((goal) => (
                 <div
                   key={goal.id}
-                  className="bg-card interactive-card rounded-2xl p-5 border border-border/50 hover:border-primary/20 transition-all hover:shadow-md relative overflow-hidden group"
+                  className="bg-card interactive-card rounded-3xl p-5 elevation-1 hover:elevation-2 state-layer transition-smooth relative overflow-hidden group"
                 >
-                  <div className="absolute top-0 left-0 w-1.5 h-full" style={{ backgroundColor: goal.color }} />
-                  <div className="flex items-center gap-4 ml-2">
+                  <div className="absolute top-0 left-0 w-1.5 h-full z-10" style={{ backgroundColor: goal.color }} />
+                  <div className="flex items-center gap-4 ml-2 relative z-10">
                     <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
                       {goal.emoji}
                     </div>

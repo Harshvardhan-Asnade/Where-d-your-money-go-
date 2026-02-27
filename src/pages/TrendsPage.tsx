@@ -99,7 +99,7 @@ export const TrendsPage = () => {
     return (
       <div className="min-h-screen bg-background pb-24">
         {/* Header Skeleton */}
-        <div className="bg-card px-6 py-6 pb-8 rounded-b-[32px] card-shadow mb-6">
+        <div className="bg-card px-6 py-6 pb-8 rounded-b-[32px] elevation-1 mb-6">
           <div className="flex justify-between items-center mb-6">
             <div className="h-6 w-24 bg-muted rounded animate-pulse" />
             <div className="flex gap-2">
@@ -115,11 +115,11 @@ export const TrendsPage = () => {
 
         {/* Charts Skeleton */}
         <div className="px-4 space-y-6">
-          <div className="bg-card p-5 rounded-3xl border border-border/50 animate-pulse">
+          <div className="bg-card p-5 rounded-3xl elevation-1 animate-pulse">
             <div className="h-5 w-32 bg-muted rounded mb-6" />
             <div className="h-[200px] w-full bg-muted/50 rounded-xl" />
           </div>
-          <div className="bg-card p-5 rounded-3xl border border-border/50 animate-pulse">
+          <div className="bg-card p-5 rounded-3xl elevation-1 animate-pulse">
             <div className="h-5 w-40 bg-muted rounded mb-6" />
             <div className="space-y-4">
               {[1, 2, 3, 4].map(i => (

@@ -69,7 +69,7 @@ const InviteModal = ({ isOpen, onClose }: InviteModalProps) => {
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.95 }}
-                        className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-card p-6 rounded-3xl shadow-2xl z-50"
+                        className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-card p-6 rounded-[2rem] elevation-4 z-50"
                     >
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-xl font-bold">Send Invite</h2>
@@ -141,7 +141,7 @@ const FriendCard = memo(({ connection, onOpenChat }: { connection: PersonConnect
         <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col gap-3 p-4 rounded-3xl bg-card border border-border/50 hover:border-primary/30 transition-all hover:shadow-md"
+            className="flex flex-col gap-3 p-5 rounded-3xl bg-card elevation-1 hover:elevation-2 state-layer interactive-card transition-smooth relative overflow-hidden group"
         >
             <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold text-lg shrink-0">
@@ -209,7 +209,7 @@ const InviteCard = memo(({ invite }: { invite: ConnectionInvite }) => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, x: -50 }}
-            className="flex items-center gap-3 p-3 rounded-2xl bg-card border border-border/50"
+            className="flex items-center gap-3 p-4 rounded-3xl bg-card elevation-1"
         >
             <div className="w-10 h-10 rounded-full bg-amber-500/15 text-amber-600 flex items-center justify-center font-semibold text-sm shrink-0">
                 {initials}
