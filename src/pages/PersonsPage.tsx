@@ -48,6 +48,19 @@ export const PersonsPage = () => {
         }
     };
 
+    const handleAddPerson = (name: string) => {
+        const normalizedName = name.trim().toLowerCase();
+        const exists = persons.some((person) => person.name.trim().toLowerCase() === normalizedName);
+
+        if (exists) {
+            toast.info('Person already exists');
+            setIsModalOpen(false);
+            return;
+        }
+
+        createPersonMutation.mutate(name.trim());
+    };
+
     return (
         <div className="min-h-screen bg-background pb-24">
             {/* Header */}
@@ -55,6 +68,7 @@ export const PersonsPage = () => {
                 <button
                     className="p-2 rounded-full hover:bg-muted/50 transition-all active:scale-95"
                     onClick={() => navigate(-1)}
+                    aria-label="Go back"
                 >
                     <ArrowLeft className="w-5 h-5" />
                 </button>
@@ -63,25 +77,33 @@ export const PersonsPage = () => {
 
             <div className="p-4">
                 {isLoading ? (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                         {[1, 2, 3].map(i => (
-                            <div key={i} className="h-20 bg-muted/50 rounded-2xl animate-pulse" />
+                            <div key={i} className="bg-card p-4 rounded-2xl border border-border/50 flex items-center gap-3 animate-pulse">
+                                <div className="w-10 h-10 rounded-full bg-muted shrink-0" />
+                                <div className="space-y-2 flex-1">
+                                    <div className="h-4 bg-muted rounded w-32" />
+                                    <div className="h-3 bg-muted rounded w-24" />
+                                </div>
+                            </div>
                         ))}
                     </div>
                 ) : persons.length === 0 ? (
-                    <div className="text-center py-12">
-                        <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                            <Users className="w-8 h-8 text-muted-foreground" />
+                    <div className="text-center py-16 px-4">
+                        <div className="w-20 h-20 mx-auto mb-5 bg-[hsl(var(--primary)/0.1)] rounded-[2rem] flex items-center justify-center -rotate-6 hover:rotate-0 transition-transform duration-300">
+                            <Users className="w-10 h-10 text-primary" />
                         </div>
-                        <h3 className="text-lg font-medium text-foreground">No persons added yet</h3>
-                        <p className="text-muted-foreground mt-1">Add people to split expenses or track loans.</p>
+                        <h3 className="text-xl font-bold mb-2 text-foreground/90">No persons added yet</h3>
+                        <p className="text-muted-foreground mb-8 max-w-[260px] mx-auto text-sm leading-relaxed">
+                            Add people you frequently split expenses with or track shared costs.
+                        </p>
                     </div>
                 ) : (
                     <div className="space-y-3">
                         {persons.map((person) => (
                             <div
                                 key={person.id}
-                                className="bg-card p-4 rounded-2xl card-shadow flex items-center justify-between group"
+                                className="bg-card interactive-card p-4 rounded-2xl border border-border/50 hover:border-primary/20 transition-all hover:shadow-md flex items-center justify-between group"
                             >
                                 <div className="flex items-center gap-3">
                                     <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">
@@ -116,7 +138,7 @@ export const PersonsPage = () => {
             <AddPersonModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
-                onAdd={(name) => createPersonMutation.mutate(name)}
+                onAdd={handleAddPerson}
                 isLoading={createPersonMutation.isPending}
             />
         </div>

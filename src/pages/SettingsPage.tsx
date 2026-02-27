@@ -144,6 +144,7 @@ export const SettingsPage = () => {
         <button
           className="p-2 rounded-full hover:bg-muted/50 transition-all active:scale-95"
           onClick={() => navigate(-1)}
+          aria-label="Go back"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>

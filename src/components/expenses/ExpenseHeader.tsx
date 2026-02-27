@@ -1,5 +1,4 @@
-import { MoreHorizontal, Plus, BarChart3, ChevronLeft, ChevronRight, Download } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { MoreHorizontal, Plus, BarChart3, ChevronLeft, ChevronRight, Download, Bell } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,11 +8,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { months } from '@/data/mockData';
-import { motion, useSpring, useTransform } from 'framer-motion';
-import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { Logo } from '@/components/ui/Logo';
 import { useAuth } from '@/context/AuthContext';
+import { AmountText } from '@/components/ui/AmountText';
+import { AnimatedAmountText } from '@/components/ui/AnimatedAmountText';
 
 interface ExpenseHeaderProps {
   selectedMonth: number;
@@ -27,33 +26,23 @@ interface ExpenseHeaderProps {
   onAnalytics?: () => void;
   onProfileClick?: () => void;
   onExport?: () => void;
+  onNotifications?: () => void;
+  unreadNotifications?: number;
 }
-
-const CountingNumber = ({ value }: { value: number }) => {
-  const spring = useSpring(0, { bounce: 0, duration: 1000 });
-  const display = useTransform(spring, (current) =>
-    Math.floor(Math.abs(current)).toLocaleString('en-IN')
-  );
-
-  useEffect(() => {
-    spring.set(value);
-  }, [spring, value]);
-
-  return <motion.span>{display}</motion.span>;
-};
 
 export const ExpenseHeader = ({
   selectedMonth,
   selectedYear,
   spent,
   income,
-  onMonthClick,
   onPrevMonth,
   onNextMonth,
   onAddMoney,
   onAnalytics,
   onProfileClick,
   onExport,
+  onNotifications,
+  unreadNotifications = 0,
 }: ExpenseHeaderProps) => {
   const net = income - spent;
   const { profilePhoto, user } = useAuth();
@@ -62,49 +51,64 @@ export const ExpenseHeader = ({
   const avatarUrl = profilePhoto || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.email || 'default'}`;
 
   return (
-    <header className="pt-6 pb-2 px-6">
+    <header className="pt-6 pb-2 section-padding px-6">
       {/* Top Bar */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between section-margin">
         <div className="flex items-center gap-3">
           <Logo width={40} height={40} className="flex-shrink-0" />
           <span className="text-xl font-bold text-primary tracking-tight">Where Did My Money Go</span>
         </div>
 
-        <button
-          onClick={onProfileClick}
-          className="w-10 h-10 rounded-full bg-cream border-2 border-white overflow-hidden shadow-sm flex-shrink-0 hover:scale-105 active:scale-95 transition-transform cursor-pointer"
-          aria-label="Open settings"
-        >
-          <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onNotifications}
+            className="relative w-10 h-10 rounded-full bg-white border border-border shadow-sm flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+            aria-label="Open notifications"
+          >
+            <Bell className="w-5 h-5 text-primary" />
+            {unreadNotifications > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+                {unreadNotifications > 99 ? '99+' : unreadNotifications}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={onProfileClick}
+            className="w-10 h-10 rounded-full bg-cream border-2 border-white overflow-hidden shadow-sm flex-shrink-0 hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+            aria-label="Open settings"
+          >
+            <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+          </button>
+        </div>
       </div>
 
-      <div className="mb-6">
+      <div className="section-margin">
         <div className="flex items-center justify-between mb-2">
           <p className="text-sm font-bold text-primary/60 tracking-wider uppercase">Period Balance</p>
-          <div className="flex items-center gap-2 bg-white rounded-full px-3 py-1 shadow-sm border border-border">
+          <div className="flex items-center gap-1 bg-white rounded-full px-2 py-1 shadow-sm border border-border">
             <button onClick={onPrevMonth} className="p-1 hover:bg-gray-100 rounded-full transition-colors">
               <ChevronLeft className="w-4 h-4 text-primary" />
             </button>
-            <span className="text-sm font-semibold text-primary min-w-[100px] text-center">
-              {months[selectedMonth]} {selectedYear}
+            <span className="text-xs sm:text-sm font-semibold text-primary min-w-[90px] text-center">
+              {months[selectedMonth].substring(0, 3)} {selectedYear}
             </span>
             <button onClick={onNextMonth} className="p-1 hover:bg-gray-100 rounded-full transition-colors">
               <ChevronRight className="w-4 h-4 text-primary" />
             </button>
           </div>
         </div>
-        <div className="flex items-baseline text-primary">
-          <span className="text-6xl font-normal mr-2">₹</span>
-          <h1 className="text-7xl font-bold tracking-tight">
-            <CountingNumber value={net} />
-          </h1>
-          <span className="text-4xl font-normal opacity-60 ml-1">.00</span>
+
+        <div className="text-primary mt-1">
+          <AnimatedAmountText
+            value={net}
+            size="xl"
+          />
         </div>
       </div>
 
       {/* Action Buttons Row - Wrapped in Container */}
-      <div className="bg-white rounded-[24px] p-2 shadow-md border border-border mb-4">
+      <div className="bg-white rounded-[24px] p-2 shadow-sm border border-border mb-4">
         <div className="flex items-center gap-2">
           {/* Add Money (Primary) */}
           <button
@@ -112,7 +116,7 @@ export const ExpenseHeader = ({
             className="flex-1 flex items-center justify-center gap-2 bg-primary text-white px-4 py-3.5 rounded-[20px] shadow-sm hover:bg-primary/90 active:scale-95 transition-all"
           >
             <Plus className="w-5 h-5" />
-            <span className="font-semibold text-base">Add Money</span>
+            <span className="font-semibold text-sm sm:text-base">Add Money</span>
           </button>
 
           {/* Analytics (Secondary) */}
@@ -121,7 +125,7 @@ export const ExpenseHeader = ({
             className="flex-1 flex items-center justify-center gap-2 bg-white text-primary border-2 border-primary/20 px-4 py-3.5 rounded-[20px] hover:bg-primary/5 hover:border-primary/30 active:scale-95 transition-all"
           >
             <BarChart3 className="w-5 h-5" />
-            <span className="font-semibold text-base">Analytics</span>
+            <span className="font-semibold text-sm sm:text-base">Analytics</span>
           </button>
 
           {/* More (Dropdown) */}
@@ -141,7 +145,10 @@ export const ExpenseHeader = ({
                 <Download className="w-4 h-4 mr-2" />
                 Export CSV
               </DropdownMenuItem>
-              {/* Future: Add Search or other options here */}
+              <DropdownMenuItem onClick={onNotifications} className="cursor-pointer">
+                <Bell className="w-4 h-4 mr-2" />
+                Notifications
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

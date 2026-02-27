@@ -9,6 +9,9 @@ import { api } from '@/lib/api';
 import { toast } from 'sonner';
 import { BudgetCreationModal } from '@/components/buckets/BudgetCreationModal';
 import { BudgetItem } from '@/components/buckets/BudgetItem';
+import { AmountText } from '@/components/ui/AmountText';
+import { AnimatedAmountText } from '@/components/ui/AnimatedAmountText';
+import { useCurrency } from '@/context/CurrencyContext';
 
 export const BucketsPage = () => {
   const [activeTab, setActiveTab] = useState<BucketTab>('budgets');
@@ -20,13 +23,14 @@ export const BucketsPage = () => {
     targetAmount: 0,
     color: '#10B981',
   });
+  const { currency } = useCurrency();
 
   const queryClient = useQueryClient();
   const currentMonth = new Date().getMonth();
   const currentYear = new Date().getFullYear();
   const currentMonthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
 
-  const { data: goals = [] } = useQuery({
+  const { data: goals = [], isLoading: goalsLoading } = useQuery({
     queryKey: ['goals'],
     queryFn: api.getGoals,
   });
@@ -131,8 +135,8 @@ export const BucketsPage = () => {
               <span className="text-3xl">{newGoal.emoji}</span>
               <div>
                 <p className="font-bold">{newGoal.name || 'Goal Name'}</p>
-                <p className="text-sm text-muted-foreground">
-                  ₹0 / ₹{newGoal.targetAmount || 0}
+                <p className="text-sm text-muted-foreground flex items-center gap-1">
+                  <AmountText value={0} size="sm" /> <span>/</span> <AmountText value={newGoal.targetAmount || 0} size="sm" />
                 </p>
               </div>
             </div>
@@ -155,7 +159,7 @@ export const BucketsPage = () => {
           <div>
             <label className="text-sm text-muted-foreground">Target Amount</label>
             <div className="flex items-center gap-2 mt-1 p-4 bg-muted rounded-xl">
-              <span className="text-lg font-medium">₹</span>
+              <span className="text-lg font-medium">{currency.symbol}</span>
               <input
                 type="number"
                 value={newGoal.targetAmount || ''}
@@ -262,30 +266,48 @@ export const BucketsPage = () => {
         </div>
       </div>
 
-      {/* Content */}
       <div className="p-4">
         {activeTab === 'budgets' ? (
-          budgetsWithSpent.length === 0 ? (
-            <div className="bg-card rounded-2xl p-6 card-shadow text-center">
-              <div className="w-16 h-16 mx-auto mb-4 bg-[hsl(var(--transaction-icon-bg))] rounded-2xl flex items-center justify-center">
-                <Wallet className="w-8 h-8 text-primary" />
+          budgetsLoading ? (
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center justify-between mb-2">
+                <div className="h-6 w-32 bg-muted rounded animate-pulse" />
               </div>
-              <h3 className="text-xl font-bold mb-4">Monthly Budgets</h3>
-              <ol className="text-left text-muted-foreground space-y-2 mb-6">
-                <li>1. Pick a category</li>
-                <li>2. Set a spending limit</li>
-                <li>3. Track what's left</li>
-              </ol>
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="bg-card rounded-2xl p-5 border border-border/50 animate-pulse">
+                  <div className="flex items-center gap-4 ml-2">
+                    <div className="w-12 h-12 rounded-full bg-muted shrink-0" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 bg-muted rounded w-1/3" />
+                      <div className="h-3 bg-muted rounded w-1/2" />
+                    </div>
+                  </div>
+                  <div className="mt-4 ml-2 h-2.5 bg-muted rounded-full" />
+                </div>
+              ))}
+            </div>
+          ) : budgetsWithSpent.length === 0 ? (
+            <div className="text-center py-16 px-4">
+              <div className="w-20 h-20 mx-auto mb-5 bg-[hsl(var(--primary)/0.1)] rounded-[2rem] flex items-center justify-center -rotate-6 hover:rotate-0 transition-transform duration-300">
+                <Wallet className="w-10 h-10 text-primary" />
+              </div>
+              <h3 className="text-xl font-bold mb-2 text-foreground/90">Monthly Budgets</h3>
+              <p className="text-muted-foreground mb-8 max-w-[260px] mx-auto text-sm leading-relaxed">
+                Set spending limits for categories and track what you have left for the month.
+              </p>
               <button
                 onClick={() => setIsCreatingBudget(true)}
-                className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-semibold flex items-center justify-center gap-2 mb-3"
+                className="w-full bg-primary text-primary-foreground py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-md shadow-primary/20"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-5 h-5" />
                 Create Your First Budget
               </button>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-lg font-bold">Active Budgets</h2>
+              </div>
               {budgetsWithSpent.map((budget) => (
                 <BudgetItem
                   key={budget.id}
@@ -296,46 +318,70 @@ export const BucketsPage = () => {
             </div>
           )
         ) : (
-          goals.length === 0 ? (
-            <div className="bg-card rounded-[28px] p-6 card-shadow text-center">
-              <div className="w-16 h-16 mx-auto mb-4 bg-[hsl(var(--transaction-icon-bg))] rounded-2xl flex items-center justify-center">
-                <Flag className="w-8 h-8 text-primary" />
+          goalsLoading ? (
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center justify-between mb-2">
+                <div className="h-6 w-32 bg-muted rounded animate-pulse" />
               </div>
-              <h3 className="text-xl font-bold mb-4">Savings Goals</h3>
-              <ol className="text-left text-muted-foreground space-y-2 mb-6">
-                <li>1. Set a target amount</li>
-                <li>2. Add money over time</li>
-                <li>3. Track your progress</li>
-              </ol>
+              {[...Array(2)].map((_, i) => (
+                <div key={i} className="bg-card rounded-2xl p-5 border border-border/50 animate-pulse relative overflow-hidden">
+                  <div className="absolute top-0 left-0 w-1.5 h-full bg-muted" />
+                  <div className="flex items-center gap-4 ml-2">
+                    <div className="w-12 h-12 rounded-full bg-muted shrink-0" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 bg-muted rounded w-1/3" />
+                      <div className="h-3 bg-muted rounded w-2/3" />
+                    </div>
+                  </div>
+                  <div className="mt-4 ml-2 h-2.5 bg-muted rounded-full" />
+                </div>
+              ))}
+            </div>
+          ) : goals.length === 0 ? (
+            <div className="text-center py-16 px-4">
+              <div className="w-20 h-20 mx-auto mb-5 bg-[hsl(var(--primary)/0.1)] rounded-[2rem] flex items-center justify-center rotate-6 hover:rotate-0 transition-transform duration-300">
+                <Flag className="w-10 h-10 text-primary" />
+              </div>
+              <h3 className="text-xl font-bold mb-2 text-foreground/90">Savings Goals</h3>
+              <p className="text-muted-foreground mb-8 max-w-[260px] mx-auto text-sm leading-relaxed">
+                Set a target to save towards. Add money over time and track your progress to hit your goal.
+              </p>
               <button
                 onClick={() => setIsCreatingGoal(true)}
-                className="text-primary font-semibold border-2 border-primary/30 py-3 rounded-xl w-full"
+                className="w-full bg-primary text-primary-foreground py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-md shadow-primary/20"
               >
+                <Plus className="w-5 h-5" />
                 Create Your First Goal
               </button>
             </div>
           ) : (
-            <div className="mt-4 space-y-3">
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-lg font-bold">Your Goals</h2>
+              </div>
               {goals.map((goal) => (
                 <div
                   key={goal.id}
-                  className="bg-card rounded-xl p-4 card-shadow hover:card-shadow-hover transition-premium border-l-4 cursor-pointer"
-                  style={{ borderColor: goal.color }}
+                  className="bg-card interactive-card rounded-2xl p-5 border border-border/50 hover:border-primary/20 transition-all hover:shadow-md relative overflow-hidden group"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{goal.emoji}</span>
-                    <div className="flex-1">
-                      <p className="font-bold">{goal.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        ₹{goal.currentAmount} / ₹{goal.targetAmount}
+                  <div className="absolute top-0 left-0 w-1.5 h-full" style={{ backgroundColor: goal.color }} />
+                  <div className="flex items-center gap-4 ml-2">
+                    <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
+                      {goal.emoji}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold text-foreground/90 truncate">{goal.name}</p>
+                      <p className="text-sm text-muted-foreground truncate flex items-baseline gap-1 mt-0.5">
+                        <AnimatedAmountText className="font-semibold text-foreground/80" value={goal.currentAmount} size="sm" />
+                        <span className="text-xs">of <AmountText value={goal.targetAmount} size="sm" /></span>
                       </p>
                     </div>
                   </div>
-                  <div className="mt-3 h-2 bg-muted rounded-full overflow-hidden">
+                  <div className="mt-4 ml-2 h-2.5 bg-muted/60 rounded-full overflow-hidden shadow-inner flex">
                     <div
-                      className="h-full rounded-full transition-all duration-500 ease-out"
+                      className="h-full rounded-full transition-all duration-1000 ease-out min-w-[4px]"
                       style={{
-                        width: `${(goal.currentAmount / goal.targetAmount) * 100}%`,
+                        width: `${Math.min((goal.currentAmount / goal.targetAmount) * 100, 100)}%`,
                         backgroundColor: goal.color,
                       }}
                     />

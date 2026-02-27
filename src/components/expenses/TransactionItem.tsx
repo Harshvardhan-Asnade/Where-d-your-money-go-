@@ -2,10 +2,14 @@ import { Transaction } from '@/types/expense';
 import { Car, Briefcase, Coffee, ShoppingBag, Clapperboard, DollarSign, Pencil, Trash2 } from 'lucide-react';
 import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
+import { memo, useState } from 'react';
+import { format, parseISO } from 'date-fns';
+import { AmountText } from '@/components/ui/AmountText';
+import { StatusChip } from '@/components/ui/StatusChip';
 
 interface TransactionItemProps {
   transaction: Transaction;
+  isLoanVerified?: boolean;
   onClick?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
@@ -76,13 +80,22 @@ const getIcon = (category: string) => {
   }
 }
 
-export const TransactionItem = ({ transaction, onClick, onEdit, onDelete }: TransactionItemProps) => {
+export const TransactionItem = memo(({ transaction, isLoanVerified = false, onClick, onEdit, onDelete }: TransactionItemProps) => {
   const styles = getStyle(transaction);
   const Icon = getIcon(transaction.category);
   const [isRevealed, setIsRevealed] = useState(false);
+  const actionWidth = 200;
+
+  const isLoanTaken = transaction.type === 'loan' && transaction.category.toLowerCase().includes('taken');
+  const sign = transaction.type === 'income' || isLoanTaken ? '+' : '-';
+  const loanLabel = isLoanTaken ? 'Loan Taken' : 'Loan Given';
+  const personName = transaction.person || 'Unknown person';
+  const personLabel = isLoanTaken ? `From ${personName}` : `To ${personName}`;
+  const transactionDate = parseISO(transaction.date);
+  const formattedDateTime = format(transactionDate, 'dd MMM yyyy');
 
   const x = useMotionValue(0);
-  const opacity = useTransform(x, [-100, 0], [1, 0]);
+  const opacity = useTransform(x, [-actionWidth, 0], [1, 0]);
 
   const handleDragEnd = (_event: any, info: any) => {
     if (info.offset.x < -50) {
@@ -115,10 +128,11 @@ export const TransactionItem = ({ transaction, onClick, onEdit, onDelete }: Tran
             onEdit?.();
             setIsRevealed(false);
           }}
-          className="h-full px-8 bg-blue-500 flex items-center justify-center text-white transition-colors hover:bg-blue-600"
+          className="h-full w-[100px] bg-blue-500 flex items-center justify-center gap-1.5 text-white text-sm font-semibold transition-colors hover:bg-blue-600"
           whileTap={{ scale: 0.95 }}
         >
-          <Pencil className="w-6 h-6" />
+          <Pencil className="w-4 h-4" />
+          Edit
         </motion.button>
         <motion.button
           onClick={(e) => {
@@ -126,10 +140,11 @@ export const TransactionItem = ({ transaction, onClick, onEdit, onDelete }: Tran
             onDelete?.();
             setIsRevealed(false);
           }}
-          className="h-full px-8 bg-red-500 flex items-center justify-center text-white transition-colors hover:bg-red-600 rounded-r-[32px]"
+          className="h-full w-[100px] bg-red-500 flex items-center justify-center gap-1.5 text-white text-sm font-semibold transition-colors hover:bg-red-600 rounded-r-[32px]"
           whileTap={{ scale: 0.95 }}
         >
-          <Trash2 className="w-6 h-6" />
+          <Trash2 className="w-4 h-4" />
+          Delete
         </motion.button>
       </motion.div>
 
@@ -137,16 +152,15 @@ export const TransactionItem = ({ transaction, onClick, onEdit, onDelete }: Tran
       <motion.div
         variants={itemVariants}
         drag="x"
-        dragConstraints={{ left: -160, right: 0 }}
+        dragConstraints={{ left: -actionWidth, right: 0 }}
         dragElastic={0.1}
         onDragEnd={handleDragEnd}
         style={{ x }}
-        animate={{ x: isRevealed ? -160 : 0 }}
+        animate={{ x: isRevealed ? -actionWidth : 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 25 }}
-        whileTap={{ scale: 0.98 }}
         onClick={onClick}
         className={cn(
-          "rounded-[32px] p-5 flex items-center gap-5 cursor-pointer shadow-sm transition-colors duration-300 relative z-10",
+          "interactive-card rounded-[32px] p-5 flex items-center gap-4 shadow-sm transition-colors duration-300 relative z-10",
           styles.bg
         )}
       >
@@ -161,30 +175,49 @@ export const TransactionItem = ({ transaction, onClick, onEdit, onDelete }: Tran
 
         {/* Details */}
         <div className="flex-1 min-w-0">
-          <p className={cn("font-bold text-lg leading-tight", styles.iconColor)}>
-            {transaction.title}
-          </p>
-          <p className={cn(
-            "text-sm font-medium mt-0.5 opacity-80",
-            transaction.type === 'loan' ? "text-white/80" : "text-muted-foreground"
-          )}>
-            {transaction.type === 'loan'
-              ? `Loan • ${transaction.person}`
-              : `${transaction.category} • ${transaction.date.split('T')[1]?.slice(0, 5) || "10:00 AM"}`
-            }
-          </p>
+          <div className="flex items-center gap-2 mb-1">
+            <p className={cn("font-bold text-lg leading-tight truncate", styles.iconColor)}>
+              {transaction.title}
+            </p>
+            {transaction.type === 'loan' && (
+              <StatusChip
+                variant={isLoanVerified ? 'accepted' : 'pending'}
+                label={isLoanVerified ? 'Verified' : 'Pending'}
+                className="shrink-0 scale-90 origin-left"
+              />
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <p className={cn(
+              "text-xs font-medium opacity-80",
+              transaction.type === 'loan' ? "text-white/80" : "text-muted-foreground"
+            )}>
+              {transaction.type === 'loan' ? loanLabel : transaction.category}
+            </p>
+            <span className={cn(
+              "text-[10px] opacity-40",
+              transaction.type === 'loan' ? "text-white/80" : "text-muted-foreground"
+            )}>•</span>
+            <p className={cn(
+              "text-xs font-medium opacity-80",
+              transaction.type === 'loan' ? "text-white/80" : "text-muted-foreground"
+            )}>
+              {transaction.type === 'loan' ? personLabel : formattedDateTime}
+            </p>
+          </div>
         </div>
 
         {/* Amount */}
-        <div className="text-right flex-shrink-0">
-          <p className={cn(
-            "font-bold text-2xl tracking-tight",
-            styles.amountColor
-          )}>
-            {transaction.type === 'expense' ? '-' : '+'} ₹{Math.abs(transaction.amount)}
-          </p>
+        <div className="text-right flex-shrink-0 pl-2">
+          <AmountText
+            value={transaction.amount}
+            sign={sign}
+            size="lg"
+            className={cn("font-bold tracking-tight justify-end", styles.amountColor)}
+          />
         </div>
       </motion.div>
     </div>
   );
-};
+});

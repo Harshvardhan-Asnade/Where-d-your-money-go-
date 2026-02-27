@@ -11,8 +11,8 @@ export const FloatingActionButton = ({ onClick }: FloatingActionButtonProps) => 
       onClick={onClick}
       initial={{ scale: 0, rotate: -90 }}
       animate={{ scale: 1, rotate: 0 }}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.90 }}
+      whileHover={{ scale: 1.05, rotate: 10 }}
+      whileTap={{ scale: 0.90, rotate: -10 }}
       transition={{
         type: "spring",
         stiffness: 300,

@@ -190,3 +190,11 @@ create policy "Users can update own persons" on public.persons
 drop policy if exists "Users can delete own persons" on public.persons;
 create policy "Users can delete own persons" on public.persons 
   for delete using (auth.uid() = user_id);
+
+-- =============================================================================
+-- Phase 1: Network + Chat + Shared Loan tables
+-- See: supabase/migrations/001_network_chat_loan_tables.sql
+-- Tables: person_connections, connection_invites, loan_requests,
+--         loan_repayment_requests, loan_events, notifications,
+--         chat_threads, chat_messages, chat_thread_reads
+-- =============================================================================

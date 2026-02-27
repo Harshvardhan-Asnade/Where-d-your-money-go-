@@ -11,18 +11,20 @@ import { PersonsPage } from "./pages/PersonsPage";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { CurrencyProvider } from "./context/CurrencyContext";
+import { DemoProvider, useDemo } from "./context/DemoContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 
 const queryClient = new QueryClient();
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { session, loading } = useAuth();
+  const { isDemo } = useDemo();
 
-  if (loading) {
+  if (loading && !isDemo) {
     return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
   }
 
-  if (!session) {
+  if (!session && !isDemo) {
     return <Navigate to="/auth" replace />;
   }
 
@@ -53,17 +55,19 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <ErrorBoundary>
       <TooltipProvider>
-        <AuthProvider>
-          <LanguageProvider>
-            <CurrencyProvider>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
-                <AppRoutes />
-              </BrowserRouter>
-            </CurrencyProvider>
-          </LanguageProvider>
-        </AuthProvider>
+        <DemoProvider>
+          <AuthProvider>
+            <LanguageProvider>
+              <CurrencyProvider>
+                <Toaster />
+                <Sonner />
+                <BrowserRouter>
+                  <AppRoutes />
+                </BrowserRouter>
+              </CurrencyProvider>
+            </LanguageProvider>
+          </AuthProvider>
+        </DemoProvider>
       </TooltipProvider>
     </ErrorBoundary>
   </QueryClientProvider>

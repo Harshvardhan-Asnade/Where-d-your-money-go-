@@ -1,7 +1,8 @@
-import { Wallet, ShoppingBag, BarChart3, Settings } from 'lucide-react';
+import { Wallet, ShoppingBag, BarChart3, Settings, Users } from 'lucide-react';
 import { TabType } from '@/types/expense';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
+import { isFeatureEnabled } from '@/lib/featureFlags';
 
 interface BottomNavProps {
   activeTab: TabType;
@@ -14,6 +15,7 @@ const navItems: { id: TabType; label: string; icon: typeof Wallet }[] = [
   { id: 'expenses', label: 'Home', icon: Wallet },
   { id: 'buckets', label: 'Buckets', icon: ShoppingBag },
   { id: 'trends', label: 'Trends', icon: BarChart3 },
+  ...(isFeatureEnabled('shared_network_chat_v1') ? [{ id: 'network' as TabType, label: 'Network', icon: Users }] : []),
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -43,27 +45,28 @@ export const BottomNav = ({ activeTab, onTabChange, isHidden = false, hasFAB = f
               <button
                 key={item.id}
                 onClick={() => onTabChange(item.id)}
-                className="relative p-2 transition-smooth"
+                className="relative p-2 w-14 h-14 flex items-center justify-center transition-smooth"
                 aria-label={`Navigate to ${item.label}`}
                 aria-current={isActive ? 'page' : undefined}
               >
+                {isActive && (
+                  <motion.div
+                    layoutId="nav-pill"
+                    className="absolute inset-0 bg-[#88E2C8]/20 rounded-2xl"
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  />
+                )}
                 <motion.div
                   animate={{
                     scale: isActive ? 1.1 : 1,
                     color: isActive ? "#FFFFFF" : "#88E2C8"
                   }}
                   className={cn(
-                    "flex flex-col items-center justify-center transition-colors duration-300",
+                    "relative z-10 flex flex-col items-center justify-center transition-colors duration-300",
                     isActive ? "text-white" : "text-[#88E2C8]/50 hover:text-[#88E2C8]"
                   )}
                 >
                   <Icon className={cn("w-7 h-7")} strokeWidth={isActive ? 2.5 : 2} />
-                  {isActive && (
-                    <motion.div
-                      layoutId="nav-dot"
-                      className="absolute -bottom-2 w-1.5 h-1.5 bg-[#88E2C8] rounded-full"
-                    />
-                  )}
                 </motion.div>
               </button>
             );

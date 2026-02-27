@@ -3,13 +3,19 @@ import { BottomNav } from '@/components/layout/BottomNav';
 import { ExpensesPage } from '@/pages/ExpensesPage';
 import { BucketsPage } from '@/pages/BucketsPage';
 import { TrendsPage } from '@/pages/TrendsPage';
+import { NetworkPage } from '@/pages/NetworkPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { TabType } from '@/types/expense';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useRealtimeSubscriptions, useRefreshOnFocus } from '@/hooks/useRealtimeSubscriptions';
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState<TabType>('expenses');
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Realtime subscriptions for notifications, invites, loans, chat
+  useRealtimeSubscriptions();
+  useRefreshOnFocus();
 
   const pageVariants = {
     initial: { opacity: 0, y: 10 },
@@ -44,6 +50,7 @@ const Index = () => {
           )}
           {activeTab === 'buckets' && <BucketsPage />}
           {activeTab === 'trends' && <TrendsPage />}
+          {activeTab === 'network' && <NetworkPage />}
           {activeTab === 'settings' && <SettingsPage />}
         </motion.div>
       </AnimatePresence>

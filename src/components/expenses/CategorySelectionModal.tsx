@@ -64,6 +64,7 @@ export const CategorySelectionModal = ({
                             <button
                                 onClick={onClose}
                                 className="p-2 hover:bg-muted rounded-full transition-colors"
+                                aria-label="Close"
                             >
                                 <X className="w-6 h-6 text-foreground" />
                             </button>

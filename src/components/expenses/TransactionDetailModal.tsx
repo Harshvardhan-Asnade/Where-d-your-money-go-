@@ -14,9 +14,19 @@ interface TransactionDetailModalProps {
     transaction: Transaction | null;
     onUpdate: (id: string, updates: Partial<Transaction>) => void;
     onDelete: (id: string) => void;
+    isLoanVerified?: boolean;
+    onToggleLoanVerification?: (id: string, verified: boolean) => void;
 }
 
-export const TransactionDetailModal = ({ isOpen, onClose, transaction, onUpdate, onDelete }: TransactionDetailModalProps) => {
+export const TransactionDetailModal = ({
+    isOpen,
+    onClose,
+    transaction,
+    onUpdate,
+    onDelete,
+    isLoanVerified = false,
+    onToggleLoanVerification,
+}: TransactionDetailModalProps) => {
     const [formData, setFormData] = useState<Partial<Transaction>>({});
     const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
@@ -45,7 +55,7 @@ export const TransactionDetailModal = ({ isOpen, onClose, transaction, onUpdate,
                     <form onSubmit={handleSubmit} className="space-y-4 mt-4">
                         <div className="space-y-4">
                             <div>
-                                <label className="text-sm font-medium text-muted-foreground ml-1">Description</label>
+                                <label className="text-sm font-medium text-muted-foreground ml-1">Title</label>
                                 <Input
                                     value={formData.title ?? ''}
                                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
@@ -80,7 +90,7 @@ export const TransactionDetailModal = ({ isOpen, onClose, transaction, onUpdate,
                                     <label className="text-sm font-medium text-muted-foreground ml-1">Type</label>
                                     <Select
                                         value={formData.type}
-                                        onValueChange={(value) => setFormData({ ...formData, type: value as 'income' | 'expense' })}
+                                        onValueChange={(value) => setFormData({ ...formData, type: value as 'income' | 'expense' | 'loan' })}
                                     >
                                         <SelectTrigger className="rounded-xl mt-1.5">
                                             <SelectValue placeholder="Type" />
@@ -88,10 +98,39 @@ export const TransactionDetailModal = ({ isOpen, onClose, transaction, onUpdate,
                                         <SelectContent>
                                             <SelectItem value="expense">Expense</SelectItem>
                                             <SelectItem value="income">Income</SelectItem>
+                                            <SelectItem value="loan">Loan</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
                             </div>
+
+                            {formData.type === 'loan' && (
+                                <>
+                                    <div>
+                                        <label className="text-sm font-medium text-muted-foreground ml-1">Person</label>
+                                        <Input
+                                            value={formData.person ?? ''}
+                                            onChange={(e) => setFormData({ ...formData, person: e.target.value })}
+                                            className="rounded-xl mt-1.5"
+                                        />
+                                    </div>
+                                    <div className="bg-muted/30 rounded-xl p-3">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-sm font-medium text-foreground">Loan Verification</span>
+                                            <span className={`text-xs font-semibold px-2 py-1 rounded-full ${isLoanVerified ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+                                                {isLoanVerified ? 'Verified' : 'Pending'}
+                                            </span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => onToggleLoanVerification?.(transaction.id, !isLoanVerified)}
+                                            className="mt-3 w-full py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+                                        >
+                                            {isLoanVerified ? 'Mark as Pending' : 'Mark as Verified'}
+                                        </button>
+                                    </div>
+                                </>
+                            )}
 
                             <div>
                                 <label className="text-sm font-medium text-muted-foreground ml-1">Date</label>

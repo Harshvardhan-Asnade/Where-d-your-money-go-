@@ -39,7 +39,7 @@ export const AddPersonModal = ({ isOpen, onClose, onAdd, isLoading }: AddPersonM
                     >
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-xl font-bold">Add Person</h2>
-                            <button onClick={onClose} className="p-2 hover:bg-muted rounded-full">
+                            <button onClick={onClose} className="p-2 hover:bg-muted rounded-full" aria-label="Close modal">
                                 <X className="w-5 h-5" />
                             </button>
                         </div>

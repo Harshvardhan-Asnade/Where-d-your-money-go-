@@ -3,15 +3,24 @@ import { TransactionItem } from './TransactionItem';
 import { useMemo } from 'react';
 import { format, isToday, isYesterday, parseISO } from 'date-fns';
 import { motion } from 'framer-motion';
+import { useCurrency } from '@/context/CurrencyContext';
 
 interface TransactionListProps {
   transactions: Transaction[];
   onAddClick: () => void;
   onTransactionClick: (transaction: Transaction) => void;
   onDeleteTransaction: (id: string) => void;
+  loanVerificationMap?: Record<string, boolean>;
 }
 
-export const TransactionList = ({ transactions, onAddClick, onTransactionClick, onDeleteTransaction }: TransactionListProps) => {
+export const TransactionList = ({
+  transactions,
+  onAddClick,
+  onTransactionClick,
+  onDeleteTransaction,
+  loanVerificationMap = {},
+}: TransactionListProps) => {
+  const { formatAmount } = useCurrency();
 
   const groupedTransactions = useMemo(() => {
     const groups: Record<string, Transaction[]> = {};
@@ -34,7 +43,11 @@ export const TransactionList = ({ transactions, onAddClick, onTransactionClick, 
   return (
     <div className="pb-32">
       {Object.entries(groupedTransactions).map(([date, items], groupIndex) => {
-        const total = items.reduce((sum, t) => sum + (t.type === 'income' ? t.amount : -t.amount), 0);
+        const total = items.reduce((sum, t) => {
+          const isLoanTaken = t.type === 'loan' && t.category.toLowerCase().includes('taken');
+          const isPositive = t.type === 'income' || isLoanTaken;
+          return sum + (isPositive ? t.amount : -t.amount);
+        }, 0);
 
         return (
           <motion.div
@@ -51,7 +64,7 @@ export const TransactionList = ({ transactions, onAddClick, onTransactionClick, 
               <h3 className="text-sm font-bold text-muted-foreground/80 tracking-widest">{date}</h3>
               <div className="bg-[#E0EBE9] px-3 py-1 rounded-lg">
                 <span className="text-xs font-bold text-primary/70">
-                  {total > 0 ? '+' : '-'} ₹{Math.abs(total).toLocaleString()}
+                  Day Total: {total >= 0 ? '+' : '-'} {formatAmount(Math.abs(total))}
                 </span>
               </div>
             </div>
@@ -62,6 +75,7 @@ export const TransactionList = ({ transactions, onAddClick, onTransactionClick, 
                 <TransactionItem
                   key={transaction.id}
                   transaction={transaction}
+                  isLoanVerified={!!loanVerificationMap[transaction.id]}
                   onClick={() => onTransactionClick(transaction)}
                   onEdit={() => onTransactionClick(transaction)}
                   onDelete={() => onDeleteTransaction(transaction.id)}

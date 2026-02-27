@@ -45,7 +45,7 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return new Intl.NumberFormat(current.locale, {
             style: 'currency',
             currency: current.code,
-            minimumFractionDigits: 0,
+            minimumFractionDigits: 2,
             maximumFractionDigits: 2,
         }).format(amount);
     };

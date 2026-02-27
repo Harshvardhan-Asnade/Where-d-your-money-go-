@@ -78,6 +78,27 @@
   button:focus-visible {
     @apply ring-2 ring-primary ring-offset-2;
   }
+
+  /* Normalized disabled states */
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    @apply opacity-50 cursor-not-allowed pointer-events-none;
+  }
+
+  /* Accessibility: Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 @layer utilities {
@@ -99,6 +120,52 @@
     background-color: hsl(133, 26%, 78%);
   }
 
+  /* Status Colors */
+  .bg-status-pending {
+    background-color: theme('colors.amber.100');
+  }
+
+  .text-status-pending {
+    color: theme('colors.amber.700');
+  }
+
+  .bg-status-accepted {
+    background-color: theme('colors.emerald.100');
+  }
+
+  .text-status-accepted {
+    color: theme('colors.emerald.700');
+  }
+
+  .bg-status-rejected {
+    background-color: theme('colors.red.100');
+  }
+
+  .text-status-rejected {
+    color: theme('colors.red.700');
+  }
+
+  .bg-status-read {
+    background-color: theme('colors.slate.100');
+  }
+
+  .text-status-read {
+    color: theme('colors.slate.600');
+  }
+
+  /* Section Spacing Tokens */
+  .section-padding {
+    @apply p-4 md:p-6;
+  }
+
+  .section-margin {
+    @apply mb-6 md:mb-8;
+  }
+
+  .card-padding {
+    @apply p-4 md:p-5;
+  }
+
   /* Premium Transitions */
   .transition-premium {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -115,5 +182,10 @@
 
   .card-shadow-hover {
     box-shadow: 0 4px 6px -1px rgba(13, 62, 54, 0.15), 0 2px 4px -1px rgba(13, 62, 54, 0.1);
+  }
+
+  /* Interactive Card micro-interaction */
+  .interactive-card {
+    @apply transition-all duration-200 active:scale-[0.98] cursor-pointer;
   }
 }

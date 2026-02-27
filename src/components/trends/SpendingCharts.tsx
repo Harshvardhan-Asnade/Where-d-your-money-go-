@@ -110,6 +110,22 @@ export const SpendingCharts = ({ transactions, selectedMonth, selectedYear }: Sp
     return maxDay.day;
   }, [weeklyData]);
 
+  if (transactions.length === 0) {
+    return (
+      <div className="px-4 pb-6">
+        <div className="text-center py-16 px-4">
+          <div className="w-20 h-20 mx-auto mb-5 bg-[hsl(var(--primary)/0.1)] rounded-[2rem] flex items-center justify-center -rotate-6 hover:rotate-0 transition-transform duration-300">
+            <TrendingUp className="w-10 h-10 text-primary" />
+          </div>
+          <h3 className="text-xl font-bold mb-2 text-foreground/90">No Spending Yet</h3>
+          <p className="text-muted-foreground mb-8 max-w-[260px] mx-auto text-sm leading-relaxed">
+            Record your expenses to see spending trends, patterns, and insights over time.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="px-4 pb-6 space-y-4">
       {/* Budget Usage */}
