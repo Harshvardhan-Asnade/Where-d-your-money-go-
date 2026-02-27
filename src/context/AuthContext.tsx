@@ -10,6 +10,7 @@ interface AuthContextType {
     signOut: () => Promise<void>;
     profilePhoto: string | null;
     displayName: string | null;
+    username: string | null;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -19,6 +20,7 @@ const AuthContext = createContext<AuthContextType>({
     signOut: async () => { },
     profilePhoto: null,
     displayName: null,
+    username: null,
 });
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
@@ -27,8 +29,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [loading, setLoading] = useState(true);
     const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
     const [displayName, setDisplayName] = useState<string | null>(null);
+    const [username, setUsername] = useState<string | null>(null);
 
     useEffect(() => {
+        const fetchUsername = async (userId: string) => {
+            try {
+                const { data, error } = await supabase.from('profiles').select('username').eq('id', userId).single();
+                if (!error && data) {
+                    setUsername(data.username);
+                }
+            } catch (err) {
+                console.error("Error fetching username:", err);
+            }
+        };
+
         // Check active sessions and sets the user
         supabase.auth.getSession().then(({ data: { session } }) => {
             setSession(session);
@@ -39,6 +53,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 const metadata = session.user.user_metadata;
                 setProfilePhoto(metadata?.avatar_url || metadata?.picture || null);
                 setDisplayName(metadata?.full_name || metadata?.name || null);
+                fetchUsername(session.user.id);
+            } else {
+                setUsername(null);
             }
 
             setLoading(false);
@@ -54,9 +71,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 const metadata = session.user.user_metadata;
                 setProfilePhoto(metadata?.avatar_url || metadata?.picture || null);
                 setDisplayName(metadata?.full_name || metadata?.name || null);
+                fetchUsername(session.user.id);
             } else {
                 setProfilePhoto(null);
                 setDisplayName(null);
+                setUsername(null);
             }
 
             setLoading(false);
@@ -70,7 +89,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, session, loading, signOut, profilePhoto, displayName }}>
+        <AuthContext.Provider value={{ user, session, loading, signOut, profilePhoto, displayName, username }}>
             {!loading && children}
         </AuthContext.Provider>
     );

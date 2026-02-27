@@ -242,8 +242,10 @@ const InviteCard = memo(({ invite }: { invite: ConnectionInvite }) => {
 
 // ─── Main Page ───────────────────────────────────────────────────────────────
 import { AlignJustify, Grip } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 
 export const NetworkPage = () => {
+    const { username } = useAuth();
     const [showInviteModal, setShowInviteModal] = useState(false);
     const [showInvites, setShowInvites] = useState(true);
     const [activeSubTab, setActiveSubTab] = useState<'friends' | 'chat'>('friends');
@@ -350,6 +352,12 @@ export const NetworkPage = () => {
                     <p className="text-sm text-muted-foreground">
                         {friendsList.length} connection{friendsList.length !== 1 ? 's' : ''}
                     </p>
+                    {username && (
+                        <div className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary/10 text-primary border border-primary/20">
+                            <span className="text-xs font-medium">Your username:</span>
+                            <span className="text-sm font-bold tracking-tight">@{username}</span>
+                        </div>
+                    )}
                 </div>
                 <button
                     onClick={() => setShowInviteModal(true)}

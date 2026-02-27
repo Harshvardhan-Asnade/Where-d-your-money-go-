@@ -175,17 +175,73 @@
     transition: all 0.2s ease-in-out;
   }
 
-  /* Enhanced Card Shadow */
+  /* M3 Elevations (using primary color for theme consistency) */
+  .elevation-1 {
+    box-shadow: 0px 1px 2px 0px hsl(var(--primary) / 0.1), 0px 1px 3px 1px hsl(var(--primary) / 0.05);
+  }
+
+  .elevation-2 {
+    box-shadow: 0px 1px 2px 0px hsl(var(--primary) / 0.1), 0px 2px 6px 2px hsl(var(--primary) / 0.05);
+  }
+
+  .elevation-3 {
+    box-shadow: 0px 1px 3px 0px hsl(var(--primary) / 0.1), 0px 4px 8px 3px hsl(var(--primary) / 0.05);
+  }
+
+  .elevation-4 {
+    box-shadow: 0px 2px 3px 0px hsl(var(--primary) / 0.1), 0px 6px 10px 4px hsl(var(--primary) / 0.05);
+  }
+
+  .elevation-5 {
+    box-shadow: 0px 4px 4px 0px hsl(var(--primary) / 0.1), 0px 8px 12px 6px hsl(var(--primary) / 0.05);
+  }
+
+  /* Enhanced Card Shadow (Mapped to M3) */
   .card-shadow {
-    box-shadow: 0 1px 3px 0 rgba(13, 62, 54, 0.1), 0 1px 2px 0 rgba(13, 62, 54, 0.06);
+    @apply elevation-1 transition-smooth;
   }
 
   .card-shadow-hover {
-    box-shadow: 0 4px 6px -1px rgba(13, 62, 54, 0.15), 0 2px 4px -1px rgba(13, 62, 54, 0.1);
+    @apply elevation-2 transition-smooth;
   }
 
   /* Interactive Card micro-interaction */
   .interactive-card {
-    @apply transition-all duration-200 active:scale-[0.98] cursor-pointer;
+    @apply transition-all duration-300 active:scale-[0.98] cursor-pointer;
+  }
+
+  /* M3 State Layers */
+  .state-layer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .state-layer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: currentColor;
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+  }
+
+  .state-layer:hover::after {
+    opacity: 0.08;
+    /* Hover State */
+  }
+
+  .state-layer:focus-visible::after {
+    opacity: 0.12;
+    /* Focus State */
+  }
+
+  .state-layer:active::after {
+    opacity: 0.12;
+    /* Pressed State */
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 }

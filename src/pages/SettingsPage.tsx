@@ -34,7 +34,7 @@ import {
 export const SettingsPage = () => {
   const [dailyReminders, setDailyReminders] = useState(true);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
-  const { signOut, user, profilePhoto, displayName } = useAuth();
+  const { signOut, user, profilePhoto, displayName, username } = useAuth();
   const navigate = useNavigate();
   const { language, setLanguage, t } = useLanguage();
   const { currency, setCurrency, availableCurrencies } = useCurrency();
@@ -172,8 +172,11 @@ export const SettingsPage = () => {
             {/* User Info */}
             <div className="flex-1">
               <h2 className="text-lg font-bold text-foreground">
-                {displayName || user?.email?.split('@')[0] || 'User'}
+                {displayName || username || user?.email?.split('@')[0] || 'User'}
               </h2>
+              {username && (
+                <p className="text-sm font-medium text-primary">@{username}</p>
+              )}
               <p className="text-sm text-muted-foreground">{user?.email || 'user@example.com'}</p>
             </div>
           </div>
