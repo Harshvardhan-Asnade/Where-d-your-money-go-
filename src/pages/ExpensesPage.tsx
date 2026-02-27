@@ -12,8 +12,6 @@ import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCurrency } from '@/context/CurrencyContext';
 import { isFeatureEnabled } from '@/lib/featureFlags';
-import { useDemo } from '@/context/DemoContext';
-import { X, Play } from 'lucide-react';
 
 interface ExpensesPageProps {
     onProfileClick?: () => void;
@@ -49,26 +47,19 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
     const [loanVerificationMap, setLoanVerificationMap] = useState<Record<string, boolean>>(() => getStoredMap(LOAN_VERIFICATION_STORAGE_KEY));
     const { formatAmount } = useCurrency();
     const networkEnabled = isFeatureEnabled('shared_network_chat_v1');
-    const { isDemo, demoTransactions, addDemoTransaction, deleteDemoTransaction, updateDemoTransaction, exitDemo } = useDemo();
-    const [showDemoBanner, setShowDemoBanner] = useState(true);
 
     const queryClient = useQueryClient();
 
-    const { data: apiTransactions = [], isLoading: apiLoading } = useQuery({
+    const { data: transactions = [], isLoading } = useQuery({
         queryKey: ['transactions'],
         queryFn: api.getTransactions,
-        enabled: !isDemo,
     });
-
-    // Use demo data or real API data
-    const transactions = isDemo ? demoTransactions : apiTransactions;
-    const isLoading = isDemo ? false : apiLoading;
 
     // DB notification unread count
     const { data: dbNotifications = [] } = useQuery({
         queryKey: ['notifications'],
         queryFn: api.getNotifications,
-        enabled: networkEnabled && !isDemo,
+        enabled: networkEnabled,
         refetchInterval: 30000,
     });
 
@@ -82,21 +73,7 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
     };
 
     const createTransactionMutation = useMutation({
-        mutationFn: isDemo
-            ? async (input: any) => {
-                const newTx: Transaction = {
-                    id: `demo-${Date.now()}`,
-                    title: input.title,
-                    amount: input.amount,
-                    type: input.type,
-                    category: input.category,
-                    date: input.date || new Date().toISOString(),
-                    person: input.person || '',
-                };
-                addDemoTransaction(newTx);
-                return { ...newTx, created_at: new Date().toISOString(), user_id: 'demo-user-001', emoji: '' } as any;
-            }
-            : api.createTransaction,
+        mutationFn: api.createTransaction,
         onSuccess: (data, variables) => {
             if (variables.type === 'loan' && data?.id) {
                 setLoanVerified(data.id, !!variables.loanVerified);
@@ -113,13 +90,8 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
     });
 
     const updateTransactionMutation = useMutation({
-        mutationFn: isDemo
-            ? async ({ id, ...updates }: any) => {
-                updateDemoTransaction(id, updates);
-                return { id, ...updates };
-            }
-            : ({ id, updates }: { id: string; updates: Partial<Transaction> }) =>
-                api.updateTransaction(id, updates),
+        mutationFn: ({ id, updates }: { id: string; updates: Partial<Transaction> }) =>
+            api.updateTransaction(id, updates),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['transactions'] });
             toast.success('Transaction updated successfully');
@@ -131,11 +103,7 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
     });
 
     const deleteTransactionMutation = useMutation({
-        mutationFn: isDemo
-            ? async (id: string) => {
-                deleteDemoTransaction(id);
-            }
-            : api.deleteTransaction,
+        mutationFn: api.deleteTransaction,
         onSuccess: (_data, id) => {
             // Clean up local verification map
             setLoanVerificationMap((prev) => {
@@ -297,20 +265,6 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
 
     return (
         <div className="bg-background min-h-screen relative pb-24">
-            {/* Demo Mode Banner */}
-            {isDemo && showDemoBanner && (
-                <div className="bg-gradient-to-r from-secondary/20 via-secondary/10 to-primary/10 border-b border-secondary/30 px-4 py-2.5 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <Play className="w-4 h-4 text-secondary" />
-                        <span className="text-sm font-medium">
-                            Demo Mode — <button onClick={() => { exitDemo(); window.location.href = '/auth'; }} className="text-primary underline font-semibold">Sign up</button> to save your data
-                        </span>
-                    </div>
-                    <button onClick={() => setShowDemoBanner(false)} className="p-1 hover:bg-muted rounded-full">
-                        <X className="w-4 h-4" />
-                    </button>
-                </div>
-            )}
             <ExpenseHeader
                 selectedMonth={selectedMonth}
                 selectedYear={selectedYear}
