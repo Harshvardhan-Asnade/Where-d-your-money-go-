@@ -3,7 +3,14 @@
 -- Dashboard → SQL Editor → New Query → Paste & Run
 -- ============================================================
 
--- 1. Fix the trigger so new sign-ups get a username auto-generated
+-- ===========================================================================
+-- STEP 1: Add the username column (this was missing before!)
+-- ===========================================================================
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS username text;
+
+-- ===========================================================================
+-- STEP 2: Fix the trigger so new sign-ups get a username auto-generated
+-- ===========================================================================
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -62,9 +69,9 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
 
--- ============================================================
--- 2. Backfill existing users who have NULL username
--- ============================================================
+-- ===========================================================================
+-- STEP 3: Backfill existing users who have NULL username
+-- ===========================================================================
 DO $$
 DECLARE
   rec RECORD;
@@ -91,11 +98,9 @@ BEGIN
 END;
 $$;
 
--- ============================================================
--- 3. Enforce constraints (safe to re-run)
--- ============================================================
-ALTER TABLE public.profiles ALTER COLUMN username SET NOT NULL;
-
+-- ===========================================================================
+-- STEP 4: Add constraints and index
+-- ===========================================================================
 ALTER TABLE public.profiles DROP CONSTRAINT IF EXISTS username_length;
 ALTER TABLE public.profiles ADD CONSTRAINT username_length
   CHECK (char_length(username) >= 3 AND char_length(username) <= 20);
@@ -110,6 +115,6 @@ ALTER TABLE public.profiles ADD CONSTRAINT profiles_username_key UNIQUE (usernam
 CREATE INDEX IF NOT EXISTS idx_profiles_username ON public.profiles(username);
 
 -- ============================================================
--- Done! Run: SELECT id, email, username FROM public.profiles;
--- to verify all rows now have a username.
+-- Verify: Run this query to check results
+-- SELECT id, email, username FROM public.profiles;
 -- ============================================================

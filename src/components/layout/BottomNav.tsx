@@ -45,8 +45,8 @@ export const BottomNav = ({ activeTab, onTabChange, isHidden = false, hasFAB = f
               <button
                 key={item.id}
                 onClick={() => onTabChange(item.id)}
-                className="relative p-2 w-16 h-12 flex items-center justify-center transition-smooth"
-                aria-label={`Navigate to ${item.label}`}
+                className="relative p-2 w-16 h-14 flex flex-col items-center justify-center transition-smooth gap-0.5"
+                aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
               >
                 {isActive && (
@@ -58,15 +58,21 @@ export const BottomNav = ({ activeTab, onTabChange, isHidden = false, hasFAB = f
                 )}
                 <motion.div
                   animate={{
-                    scale: isActive ? 1.1 : 1,
+                    scale: isActive ? 1.05 : 1,
                     color: isActive ? "#FFFFFF" : "#88E2C8"
                   }}
                   className={cn(
-                    "relative z-10 flex flex-col items-center justify-center transition-colors duration-300",
+                    "relative z-10 flex flex-col items-center justify-center gap-0.5 transition-colors duration-300",
                     isActive ? "text-white" : "text-[#88E2C8]/50 hover:text-[#88E2C8]"
                   )}
                 >
-                  <Icon className={cn("w-7 h-7")} strokeWidth={isActive ? 2.5 : 2} />
+                  <Icon className={cn("w-6 h-6")} strokeWidth={isActive ? 2.5 : 2} />
+                  <span className={cn(
+                    "text-[10px] font-semibold leading-none transition-all duration-300",
+                    isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
+                  )}>
+                    {item.label}
+                  </span>
                 </motion.div>
               </button>
             );

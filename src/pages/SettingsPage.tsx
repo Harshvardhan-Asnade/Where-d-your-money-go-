@@ -1,5 +1,4 @@
 import {
-  ArrowLeft,
   Mail,
   Download,
   Globe,
@@ -140,14 +139,8 @@ export const SettingsPage = () => {
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Header */}
-      <div className="bg-card px-4 py-3 flex items-center gap-4 elevation-1 border-b border-border/50 sticky top-0 z-10">
-        <button
-          className="p-2 rounded-full hover:bg-muted/50 transition-all active:scale-95"
-          onClick={() => navigate(-1)}
-          aria-label="Go back"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
+      <div className="bg-card px-6 py-4 flex items-center gap-3 elevation-1 border-b border-border/50 sticky top-0 z-10">
+        <User className="w-6 h-6 text-primary" />
         <h1 className="text-xl font-bold">{t('settings')}</h1>
       </div>
 

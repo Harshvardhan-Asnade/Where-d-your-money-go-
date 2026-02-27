@@ -2,7 +2,7 @@ import { Transaction } from '@/types/expense';
 import { Car, Briefcase, Coffee, ShoppingBag, Clapperboard, DollarSign, Pencil, Trash2 } from 'lucide-react';
 import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { memo, useState } from 'react';
+import { memo, useState, useEffect } from 'react';
 import { format, parseISO } from 'date-fns';
 import { AmountText } from '@/components/ui/AmountText';
 import { StatusChip } from '@/components/ui/StatusChip';
@@ -36,30 +36,74 @@ const getStyle = (transaction: Transaction) => {
     };
   }
 
-  // Specific category mapping from image reference logic
+  // Specific category mapping
   switch (transaction.category.toLowerCase()) {
     case 'transport':
       return {
         bg: "bg-[#FFF6E5]", // Cream
-        iconBg: "bg-white",
-        iconColor: "text-[#4A3B32]", // Brownish
-        amountColor: "text-[#4A3B32]"
+        iconBg: "bg-amber-50",
+        iconColor: "text-amber-700",
+        amountColor: "text-amber-700"
       };
     case 'food':
       return {
         bg: "bg-white",
-        iconBg: "bg-[#FFF6E5]",
-        iconColor: "text-[#4A3B32]",
+        iconBg: "bg-orange-50",
+        iconColor: "text-orange-600",
         amountColor: "text-[#0D3E36]"
       };
     case 'shopping':
       return {
-        bg: "bg-[#EAFBF7]", // Very light mint
+        bg: "bg-[#EAFBF7]",
         iconBg: "bg-white",
         iconColor: "text-[#0D3E36]",
         amountColor: "text-[#0D3E36]"
       };
-    default: // Subscriptions, etc
+    case 'subscription':
+      return {
+        bg: "bg-purple-50",
+        iconBg: "bg-purple-100",
+        iconColor: "text-purple-600",
+        amountColor: "text-purple-700"
+      };
+    case 'health':
+    case 'medical':
+      return {
+        bg: "bg-rose-50",
+        iconBg: "bg-rose-100",
+        iconColor: "text-rose-600",
+        amountColor: "text-rose-700"
+      };
+    case 'entertainment':
+      return {
+        bg: "bg-violet-50",
+        iconBg: "bg-violet-100",
+        iconColor: "text-violet-600",
+        amountColor: "text-violet-700"
+      };
+    case 'utilities':
+    case 'bills':
+      return {
+        bg: "bg-sky-50",
+        iconBg: "bg-sky-100",
+        iconColor: "text-sky-600",
+        amountColor: "text-sky-700"
+      };
+    case 'travel':
+      return {
+        bg: "bg-teal-50",
+        iconBg: "bg-teal-100",
+        iconColor: "text-teal-600",
+        amountColor: "text-teal-700"
+      };
+    case 'education':
+      return {
+        bg: "bg-indigo-50",
+        iconBg: "bg-indigo-100",
+        iconColor: "text-indigo-600",
+        amountColor: "text-indigo-700"
+      };
+    default:
       return {
         bg: "bg-white",
         iconBg: "bg-[#88E2C8]/30",
@@ -84,6 +128,7 @@ export const TransactionItem = memo(({ transaction, isLoanVerified = false, onCl
   const styles = getStyle(transaction);
   const Icon = getIcon(transaction.category);
   const [isRevealed, setIsRevealed] = useState(false);
+  const [hasHinted, setHasHinted] = useState(false);
   const actionWidth = 200;
 
   const isLoanTaken = transaction.type === 'loan' && transaction.category.toLowerCase().includes('taken');
@@ -96,6 +141,17 @@ export const TransactionItem = memo(({ transaction, isLoanVerified = false, onCl
 
   const x = useMotionValue(0);
   const opacity = useTransform(x, [-actionWidth, 0], [1, 0]);
+
+  // Swipe hint animation — plays once on first item to teach swipe gesture
+  useEffect(() => {
+    const alreadyHinted = sessionStorage.getItem('swipeHinted');
+    if (alreadyHinted || hasHinted) return;
+    const timer = setTimeout(() => {
+      x.set(-32);
+      setTimeout(() => { x.set(0); setHasHinted(true); sessionStorage.setItem('swipeHinted', '1'); }, 400);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleDragEnd = (_event: any, info: any) => {
     if (info.offset.x < -50) {

@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, ChevronDown, Wallet, AlertCircle, Calendar }
 import { TrendsPeriod, CustomPeriod } from '@/types/expense';
 import { months } from '@/data/mockData';
 import { cn } from '@/lib/utils';
+import { useCurrency } from '@/context/CurrencyContext';
 
 interface TrendsHeaderProps {
   period: TrendsPeriod;
@@ -30,6 +31,7 @@ export const TrendsHeader = ({
   budget,
   dailyAvg,
 }: TrendsHeaderProps) => {
+  const { currency, formatAmount } = useCurrency();
   const customPeriodLabels: Record<CustomPeriod, string> = {
     last7days: 'Last 7 Days',
     last30days: 'Last 30 Days',
@@ -96,7 +98,7 @@ export const TrendsHeader = ({
             <Wallet className="w-5 h-5 text-primary" />
           </div>
           <p className="text-xs text-muted-foreground">Spent</p>
-          <p className="font-bold text-primary">₹ {spent.toFixed(2)}</p>
+          <p className="font-bold text-primary">{currency.symbol} {spent.toFixed(2)}</p>
         </div>
 
         <div className="flex-1 bg-destructive/10 rounded-[24px] p-3 text-center">
@@ -104,7 +106,7 @@ export const TrendsHeader = ({
             <AlertCircle className="w-5 h-5 text-destructive" />
           </div>
           <p className="text-xs text-muted-foreground">Budget</p>
-          <p className="font-bold text-destructive">{budget ? `₹ ${budget}` : 'Not set'}</p>
+          <p className="font-bold text-destructive">{budget ? `${currency.symbol} ${budget}` : 'Not set'}</p>
         </div>
 
         <div className="flex-1 bg-warning/10 rounded-[24px] p-3 text-center">
@@ -112,7 +114,7 @@ export const TrendsHeader = ({
             <Calendar className="w-5 h-5 text-warning" />
           </div>
           <p className="text-xs text-muted-foreground">Daily Avg</p>
-          <p className="font-bold text-foreground">₹ {dailyAvg.toFixed(2)}</p>
+          <p className="font-bold text-foreground">{currency.symbol} {dailyAvg.toFixed(2)}</p>
         </div>
       </div>
     </div>

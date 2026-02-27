@@ -47,26 +47,46 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     .eq('id', user.id)
                     .single();
 
-                if (!error && data?.username) {
+                if (error) {
+                    // If the column doesn't exist the error code is 42703
+                    console.error('[Username] Fetch error:', error.code, error.message);
+                    if (error.message?.includes('username') || error.code === '42703' || error.code === 'PGRST116') {
+                        console.warn('[Username] The "username" column may not exist in the profiles table. Please run the SQL migration in your Supabase Dashboard → SQL Editor.');
+                    }
+                    // Fallback: display the email prefix locally (unsaved)
+                    const fallback = generateUsername(user.email || '', user.id);
+                    setUsername(fallback);
+                    return;
+                }
+
+                if (data?.username) {
                     // Username already exists — just set it
                     setUsername(data.username);
                     return;
                 }
 
-                // Username is NULL or missing — generate and save one
+                // Username is NULL — generate and save one
                 const generated = generateUsername(user.email || '', user.id);
+                console.log('[Username] Generating username:', generated);
+
                 const { error: updateError } = await supabase
                     .from('profiles')
                     .update({ username: generated })
                     .eq('id', user.id);
 
                 if (!updateError) {
+                    console.log('[Username] Saved username:', generated);
                     setUsername(generated);
                 } else {
-                    console.error('Failed to save generated username:', updateError);
+                    console.error('[Username] Failed to save generated username:', updateError.code, updateError.message);
+                    if (updateError.message?.includes('username') || updateError.code === '42703') {
+                        console.warn('[Username] ⚠️ Please run the SQL migration in Supabase Dashboard → SQL Editor to add the username column.');
+                    }
+                    // Still display it locally even if save fails
+                    setUsername(generated);
                 }
             } catch (err) {
-                console.error('Error in fetchOrCreateUsername:', err);
+                console.error('[Username] Unexpected error:', err);
             }
         };
 

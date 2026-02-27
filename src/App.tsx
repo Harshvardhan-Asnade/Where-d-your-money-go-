@@ -12,6 +12,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { CurrencyProvider } from "./context/CurrencyContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { Logo } from "./components/ui/Logo";
 
 const queryClient = new QueryClient();
 
@@ -19,7 +20,18 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { session, loading } = useAuth();
 
   if (loading) {
-    return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-background space-y-6">
+        <div className="animate-pulse flex flex-col items-center">
+          <Logo width={80} height={80} className="mb-4" />
+          <div className="flex items-center gap-2 text-primary font-medium tracking-wide">
+            <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "0ms" }} />
+            <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "150ms" }} />
+            <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "300ms" }} />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (!session) {

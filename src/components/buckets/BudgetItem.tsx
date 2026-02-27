@@ -1,8 +1,9 @@
-import { Trash2, Edit2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Budget } from '@/types/expense';
 import { categories as defaultCategories } from '@/data/mockData';
 import { cn } from '@/lib/utils';
+import { useCurrency } from '@/context/CurrencyContext';
 
 interface BudgetItemProps {
     budget: Budget;
@@ -12,6 +13,7 @@ interface BudgetItemProps {
 export const BudgetItem = ({ budget, onDelete }: BudgetItemProps) => {
     const category = defaultCategories.find(c => c.name === budget.category);
     const percentage = Math.min((budget.spent / budget.limit) * 100, 100);
+    const { currency } = useCurrency();
 
     // Color coding based on percentage
     const getProgressColor = () => {
@@ -28,15 +30,24 @@ export const BudgetItem = ({ budget, onDelete }: BudgetItemProps) => {
         return 'text-success';
     };
 
+    const getBorderColor = () => {
+        if (percentage >= 100) return '#DC2626'; // red
+        if (percentage >= 80) return '#F59E0B'; // amber
+        return '#10B981'; // green
+    };
+
     return (
-        <div className="bg-card elevation-1 hover:elevation-2 state-layer interactive-card rounded-3xl p-5 transition-smooth border-l-4 border-primary relative overflow-hidden">
+        <div
+            className="bg-card elevation-1 hover:elevation-2 state-layer interactive-card rounded-3xl p-5 transition-smooth border-l-4 relative overflow-hidden"
+            style={{ borderLeftColor: getBorderColor() }}
+        >
             <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
                     <span className="text-3xl">{category?.emoji || '💰'}</span>
                     <div>
                         <h3 className="font-bold text-lg">{budget.category}</h3>
                         <p className="text-sm text-muted-foreground">
-                            ₹{budget.spent.toLocaleString()} / ₹{budget.limit.toLocaleString()}
+                            {currency.symbol}{budget.spent.toLocaleString()} / {currency.symbol}{budget.limit.toLocaleString()}
                         </p>
                     </div>
                 </div>
@@ -57,7 +68,7 @@ export const BudgetItem = ({ budget, onDelete }: BudgetItemProps) => {
                         {percentage.toFixed(0)}% used
                     </span>
                     <span className="text-muted-foreground">
-                        ₹{(budget.limit - budget.spent).toLocaleString()} left
+                        {currency.symbol}{(budget.limit - budget.spent).toLocaleString()} left
                     </span>
                 </div>
                 <div className="h-3 bg-muted rounded-full overflow-hidden">

@@ -48,6 +48,22 @@
     /* #88E2C8 */
     --fab-fg: 170 65% 15%;
 
+    /* Semantic Colors (Missing — required by Tailwind config) */
+    --destructive: 0 72% 51%;
+    /* #DC2626 Red */
+    --destructive-foreground: 0 0% 100%;
+    --success: 160 84% 39%;
+    /* #10B981 Emerald */
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    /* #F59E0B Amber */
+    --warning-foreground: 0 0% 100%;
+    --accent: 168 25% 92%;
+    /* Light mint accent */
+    --accent-foreground: 170 65% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 170 65% 15%;
+
     --font-display: 'Google Sans', 'Roboto', system-ui, sans-serif;
   }
 

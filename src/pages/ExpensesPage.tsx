@@ -6,6 +6,7 @@ import { FloatingActionButton } from '@/components/expenses/FloatingActionButton
 import { AddTransactionModal } from '@/components/expenses/AddTransactionModal';
 import { TransactionDetailModal } from '@/components/expenses/TransactionDetailModal';
 import { NotificationCenterModal } from '@/components/expenses/NotificationCenterModal';
+import { LoanSummaryBanner } from '@/components/expenses/LoanSummaryBanner';
 import { api } from '@/lib/api';
 import { Transaction } from '@/types/expense';
 import { toast } from 'sonner';
@@ -50,7 +51,7 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
 
     const queryClient = useQueryClient();
 
-    const { data: transactions = [], isLoading } = useQuery({
+    const { data: transactions = [], isLoading, isFetching } = useQuery({
         queryKey: ['transactions'],
         queryFn: api.getTransactions,
     });
@@ -194,6 +195,21 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
 
     const unreadNotificationCount = dbUnreadCount;
 
+    // Compute last 7 day spending totals for the sparkline
+    const last7DayTotals = useMemo(() => {
+        const days: number[] = [];
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const dateStr = d.toISOString().split('T')[0];
+            const total = transactions
+                .filter(t => t.date.startsWith(dateStr) && t.type === 'expense')
+                .reduce((s, t) => s + t.amount, 0);
+            days.push(total);
+        }
+        return days;
+    }, [transactions]);
+
     const handleExportCSV = async () => {
         if (filteredTransactions.length === 0) {
             toast.error("No transactions to export for this month");
@@ -270,7 +286,8 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
                 selectedYear={selectedYear}
                 spent={calculateExpense()}
                 income={calculateIncome()}
-                onMonthClick={() => { }} // Optional: Can open a date picker
+                last7DayTotals={last7DayTotals}
+                onMonthClick={() => { }}
                 onPrevMonth={handlePrevMonth}
                 onNextMonth={handleNextMonth}
                 onExport={handleExportCSV}
@@ -280,6 +297,19 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
                 onNotifications={() => setIsNotificationCenterOpen(true)}
                 unreadNotifications={unreadNotificationCount}
             />
+
+            {/* Loan Summary Banner */}
+            <LoanSummaryBanner transactions={transactions} />
+
+            {/* Refetch indicator */}
+            {isFetching && !isLoading && (
+                <div className="flex items-center justify-center gap-1.5 py-1.5">
+                    <span className="text-[11px] text-muted-foreground font-medium">Refreshing</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce" style={{ animationDelay: '120ms' }} />
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce" style={{ animationDelay: '240ms' }} />
+                </div>
+            )}
 
             <div className="bg-background rounded-t-[32px] -mt-6 relative z-10 pt-6 min-h-[500px]">
                 {isLoading ? (

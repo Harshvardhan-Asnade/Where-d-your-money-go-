@@ -87,9 +87,30 @@ export const TransactionList = ({
       })}
 
       {transactions.length === 0 && (
-        <div className="text-center py-20 opacity-50">
-          <p>No transactions found</p>
-        </div>
+        <motion.div
+          className="flex flex-col items-center justify-center py-24 px-6 text-center"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2, type: "spring", stiffness: 260, damping: 22 }}
+        >
+          <motion.div
+            className="w-24 h-24 mb-6 bg-primary/10 rounded-[2rem] flex items-center justify-center text-5xl"
+            animate={{ rotate: [0, -6, 6, -6, 0] }}
+            transition={{ duration: 1.8, delay: 0.5, ease: "easeInOut" }}
+          >
+            🧾
+          </motion.div>
+          <h3 className="text-lg font-bold text-foreground mb-2">No transactions yet</h3>
+          <p className="text-sm text-muted-foreground mb-8 max-w-[220px] leading-relaxed">
+            Tap the button below to record your first expense or income.
+          </p>
+          <button
+            onClick={onAddClick}
+            className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-full font-semibold shadow-md hover:bg-primary/90 active:scale-95 transition-all"
+          >
+            Add your first transaction
+          </button>
+        </motion.div>
       )}
     </div>
   );

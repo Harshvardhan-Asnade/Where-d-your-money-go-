@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Plus, Info, Users, Calendar } from 'lucide-react';
+import { X, Plus, Info, Users, Calendar, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CategorySelectionModal } from './CategorySelectionModal';
@@ -488,7 +488,7 @@ export const AddTransactionModal = ({ isOpen, onClose, onAdd }: AddTransactionMo
                             onChange={(e) => setLoanVerified(e.target.checked)}
                             className="w-5 h-5 appearance-none border-2 border-primary/30 rounded focus:ring-2 focus:ring-primary/20 checked:bg-primary checked:border-primary transition-colors cursor-pointer"
                           />
-                          {loanVerified && <X className="w-3 h-3 text-white absolute pointer-events-none stroke-3" style={{ transform: 'rotate(45deg)' }} />}
+                          {loanVerified && <Check className="w-4 h-4 text-white absolute pointer-events-none stroke-[3]" />}
                         </div>
                         <div className="flex flex-col">
                           <span className="text-sm font-semibold text-foreground">Mark as verified</span>

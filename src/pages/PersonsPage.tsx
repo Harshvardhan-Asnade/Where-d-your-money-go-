@@ -7,6 +7,7 @@ import { Plus, Users, Trash2, ArrowLeft } from 'lucide-react';
 import { AddPersonModal } from '@/components/persons/AddPersonModal';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
+import { motion } from 'framer-motion';
 
 export const PersonsPage = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -101,8 +102,11 @@ export const PersonsPage = () => {
                 ) : (
                     <div className="space-y-3">
                         {persons.map((person) => (
-                            <div
+                            <motion.div
                                 key={person.id}
+                                initial={{ opacity: 0, y: 16 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.04 * persons.indexOf(person), type: 'spring', stiffness: 280, damping: 22 }}
                                 className="bg-card interactive-card p-4 rounded-2xl border border-border/50 hover:border-primary/20 transition-all hover:shadow-md flex items-center justify-between group"
                             >
                                 <div className="flex items-center gap-3">
@@ -118,10 +122,11 @@ export const PersonsPage = () => {
                                 <button
                                     onClick={() => handleDelete(person.id, person.name)}
                                     className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                                    aria-label={`Delete ${person.name}`}
                                 >
                                     <Trash2 className="w-5 h-5" />
                                 </button>
-                            </div>
+                            </motion.div>
                         ))}
                     </div>
                 )}
@@ -130,9 +135,10 @@ export const PersonsPage = () => {
             {/* FAB */}
             <button
                 onClick={() => setIsModalOpen(true)}
-                className="fixed bottom-6 right-6 w-14 h-14 bg-primary text-primary-foreground rounded-full shadow-lg flex items-center justify-center active:scale-90 transition-transform z-20"
+                className="fixed bottom-24 right-6 w-14 h-14 bg-[#88E2C8] text-[#0D3E36] rounded-[24px] shadow-lg flex items-center justify-center active:scale-95 transition-transform z-20 md:left-auto md:right-auto md:ml-[14rem]"
+                aria-label="Add new person"
             >
-                <Plus className="w-6 h-6" />
+                <Plus className="w-6 h-6" strokeWidth={2.5} />
             </button>
 
             <AddPersonModal

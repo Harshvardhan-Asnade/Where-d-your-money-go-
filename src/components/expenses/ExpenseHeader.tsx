@@ -13,12 +13,14 @@ import { Logo } from '@/components/ui/Logo';
 import { useAuth } from '@/context/AuthContext';
 import { AmountText } from '@/components/ui/AmountText';
 import { AnimatedAmountText } from '@/components/ui/AnimatedAmountText';
+import { MiniSparkline } from '@/components/ui/MiniSparkline';
 
 interface ExpenseHeaderProps {
   selectedMonth: number;
   selectedYear: number;
   spent: number;
   income: number;
+  last7DayTotals?: number[];
   onMonthClick?: () => void;
   onPrevMonth?: () => void;
   onNextMonth?: () => void;
@@ -35,6 +37,7 @@ export const ExpenseHeader = ({
   selectedYear,
   spent,
   income,
+  last7DayTotals,
   onPrevMonth,
   onNextMonth,
   onAddMoney,
@@ -75,10 +78,11 @@ export const ExpenseHeader = ({
 
           <button
             onClick={onProfileClick}
-            className="w-10 h-10 rounded-full bg-cream border-2 border-white overflow-hidden shadow-sm flex-shrink-0 hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+            className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 hover:scale-105 active:scale-95 transition-transform cursor-pointer shadow-sm"
+            style={{ background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))', padding: '2px' }}
             aria-label="Open settings"
           >
-            <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+            <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover rounded-full" />
           </button>
         </div>
       </div>
@@ -87,23 +91,32 @@ export const ExpenseHeader = ({
         <div className="flex items-center justify-between mb-2">
           <p className="text-sm font-bold text-primary/60 tracking-wider uppercase">Period Balance</p>
           <div className="flex items-center gap-1 bg-white rounded-full px-2 py-1 shadow-sm border border-border">
-            <button onClick={onPrevMonth} className="p-1 hover:bg-gray-100 rounded-full transition-colors">
+            <button onClick={onPrevMonth} className="p-1 hover:bg-muted rounded-full transition-colors">
               <ChevronLeft className="w-4 h-4 text-primary" />
             </button>
             <span className="text-xs sm:text-sm font-semibold text-primary min-w-[90px] text-center">
               {months[selectedMonth].substring(0, 3)} {selectedYear}
             </span>
-            <button onClick={onNextMonth} className="p-1 hover:bg-gray-100 rounded-full transition-colors">
+            <button onClick={onNextMonth} className="p-1 hover:bg-muted rounded-full transition-colors">
               <ChevronRight className="w-4 h-4 text-primary" />
             </button>
           </div>
         </div>
 
-        <div className="text-primary mt-1">
+        <div className="text-primary mt-1 flex items-end gap-3">
           <AnimatedAmountText
             value={net}
             size="xl"
           />
+          {last7DayTotals && last7DayTotals.length >= 2 && (
+            <MiniSparkline
+              data={last7DayTotals}
+              positive={net >= 0}
+              className="mb-1 opacity-80"
+              width={72}
+              height={28}
+            />
+          )}
         </div>
       </div>
 

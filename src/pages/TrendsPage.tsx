@@ -7,6 +7,7 @@ import { CustomPeriodPicker } from '@/components/trends/CustomPeriodPicker';
 import { TrendsPeriod, CustomPeriod } from '@/types/expense';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { motion } from 'framer-motion';
 
 export const TrendsPage = () => {
   const [period, setPeriod] = useState<TrendsPeriod>('month');
@@ -152,11 +153,32 @@ export const TrendsPage = () => {
         dailyAvg={stats.dailyAvg}
       />
 
-      <SpendingCharts
-        transactions={filteredTransactions}
-        selectedMonth={selectedMonth}
-        selectedYear={selectedYear}
-      />
+      {filteredTransactions.length === 0 ? (
+        <motion.div
+          className="flex flex-col items-center justify-center py-24 px-6 text-center"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2, type: 'spring', stiffness: 260, damping: 22 }}
+        >
+          <motion.div
+            className="w-24 h-24 mb-6 bg-primary/10 rounded-[2rem] flex items-center justify-center text-5xl"
+            animate={{ rotate: [0, -5, 5, -5, 0], scale: [1, 1.05, 1] }}
+            transition={{ duration: 2, delay: 0.5, ease: 'easeInOut' }}
+          >
+            📊
+          </motion.div>
+          <h3 className="text-lg font-bold text-foreground mb-2">No data for this period</h3>
+          <p className="text-sm text-muted-foreground max-w-[220px] leading-relaxed">
+            Try switching to a different period, or add some transactions to see your spending patterns.
+          </p>
+        </motion.div>
+      ) : (
+        <SpendingCharts
+          transactions={filteredTransactions}
+          selectedMonth={selectedMonth}
+          selectedYear={selectedYear}
+        />
+      )}
 
       <CustomPeriodPicker
         isOpen={isCustomPickerOpen}
