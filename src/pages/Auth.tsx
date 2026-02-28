@@ -10,6 +10,7 @@ import { Loader2, ArrowRight, CheckCircle2, AtSign } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 
 import { IS_DEMO_MODE_KEY } from "@/lib/demoApi";
+import { PWAInstallGuide } from "@/components/pwa/PWAInstallGuide";
 
 // Username validation: 3-20 chars, lowercase letters, numbers, underscores only
 const validateUsername = (value: string): string | null => {
@@ -193,6 +194,8 @@ export default function Auth() {
                     <div className="lg:hidden flex justify-center mb-8">
                         <Logo width={48} height={48} />
                     </div>
+
+                    <PWAInstallGuide />
 
                     <div className="space-y-2 text-center lg:text-left">
                         <motion.h2

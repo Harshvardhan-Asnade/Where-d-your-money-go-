@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { ArrowLeft, Loader2, DollarSign, X, Send as SendIcon, CreditCard, CalendarIcon } from 'lucide-react';
+import { ArrowLeft, Loader2, DollarSign, X, Send as SendIcon, CreditCard, CalendarIcon, ArrowUpRight, ArrowDownLeft, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageComposer } from './MessageComposer';
 import { ChatMessage } from '@/types/network';
@@ -25,11 +25,15 @@ const formatMessageTime = (dateStr: string) => {
 };
 
 // ─── Inline Quick Loan Panel ────────────────────────────────────────────────────────
-const QuickLoanPanel = ({ isOpen, friendId, friendName, onClose }: {
-    isOpen: boolean; friendId: string; friendName: string; onClose: () => void;
+const QuickLoanPanel = ({ isOpen, friendId, friendName, initialDirection = 'gave', onClose }: {
+    isOpen: boolean; friendId: string; friendName: string; initialDirection?: 'gave' | 'took'; onClose: () => void;
 }) => {
     const [amount, setAmount] = useState('');
-    const [direction, setDirection] = useState<'gave' | 'took'>('gave');
+    const [direction, setDirection] = useState<'gave' | 'took'>(initialDirection);
+
+    useEffect(() => {
+        if (isOpen) setDirection(initialDirection);
+    }, [isOpen, initialDirection]);
     const [note, setNote] = useState('');
     const [dueDate, setDueDate] = useState('');
     const { currency } = useCurrency();
@@ -146,6 +150,12 @@ export const ChatThread = ({ friendId, friendName, onBack }: ChatThreadProps) =>
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const initials = friendName.slice(0, 2).toUpperCase();
     const [showLoanPanel, setShowLoanPanel] = useState(false);
+    const [loanDirection, setLoanDirection] = useState<'gave' | 'took'>('gave');
+
+    const handleOpenLoan = (dir: 'gave' | 'took') => {
+        setLoanDirection(dir);
+        setShowLoanPanel(true);
+    };
 
     // Get or create thread
     const { data: threadData, isLoading: loadingThread } = useQuery({
@@ -217,19 +227,7 @@ export const ChatThread = ({ friendId, friendName, onBack }: ChatThreadProps) =>
 
                 {/* Top Bar Actions */}
                 <div className="flex items-center gap-1">
-                    <button
-                        onClick={() => setShowLoanPanel(!showLoanPanel)}
-                        className={cn(
-                            "flex items-center gap-2 px-3 py-2 rounded-xl transition-colors font-medium text-sm",
-                            showLoanPanel
-                                ? "bg-primary text-primary-foreground"
-                                : "hover:bg-primary/10 text-primary"
-                        )}
-                        aria-label="Request Loan"
-                    >
-                        <DollarSign className="w-4 h-4" />
-                        <span className="hidden sm:inline">Pay / Request</span>
-                    </button>
+                    {/* Hiding the old Pay/Request button to favor the plus menu */}
                 </div>
             </div>
 
@@ -297,12 +295,30 @@ export const ChatThread = ({ friendId, friendName, onBack }: ChatThreadProps) =>
                 isOpen={showLoanPanel}
                 friendId={friendId}
                 friendName={friendName}
+                initialDirection={loanDirection}
                 onClose={() => setShowLoanPanel(false)}
             />
 
-            {/* Composer */}
+            {/* Composer and Floating Toggle Action Bar */}
             {threadId ? (
-                <MessageComposer threadId={threadId} />
+                <div className="relative">
+                    {/* Floating Toggle Bar Above Composer */}
+                    {!showLoanPanel && (
+                        <div className="absolute -top-[52px] left-4 right-4 z-10">
+                            <div className="flex p-1 bg-[#e9ede9] dark:bg-muted/80 backdrop-blur-md rounded-full border border-border/20 shadow-md transition-all mx-auto max-w-[340px]">
+                                <button type="button" onClick={() => handleOpenLoan('gave')}
+                                    className="flex-1 py-2.5 font-bold text-[15px] transition-colors rounded-full text-center text-[#062c22] dark:text-emerald-500 hover:bg-white/60 dark:hover:bg-background/80 hover:shadow-sm">
+                                    I Gave
+                                </button>
+                                <button type="button" onClick={() => handleOpenLoan('took')}
+                                    className="flex-1 py-2.5 font-bold text-[15px] transition-colors rounded-full text-center text-[#556961] dark:text-rose-500 hover:bg-white/60 dark:hover:bg-background/80 hover:shadow-sm">
+                                    I Took
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                    <MessageComposer threadId={threadId} />
+                </div>
             ) : !isLoading && (
                 <div className="p-4 border-t border-border bg-muted/30 text-center">
                     <p className="text-sm text-muted-foreground">Connecting to chat...</p>
