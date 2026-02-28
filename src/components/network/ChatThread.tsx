@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { ArrowLeft, Loader2, DollarSign, X, Send as SendIcon } from 'lucide-react';
+import { ArrowLeft, Loader2, DollarSign, X, Send as SendIcon, CreditCard, CalendarIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageComposer } from './MessageComposer';
 import { ChatMessage } from '@/types/network';
@@ -24,9 +24,9 @@ const formatMessageTime = (dateStr: string) => {
     return format(date, 'MMM d, h:mm a');
 };
 
-// ─── Quick Loan Modal ────────────────────────────────────────────────────────
-const QuickLoanModal = ({ isOpen, onClose, friendId, friendName }: {
-    isOpen: boolean; onClose: () => void; friendId: string; friendName: string;
+// ─── Inline Quick Loan Panel ────────────────────────────────────────────────────────
+const QuickLoanPanel = ({ isOpen, friendId, friendName, onClose }: {
+    isOpen: boolean; friendId: string; friendName: string; onClose: () => void;
 }) => {
     const [amount, setAmount] = useState('');
     const [direction, setDirection] = useState<'gave' | 'took'>('gave');
@@ -61,48 +61,77 @@ const QuickLoanModal = ({ isOpen, onClose, friendId, friendName }: {
         <AnimatePresence>
             {isOpen && (
                 <>
+                    {/* Backdrop */}
                     <motion.div
-                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[60]"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
                         onClick={onClose}
+                        className="absolute inset-0 bg-black/30 z-20 backdrop-blur-[2px]"
                     />
+
+                    {/* Panel */}
                     <motion.div
-                        initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 50 }}
-                        className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-card p-6 rounded-3xl shadow-2xl z-[60]"
+                        initial={{ y: 20, opacity: 0, scale: 0.95 }}
+                        animate={{ y: 0, opacity: 1, scale: 1 }}
+                        exit={{ y: 20, opacity: 0, scale: 0.95 }}
+                        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                        className="absolute bottom-[84px] left-4 right-4 z-30 bg-white dark:bg-card rounded-[24px] shadow-2xl p-5 border border-border"
                     >
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-bold">Quick Loan — {friendName}</h2>
-                            <button onClick={onClose} className="p-2 hover:bg-muted rounded-full" aria-label="Close modal">
-                                <X className="w-5 h-5" />
-                            </button>
+                        <div className="mb-5">
+                            <h3 className="font-bold text-xl text-[#0c3b2e] dark:text-primary">
+                                Quick Loan — {friendName}
+                            </h3>
                         </div>
-                        <form onSubmit={handleSubmit} className="space-y-3">
-                            <div className="flex gap-2 p-1 bg-muted rounded-lg">
+
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            {/* Direction Toggle */}
+                            <div className="flex p-1 bg-[#e9ede9] dark:bg-muted rounded-full relative">
+                                <div className="absolute inset-y-1 left-1 bg-white dark:bg-background rounded-full shadow-sm transition-all duration-300 ease-spring w-[calc(50%-4px)]"
+                                    style={{ transform: direction === 'gave' ? 'translateX(0)' : 'translateX(100%)' }} />
                                 <button type="button" onClick={() => setDirection('gave')}
-                                    className={cn('flex-1 py-2 rounded-md font-medium text-sm transition-colors',
-                                        direction === 'gave' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground')}>
+                                    className={cn('flex-1 py-3 font-medium text-[15px] transition-colors relative z-10',
+                                        direction === 'gave' ? 'text-[#0c3b2e] dark:text-primary' : 'text-gray-500')}>
                                     I Gave
                                 </button>
                                 <button type="button" onClick={() => setDirection('took')}
-                                    className={cn('flex-1 py-2 rounded-md font-medium text-sm transition-colors',
-                                        direction === 'took' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground')}>
+                                    className={cn('flex-1 py-3 font-medium text-[15px] transition-colors relative z-10',
+                                        direction === 'took' ? 'text-[#0c3b2e] dark:text-primary' : 'text-gray-500')}>
                                     I Took
                                 </button>
                             </div>
-                            <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-2xl focus-within:ring-2 focus-within:ring-primary">
-                                <span className="text-xl font-medium">{currency.symbol}</span>
-                                <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)}
-                                    placeholder="0.00" className="flex-1 bg-transparent outline-none text-xl font-medium" autoFocus />
+
+                            {/* Amount Input */}
+                            <div className="relative">
+                                <div className="absolute inset-y-0 left-4 flex items-center pt-0.5 pointer-events-none">
+                                    <span className="text-[#0c3b2e] dark:text-primary font-medium text-lg">{currency.symbol}</span>
+                                </div>
+                                <input
+                                    type="number"
+                                    value={amount}
+                                    onChange={(e) => setAmount(e.target.value)}
+                                    placeholder="0.00"
+                                    className="w-full py-4 pl-9 pr-4 bg-transparent border-[1.5px] border-[#0c3b2e] dark:border-primary text-[#0c3b2e] dark:text-primary rounded-2xl outline-none font-medium text-lg placeholder:text-gray-400 dark:placeholder:text-muted-foreground transition-all"
+                                    autoFocus
+                                />
                             </div>
-                            <input type="text" value={note} onChange={(e) => setNote(e.target.value)}
-                                placeholder="Note (optional)" className="w-full p-3 bg-muted/50 rounded-2xl outline-none focus:ring-2 focus:ring-primary text-sm" />
-                            <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)}
-                                min={new Date().toISOString().split('T')[0]}
-                                className="w-full p-3 bg-muted/50 rounded-2xl outline-none focus:ring-2 focus:ring-primary text-sm" />
+
+                            {/* Details (Note & Date) */}
+                            <div className="space-y-3">
+                                <input type="text" value={note} onChange={(e) => setNote(e.target.value)}
+                                    placeholder="Note (optional)"
+                                    className="w-full p-4 bg-[#f4f6f5] dark:bg-muted/50 rounded-2xl outline-none focus:ring-1 focus:ring-[#0c3b2e] dark:focus:ring-primary text-[15px] placeholder:text-gray-400 dark:placeholder:text-muted-foreground text-[#0c3b2e] dark:text-primary" />
+
+                                <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)}
+                                    min={new Date().toISOString().split('T')[0]}
+                                    className="w-full p-4 bg-[#f4f6f5] dark:bg-muted/50 rounded-2xl outline-none focus:ring-1 focus:ring-[#0c3b2e] dark:focus:ring-primary text-[15px] text-gray-500 dark:text-muted-foreground" />
+                            </div>
+
+                            {/* Submit */}
                             <button type="submit" disabled={!amount || createLoan.isPending}
-                                className="w-full bg-primary text-primary-foreground py-3 rounded-2xl font-semibold disabled:opacity-50 flex items-center justify-center gap-2">
+                                className="w-full bg-[#889c94] hover:bg-[#72857d] dark:bg-primary dark:hover:bg-primary/90 text-white dark:text-primary-foreground py-4 rounded-2xl font-bold disabled:opacity-50 flex items-center justify-center gap-2 transition-all mt-1">
                                 {createLoan.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <SendIcon className="w-5 h-5" />}
-                                {createLoan.isPending ? 'Sending...' : 'Send Loan Request'}
+                                {createLoan.isPending ? 'Sending...' : 'Send Loan'}
                             </button>
                         </form>
                     </motion.div>
@@ -116,7 +145,7 @@ export const ChatThread = ({ friendId, friendName, onBack }: ChatThreadProps) =>
     const queryClient = useQueryClient();
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const initials = friendName.slice(0, 2).toUpperCase();
-    const [showLoanModal, setShowLoanModal] = useState(false);
+    const [showLoanPanel, setShowLoanPanel] = useState(false);
 
     // Get or create thread
     const { data: threadData, isLoading: loadingThread } = useQuery({
@@ -153,10 +182,10 @@ export const ChatThread = ({ friendId, friendName, onBack }: ChatThreadProps) =>
         }
     }, [threadId, messages.length]);
 
-    // Scroll to bottom on new messages
+    // Scroll to bottom on new messages or panel open
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages.length]);
+    }, [messages.length, showLoanPanel]);
 
     const isLoading = loadingThread || loadingMessages;
 
@@ -166,7 +195,7 @@ export const ChatThread = ({ friendId, friendName, onBack }: ChatThreadProps) =>
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className="flex flex-col h-full bg-background"
+            className="flex flex-col h-full bg-background relative"
         >
             {/* Header */}
             <div className="flex items-center gap-3 p-4 border-b border-border bg-card/50 backdrop-blur-sm z-10 sticky top-0">
@@ -189,12 +218,17 @@ export const ChatThread = ({ friendId, friendName, onBack }: ChatThreadProps) =>
                 {/* Top Bar Actions */}
                 <div className="flex items-center gap-1">
                     <button
-                        onClick={() => setShowLoanModal(true)}
-                        className="flex items-center gap-2 px-3 py-2 hover:bg-emerald-500/10 text-emerald-600 rounded-xl transition-colors"
+                        onClick={() => setShowLoanPanel(!showLoanPanel)}
+                        className={cn(
+                            "flex items-center gap-2 px-3 py-2 rounded-xl transition-colors font-medium text-sm",
+                            showLoanPanel
+                                ? "bg-primary text-primary-foreground"
+                                : "hover:bg-primary/10 text-primary"
+                        )}
                         aria-label="Request Loan"
                     >
                         <DollarSign className="w-4 h-4" />
-                        <span className="text-sm font-semibold hidden sm:inline">Loan</span>
+                        <span className="hidden sm:inline">Pay / Request</span>
                     </button>
                 </div>
             </div>
@@ -258,6 +292,14 @@ export const ChatThread = ({ friendId, friendName, onBack }: ChatThreadProps) =>
                 <div ref={messagesEndRef} />
             </div>
 
+            {/* Quick Loan Inline Panel */}
+            <QuickLoanPanel
+                isOpen={showLoanPanel}
+                friendId={friendId}
+                friendName={friendName}
+                onClose={() => setShowLoanPanel(false)}
+            />
+
             {/* Composer */}
             {threadId ? (
                 <MessageComposer threadId={threadId} />
@@ -266,13 +308,6 @@ export const ChatThread = ({ friendId, friendName, onBack }: ChatThreadProps) =>
                     <p className="text-sm text-muted-foreground">Connecting to chat...</p>
                 </div>
             )}
-
-            <QuickLoanModal
-                isOpen={showLoanModal}
-                onClose={() => setShowLoanModal(false)}
-                friendId={friendId}
-                friendName={friendName}
-            />
         </motion.div>
     );
 };

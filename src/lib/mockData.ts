@@ -38,8 +38,8 @@ export const DEMO_PROFILE = {
     id: DEMO_USER.id,
     username: 'alex_demo',
     email: DEMO_USER.email,
-    full_name: DEMO_USER.user_metadata.full_name,
-    avatar_url: DEMO_USER.user_metadata.avatar_url,
+    fullName: DEMO_USER.user_metadata.full_name,
+    avatarUrl: DEMO_USER.user_metadata.avatar_url,
 };
 
 // --- PEOPLE / CONNECTIONS ---
@@ -51,9 +51,9 @@ const DEMO_PERSONS: Person[] = [
 ];
 
 const DEMO_FRIENDS_PROFILES = [
-    { id: generateId(), username: 'emma_w', email: 'emma@demo.com', full_name: 'Emma Watson', avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Emma' },
-    { id: generateId(), username: 'liam_n', email: 'liam@demo.com', full_name: 'Liam Neeson', avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Liam' },
-    { id: generateId(), username: 'sophia_l', email: 'sophia@demo.com', full_name: 'Sophia Loren', avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sophia' },
+    { id: generateId(), username: 'emma_w', email: 'emma@demo.com', fullName: 'Emma Watson', avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Emma' },
+    { id: generateId(), username: 'liam_n', email: 'liam@demo.com', fullName: 'Liam Neeson', avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Liam' },
+    { id: generateId(), username: 'sophia_l', email: 'sophia@demo.com', fullName: 'Sophia Loren', avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sophia' },
 ];
 
 export const DEMO_CONNECTIONS: PersonConnection[] = DEMO_FRIENDS_PROFILES.map((profile) => ({
@@ -65,8 +65,8 @@ export const DEMO_CONNECTIONS: PersonConnection[] = DEMO_FRIENDS_PROFILES.map((p
         id: profile.id,
         username: profile.username,
         email: profile.email,
-        fullName: profile.full_name,
-        avatarUrl: profile.avatar_url,
+        fullName: profile.fullName,
+        avatarUrl: profile.avatarUrl,
     }
 }));
 
@@ -157,7 +157,7 @@ export const DEMO_SHARED_LOANS: SharedLoanRequest[] = [
         creatorId: DEMO_USER.id,
         counterpartyId: DEMO_FRIENDS_PROFILES[0].id,
         amount: 50,
-        direction: 'lent',
+        direction: 'gave',
         status: 'pending',
         note: 'Dinner last night',
         dueDate: null,
@@ -173,7 +173,7 @@ export const DEMO_SHARED_LOANS: SharedLoanRequest[] = [
         creatorId: DEMO_FRIENDS_PROFILES[1].id,
         counterpartyId: DEMO_USER.id,
         amount: 150,
-        direction: 'lent', // Liam lent to Alex -> Alex borrowed
+        direction: 'gave', // Liam lent to Alex -> Alex borrowed
         status: 'accepted',
         note: 'Concert tickets',
         dueDate: new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),

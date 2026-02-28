@@ -238,44 +238,45 @@ export const BucketsPage = () => {
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Tabs */}
-      <div className="bg-card p-4">
-        <div className="flex gap-2 p-1 bg-muted rounded-xl">
+      <div className="bg-card px-4 pt-4 pb-2 z-10 relative">
+        <div className="flex gap-2 p-1.5 bg-muted/60 rounded-[1.25rem]">
           <button
             onClick={() => setActiveTab('budgets')}
             className={cn(
-              "flex-1 flex items-center justify-center gap-2 py-3 rounded-lg font-medium transition-colors",
+              "flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-3 sm:py-2.5 rounded-[1rem] font-medium transition-all duration-300",
               activeTab === 'budgets'
-                ? "bg-card text-foreground card-shadow"
-                : "text-muted-foreground"
+                ? "bg-card text-foreground shadow-sm scale-100"
+                : "text-muted-foreground hover:text-foreground/80 scale-95 hover:scale-100"
             )}
           >
-            <Wallet className="w-4 h-4" />
-            Budgets
+            <Wallet className={cn("transition-transform", activeTab === 'budgets' ? "w-5 h-5 text-primary" : "w-4 h-4")} />
+            <span className={cn("text-sm transition-all", activeTab === 'budgets' ? "font-bold" : "")}>Budgets</span>
           </button>
           <button
             onClick={() => setActiveTab('goals')}
             className={cn(
-              "flex-1 flex items-center justify-center gap-2 py-3 rounded-lg font-medium transition-colors",
+              "flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-3 sm:py-2.5 rounded-[1rem] font-medium transition-all duration-300",
               activeTab === 'goals'
-                ? "bg-card text-foreground card-shadow"
-                : "text-muted-foreground"
+                ? "bg-card text-foreground shadow-sm scale-100"
+                : "text-muted-foreground hover:text-foreground/80 scale-95 hover:scale-100"
             )}
           >
-            <Flag className="w-4 h-4" />
-            Goals
+            <Flag className={cn("transition-transform", activeTab === 'goals' ? "w-5 h-5 text-primary" : "w-4 h-4")} />
+            <span className={cn("text-sm transition-all", activeTab === 'goals' ? "font-bold" : "")}>Goals</span>
           </button>
+
         </div>
 
         {/* Month indicator */}
-        <div className="flex items-center gap-2 mt-4 text-primary bg-secondary px-3 py-2 rounded-lg w-fit">
+        <div className="flex items-center gap-2 mt-4 text-primary bg-primary/10 px-4 py-2.5 rounded-2xl w-fit mx-auto border border-primary/10">
           <Calendar className="w-4 h-4" />
-          <span className="text-sm font-medium">
+          <span className="text-sm font-bold tracking-tight">
             {months[currentMonth]} {currentYear}
           </span>
         </div>
       </div>
 
-      <div className="p-4">
+      <div className="px-4 pb-4">
         {activeTab === 'budgets' ? (
           budgetsLoading ? (
             <div className="space-y-4 pt-2">

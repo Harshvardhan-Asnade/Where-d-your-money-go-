@@ -1,14 +1,15 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Loader2 } from 'lucide-react';
+import { Send, Loader2, Plus } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
 
 interface MessageComposerProps {
     threadId: string;
+    onActionClick?: () => void;
 }
 
-export const MessageComposer = ({ threadId }: MessageComposerProps) => {
+export const MessageComposer = ({ threadId, onActionClick }: MessageComposerProps) => {
     const [text, setText] = useState('');
     const inputRef = useRef<HTMLInputElement>(null);
     const queryClient = useQueryClient();
@@ -39,6 +40,15 @@ export const MessageComposer = ({ threadId }: MessageComposerProps) => {
 
     return (
         <form onSubmit={handleSubmit} className="flex items-center gap-2 p-3 border-t border-border bg-card rounded-b-2xl">
+            {onActionClick && (
+                <button
+                    type="button"
+                    onClick={onActionClick}
+                    className="p-2 text-muted-foreground hover:bg-muted hover:text-foreground rounded-full transition-colors flex-shrink-0"
+                >
+                    <Plus className="w-6 h-6" />
+                </button>
+            )}
             <input
                 ref={inputRef}
                 type="text"

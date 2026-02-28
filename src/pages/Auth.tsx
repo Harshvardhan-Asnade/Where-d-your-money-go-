@@ -9,6 +9,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, ArrowRight, CheckCircle2, AtSign } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 
+import { IS_DEMO_MODE_KEY } from "@/lib/demoApi";
+
 // Username validation: 3-20 chars, lowercase letters, numbers, underscores only
 const validateUsername = (value: string): string | null => {
     if (value.length < 3) return "Username must be at least 3 characters";
@@ -35,6 +37,13 @@ export default function Auth() {
         } else {
             setUsernameError(null);
         }
+    };
+
+    const handleDemo = () => {
+        localStorage.setItem(IS_DEMO_MODE_KEY, 'true');
+        toast.success('Welcome to Demo Mode! Explore the app freely.');
+        // Force reload so AuthContext picks up the change
+        window.location.href = '/';
     };
 
     const handleAuth = async (e: React.FormEvent) => {
@@ -212,6 +221,15 @@ export default function Auth() {
                                 <path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path>
                             </svg>
                             <span className="relative z-10 text-base font-medium">Continue with Google</span>
+                        </Button>
+
+                        <Button
+                            variant="outline"
+                            className="w-full h-12 rounded-2xl border-dashed border-2 border-secondary/50 hover:bg-secondary/10 hover:border-secondary transition-all duration-300 group"
+                            onClick={handleDemo}
+                        >
+                            <span className="mr-2 text-secondary group-hover:scale-110 transition-transform">🚀</span>
+                            <span className="text-base font-medium">Try Demo — No Sign Up</span>
                         </Button>
 
                         <div className="relative">

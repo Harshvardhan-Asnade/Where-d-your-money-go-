@@ -1,4 +1,4 @@
-
+import { useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -14,6 +14,7 @@ import { LanguageProvider } from "./context/LanguageContext";
 import { CurrencyProvider } from "./context/CurrencyContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Logo } from "./components/ui/Logo";
+import { PWAUpdatePrompt } from "./components/pwa/PWAUpdatePrompt";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,7 +27,8 @@ const queryClient = new QueryClient({
 });
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const { session, loading } = useAuth();
+  const { session, loading, isDemo, signOut } = useAuth();
+  const [showDemoBanner, setShowDemoBanner] = useState(true);
 
   if (loading) {
     return (
@@ -47,7 +49,25 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
     return <Navigate to="/auth" replace />;
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      {isDemo && showDemoBanner && (
+        <div className="fixed top-0 left-0 right-0 z-[100] bg-secondary/90 backdrop-blur-md text-secondary-foreground px-4 py-2 flex items-center justify-between text-sm shadow-md transition-all">
+          <div className="flex items-center gap-2 mx-auto">
+            <span>🚀</span>
+            <span className="font-medium">You are in Demo Mode.</span>
+            <button onClick={signOut} className="font-bold underline hover:text-primary transition-colors">Sign up</button> to save your data.
+          </div>
+          <button onClick={() => setShowDemoBanner(false)} className="p-1 hover:bg-black/10 rounded-full absolute right-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      )}
+      <div className={isDemo && showDemoBanner ? "pt-10" : ""}>
+        {children}
+      </div>
+    </>
+  );
 };
 
 const AppRoutes = () => {
@@ -82,6 +102,7 @@ const App = () => (
         <AuthProvider>
           <LanguageProvider>
             <CurrencyProvider>
+              <PWAUpdatePrompt />
               <Toaster />
               <Sonner />
               <BrowserRouter>

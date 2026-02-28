@@ -143,7 +143,7 @@ export const SettingsPage = () => {
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Header */}
-      <div className="bg-card elevation-1 border-b border-border/50 sticky top-0 z-10">
+      <div className="bg-card elevation-1 border-b border-border/50 sticky top-0 z-30 pb-2">
         <div className="px-6 py-4 flex items-center gap-3 lg:max-w-4xl lg:mx-auto">
           <User className="w-6 h-6 text-primary" />
           <h1 className="text-xl font-bold">{t('settings')}</h1>
@@ -151,32 +151,32 @@ export const SettingsPage = () => {
       </div>
 
       {/* Profile Section */}
-      <div className="p-6 lg:max-w-4xl lg:mx-auto lg:w-full">
-        <div className="bg-gradient-to-br from-primary/10 via-secondary/20 to-primary/10 rounded-3xl p-6 elevation-1 hover:elevation-2 transition-smooth">
+      <div className="p-4 pt-6 lg:max-w-4xl lg:mx-auto lg:w-full">
+        <div className="bg-gradient-to-br from-primary/10 via-secondary/20 to-primary/10 rounded-[2rem] p-6 elevation-1 hover:elevation-2 transition-smooth">
           <div className="flex items-center gap-4">
             {/* Avatar with Google photo or fallback */}
             <div className="relative">
               {profilePhoto ? (
-                <div className="w-16 h-16 rounded-full overflow-hidden elevation-1 border-2 border-background">
+                <div className="w-16 h-16 rounded-full overflow-hidden shadow-md border-2 border-background">
                   <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
                 </div>
               ) : (
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-2xl font-bold elevation-1">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white text-2xl font-bold shadow-md">
                   {getUserInitials()}
                 </div>
               )}
-              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-card"></div>
+              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-card shadow-sm"></div>
             </div>
 
             {/* User Info */}
             <div className="flex-1">
-              <h2 className="text-lg font-bold text-foreground">
+              <h2 className="text-xl font-bold text-foreground tracking-tight">
                 {displayName || username || user?.email?.split('@')[0] || 'User'}
               </h2>
               {username && (
-                <p className="text-sm font-medium text-primary">@{username}</p>
+                <p className="text-sm font-semibold text-primary/90">@{username}</p>
               )}
-              <p className="text-sm text-muted-foreground">{user?.email || 'user@example.com'}</p>
+              <p className="text-sm text-muted-foreground mt-0.5">{user?.email || 'user@example.com'}</p>
             </div>
           </div>
         </div>
@@ -184,17 +184,17 @@ export const SettingsPage = () => {
 
       {/* Account Section */}
       <div className="px-4 mb-6 lg:max-w-4xl lg:mx-auto">
-        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
+        <h3 className="text-sm font-semibold text-primary tracking-wide mb-3 px-2">
           {t('account')}
         </h3>
-        <div className="bg-card rounded-3xl elevation-1 overflow-hidden">
+        <div className="bg-card rounded-[1.5rem] elevation-1 border border-border/40 overflow-hidden">
           <div className="flex items-center px-5 py-4 state-layer interactive-card relative cursor-pointer">
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mr-4">
               <Mail className="w-5 h-5 text-primary" />
             </div>
             <div className="flex-1">
-              <p className="font-medium text-sm">{t('email')}</p>
-              <p className="text-xs text-muted-foreground">{user?.email || 'user@example.com'}</p>
+              <p className="font-semibold text-sm">{t('email')}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{user?.email || 'user@example.com'}</p>
             </div>
           </div>
         </div>
@@ -202,10 +202,10 @@ export const SettingsPage = () => {
 
       {/* Data & Preferences Section */}
       <div className="px-4 mb-6 lg:max-w-4xl lg:mx-auto">
-        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
+        <h3 className="text-sm font-semibold text-primary tracking-wide mb-3 px-2">
           {t('preferences')}
         </h3>
-        <div className="bg-card rounded-3xl elevation-1 overflow-hidden flex flex-col">
+        <div className="bg-card rounded-[1.5rem] elevation-1 border border-border/40 overflow-hidden flex flex-col">
           <button
             onClick={handleExportData}
             className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
@@ -213,7 +213,7 @@ export const SettingsPage = () => {
             <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center mr-4">
               <Download className="w-5 h-5 text-blue-600" />
             </div>
-            <span className="flex-1 text-left font-medium text-sm">{t('export_data')}</span>
+            <span className="flex-1 text-left font-semibold text-sm">{t('export_data')}</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
 
@@ -226,7 +226,7 @@ export const SettingsPage = () => {
                   <Globe className="w-5 h-5 text-purple-600" />
                 </div>
                 <div className="flex-1 text-left">
-                  <p className="font-medium text-sm">{t('language')}</p>
+                  <p className="font-semibold text-sm">{t('language')}</p>
                   <p className="text-xs text-muted-foreground">{language === 'en' ? 'English' : 'Hindi'}</p>
                 </div>
                 <ChevronRight className="w-5 h-5 text-muted-foreground" />
@@ -245,7 +245,7 @@ export const SettingsPage = () => {
             <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center mr-4">
               <FolderOpen className="w-5 h-5 text-orange-600" />
             </div>
-            <span className="flex-1 text-left font-medium text-sm">{t('manage_categories')}</span>
+            <span className="flex-1 text-left font-semibold text-sm">{t('manage_categories')}</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
 
@@ -259,7 +259,7 @@ export const SettingsPage = () => {
                   <DollarSign className="w-5 h-5 text-green-600" />
                 </div>
                 <div className="flex-1 text-left">
-                  <p className="font-medium text-sm">{t('currency')}</p>
+                  <p className="font-semibold text-sm">{t('currency')}</p>
                   <p className="text-xs text-muted-foreground">{currency.code} ({currency.symbol})</p>
                 </div>
                 <ChevronRight className="w-5 h-5 text-muted-foreground" />
@@ -279,7 +279,7 @@ export const SettingsPage = () => {
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center mr-4">
               <Bell className="w-5 h-5 text-amber-600" />
             </div>
-            <span className="flex-1 font-medium text-sm">{t('daily_reminders')}</span>
+            <span className="flex-1 font-semibold text-sm">{t('daily_reminders')}</span>
             <Switch checked={dailyReminders} onCheckedChange={handleReminderToggle} />
           </div>
         </div>
@@ -287,10 +287,10 @@ export const SettingsPage = () => {
 
       {/* About App Section */}
       <div className="px-4 mb-6 lg:max-w-4xl lg:mx-auto">
-        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
+        <h3 className="text-sm font-semibold text-primary tracking-wide mb-3 px-2">
           {t('about')}
         </h3>
-        <div className="bg-card rounded-3xl elevation-1 overflow-hidden flex flex-col">
+        <div className="bg-card rounded-[1.5rem] elevation-1 border border-border/40 overflow-hidden flex flex-col">
           {/* Privacy Policy REMOVED as requested */}
 
           <button
@@ -300,7 +300,7 @@ export const SettingsPage = () => {
             <div className="w-10 h-10 rounded-xl bg-teal-500/10 flex items-center justify-center mr-4">
               <Info className="w-5 h-5 text-teal-600" />
             </div>
-            <span className="flex-1 text-left font-medium text-sm">{t('about_app')}</span>
+            <span className="flex-1 text-left font-semibold text-sm">{t('about_app')}</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
 
@@ -311,7 +311,7 @@ export const SettingsPage = () => {
             <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center mr-4">
               <Shield className="w-5 h-5 text-indigo-600" />
             </div>
-            <span className="flex-1 text-left font-medium text-sm">Credits</span>
+            <span className="flex-1 text-left font-semibold text-sm">Credits</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
 
@@ -322,7 +322,7 @@ export const SettingsPage = () => {
             <div className="w-10 h-10 rounded-xl bg-pink-500/10 flex items-center justify-center mr-4">
               <HelpCircle className="w-5 h-5 text-pink-600" />
             </div>
-            <span className="flex-1 text-left font-medium text-sm">{t('faq')}</span>
+            <span className="flex-1 text-left font-semibold text-sm">{t('faq')}</span>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
         </div>
@@ -330,10 +330,10 @@ export const SettingsPage = () => {
 
       {/* Actions Section */}
       <div className="px-4 mb-6 lg:max-w-4xl lg:mx-auto">
-        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
+        <h3 className="text-sm font-semibold text-primary tracking-wide mb-3 px-2">
           {t('actions')}
         </h3>
-        <div className="bg-card rounded-3xl elevation-1 overflow-hidden flex flex-col">
+        <div className="bg-card rounded-[1.5rem] elevation-1 border border-border/40 overflow-hidden flex flex-col">
           <button
             onClick={handleSignOut}
             className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
@@ -341,14 +341,14 @@ export const SettingsPage = () => {
             <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center mr-4">
               <LogOut className="w-5 h-5 text-slate-600" />
             </div>
-            <span className="flex-1 text-left font-medium text-sm">{t('sign_out')}</span>
+            <span className="flex-1 text-left font-semibold text-sm">{t('sign_out')}</span>
           </button>
 
           <button
             onClick={handleDeleteAccount}
             className={`w-full flex items-center px-5 py-4 transition-colors relative text-left ${confirmingDelete
-                ? 'bg-destructive/15 rounded-b-3xl'
-                : 'hover:bg-destructive/10'
+              ? 'bg-destructive/15 rounded-b-3xl'
+              : 'hover:bg-destructive/10'
               }`}
           >
             <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center mr-4 shrink-0">

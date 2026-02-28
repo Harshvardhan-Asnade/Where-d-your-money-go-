@@ -7,6 +7,7 @@ import { AddTransactionModal } from '@/components/expenses/AddTransactionModal';
 import { TransactionDetailModal } from '@/components/expenses/TransactionDetailModal';
 import { NotificationCenterModal } from '@/components/expenses/NotificationCenterModal';
 import { LoanSummaryBanner } from '@/components/expenses/LoanSummaryBanner';
+import { PWAInstallGuide } from '@/components/pwa/PWAInstallGuide';
 import { api } from '@/lib/api';
 import { Transaction } from '@/types/expense';
 import { toast } from 'sonner';
@@ -313,6 +314,9 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
             )}
 
             <div className="bg-background rounded-t-[32px] -mt-6 relative z-10 pt-6 min-h-[500px]">
+                <div className="px-4 md:px-0">
+                    <PWAInstallGuide />
+                </div>
                 {isLoading ? (
                     <div className="px-6 space-y-4 pt-4">
                         {[1, 2, 3, 4].map((i) => (

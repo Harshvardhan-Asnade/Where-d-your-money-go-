@@ -100,7 +100,7 @@ export const TrendsPage = () => {
     return (
       <div className="min-h-screen bg-background pb-24">
         {/* Header Skeleton */}
-        <div className="bg-card px-6 py-6 pb-8 rounded-b-[32px] elevation-1 mb-6">
+        <div className="bg-card px-4 pt-4 pb-6 rounded-b-[2rem] elevation-1 mb-6 relative z-10">
           <div className="flex justify-between items-center mb-6">
             <div className="h-6 w-24 bg-muted rounded animate-pulse" />
             <div className="flex gap-2">
@@ -116,11 +116,11 @@ export const TrendsPage = () => {
 
         {/* Charts Skeleton */}
         <div className="px-4 space-y-6">
-          <div className="bg-card p-5 rounded-3xl elevation-1 animate-pulse">
+          <div className="bg-card p-5 rounded-[1.5rem] elevation-1 animate-pulse border border-border/50">
             <div className="h-5 w-32 bg-muted rounded mb-6" />
             <div className="h-[200px] w-full bg-muted/50 rounded-xl" />
           </div>
-          <div className="bg-card p-5 rounded-3xl elevation-1 animate-pulse">
+          <div className="bg-card p-5 rounded-[1.5rem] elevation-1 animate-pulse border border-border/50">
             <div className="h-5 w-40 bg-muted rounded mb-6" />
             <div className="space-y-4">
               {[1, 2, 3, 4].map(i => (
@@ -173,12 +173,16 @@ export const TrendsPage = () => {
           </p>
         </motion.div>
       ) : (
-        <div className="lg:max-w-5xl lg:mx-auto">
-          <SpendingCharts
-            transactions={filteredTransactions}
-            selectedMonth={selectedMonth}
-            selectedYear={selectedYear}
-          />
+        <div className="px-4 pb-4 lg:max-w-5xl lg:mx-auto">
+          <div className="relative">
+            {/* Subtle background glow for the charts container */}
+            <div className="absolute inset-0 bg-primary/5 blur-3xl rounded-[3rem] -z-10" />
+            <SpendingCharts
+              transactions={filteredTransactions}
+              selectedMonth={selectedMonth}
+              selectedYear={selectedYear}
+            />
+          </div>
         </div>
       )}
 
