@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Auth from "./pages/Auth";
 import { PersonsPage } from "./pages/PersonsPage";
+import { PersonDetailPage } from "./pages/PersonDetailPage";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { CurrencyProvider } from "./context/CurrencyContext";
@@ -53,6 +54,11 @@ const AppRoutes = () => {
       <Route path="/persons" element={
         <ProtectedRoute>
           <PersonsPage />
+        </ProtectedRoute>
+      } />
+      <Route path="/persons/:personName" element={
+        <ProtectedRoute>
+          <PersonDetailPage />
         </ProtectedRoute>
       } />
       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

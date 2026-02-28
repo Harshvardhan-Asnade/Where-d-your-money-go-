@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
-import { Plus, Users, Trash2, ArrowLeft } from 'lucide-react';
+import { Plus, Users, Trash2, ArrowLeft, ChevronRight } from 'lucide-react';
 import { AddPersonModal } from '@/components/persons/AddPersonModal';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/context/LanguageContext';
@@ -107,7 +107,8 @@ export const PersonsPage = () => {
                                 initial={{ opacity: 0, y: 16 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.04 * persons.indexOf(person), type: 'spring', stiffness: 280, damping: 22 }}
-                                className="bg-card interactive-card p-4 rounded-2xl border border-border/50 hover:border-primary/20 transition-all hover:shadow-md flex items-center justify-between group"
+                                className="bg-card interactive-card p-4 rounded-2xl border border-border/50 hover:border-primary/20 transition-all hover:shadow-md flex items-center justify-between group cursor-pointer"
+                                onClick={() => navigate(`/persons/${encodeURIComponent(person.name)}`)}
                             >
                                 <div className="flex items-center gap-3">
                                     <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">
@@ -119,13 +120,16 @@ export const PersonsPage = () => {
                                     </div>
                                 </div>
 
-                                <button
-                                    onClick={() => handleDelete(person.id, person.name)}
-                                    className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
-                                    aria-label={`Delete ${person.name}`}
-                                >
-                                    <Trash2 className="w-5 h-5" />
-                                </button>
+                                <div className="flex items-center gap-1">
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); handleDelete(person.id, person.name); }}
+                                        className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                                        aria-label={`Delete ${person.name}`}
+                                    >
+                                        <Trash2 className="w-5 h-5" />
+                                    </button>
+                                    <ChevronRight className="w-5 h-5 text-muted-foreground/50 group-hover:text-primary transition-colors" />
+                                </div>
                             </motion.div>
                         ))}
                     </div>

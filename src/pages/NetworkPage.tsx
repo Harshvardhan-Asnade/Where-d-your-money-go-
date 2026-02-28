@@ -1,13 +1,20 @@
-import { useState, memo } from 'react';
+import { useState, memo, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { Users, UserPlus, Mail, MailOpen, Check, X, Loader2, Send, ChevronDown, ChevronUp, MessageSquare } from 'lucide-react';
+import {
+    Users, UserPlus, Mail, MailOpen, Check, X,
+    Loader2, Send, ChevronDown, ChevronUp,
+    MessageSquare, DollarSign, AlignJustify, Grip
+} from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { PersonConnection, ConnectionInvite } from '@/types/network';
 import { ChatList } from '@/components/network/ChatList';
 import { ChatThread } from '@/components/network/ChatThread';
 import { cn } from '@/lib/utils';
+import { StatusChip } from '@/components/ui/StatusChip';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/context/AuthContext';
 
 // ─── Invite Modal ────────────────────────────────────────────────────────────
 interface InviteModalProps {
@@ -127,15 +134,10 @@ const InviteModal = ({ isOpen, onClose }: InviteModalProps) => {
 };
 
 // ─── Friend Card ─────────────────────────────────────────────────────────────
-import { DollarSign } from 'lucide-react';
-import { StatusChip } from '@/components/ui/StatusChip';
-import { useNavigate } from 'react-router-dom';
-
 const FriendCard = memo(({ connection, onOpenChat }: { connection: PersonConnection; onOpenChat: () => void }) => {
     const profile = connection.connectedProfile;
     const name = profile?.fullName || profile?.username || profile?.email || 'Unknown';
     const initials = name.slice(0, 2).toUpperCase();
-    const navigate = useNavigate();
 
     return (
         <motion.div
@@ -144,9 +146,9 @@ const FriendCard = memo(({ connection, onOpenChat }: { connection: PersonConnect
             className="flex flex-col gap-3 p-5 rounded-3xl bg-card elevation-1 hover:elevation-2 state-layer interactive-card transition-smooth relative overflow-hidden group"
         >
             <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold text-lg shrink-0">
+                <div className="w-12 h-12 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold text-lg shrink-0 overflow-hidden">
                     {profile?.avatarUrl ? (
-                        <img src={profile.avatarUrl} alt={name} className="w-full h-full rounded-full object-cover" />
+                        <img src={profile.avatarUrl} alt={name} className="w-full h-full object-cover" />
                     ) : (
                         initials
                     )}
@@ -240,11 +242,8 @@ const InviteCard = memo(({ invite }: { invite: ConnectionInvite }) => {
 });
 
 // ─── Main Page ───────────────────────────────────────────────────────────────
-import { AlignJustify, Grip } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
-
 export const NetworkPage = () => {
-    const { username } = useAuth();
+    const { username, profilePhoto } = useAuth();
     const [showInviteModal, setShowInviteModal] = useState(false);
     const [showInvites, setShowInvites] = useState(true);
     const [activeSubTab, setActiveSubTab] = useState<'friends' | 'chat'>('friends');
@@ -283,7 +282,7 @@ export const NetworkPage = () => {
                         const name = profile?.fullName || profile?.username || profile?.email || 'Unknown';
                         const initials = name.slice(0, 2).toUpperCase();
 
-                        // Pre-computed positions for up to 7 bubbles to create a cluster
+                        // Pre-computed positions for up to 7 bubbles
                         const positions = [
                             { left: '50%', top: '50%', zIndex: 10, scale: 1.2 }, // Center
                             { left: '20%', top: '30%', zIndex: 8, scale: 0.9 },
@@ -313,7 +312,6 @@ export const NetworkPage = () => {
                                     ) : (
                                         initials
                                     )}
-                                    {/* Status Ring Indicator - using border instead of ring for inner effect */}
                                     <div className="absolute inset-0 border-2 border-emerald-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
                                 </div>
                             </motion.button>
@@ -326,7 +324,6 @@ export const NetworkPage = () => {
 
     return (
         <div className="pb-28 px-4 pt-6">
-            {/* Chat Thread Overlay */}
             <AnimatePresence>
                 {activeChatFriend && (
                     <motion.div
@@ -344,8 +341,7 @@ export const NetworkPage = () => {
                 )}
             </AnimatePresence>
 
-            {/* Header */}
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-4 lg:max-w-5xl lg:mx-auto">
                 <div>
                     <h1 className="text-2xl font-bold">Network</h1>
                     <p className="text-sm text-muted-foreground">
@@ -367,8 +363,7 @@ export const NetworkPage = () => {
                 </button>
             </div>
 
-            {/* Sub-tabs: Friends / Chat */}
-            <div className="flex gap-2 p-1 bg-muted rounded-xl mb-4">
+            <div className="flex gap-2 p-1 bg-muted rounded-xl mb-4 lg:max-w-2xl lg:mx-auto">
                 <button
                     onClick={() => setActiveSubTab('friends')}
                     className={cn(
@@ -396,41 +391,32 @@ export const NetworkPage = () => {
             </div>
 
             {activeSubTab === 'chat' ? (
-                <ChatList
-                    onOpenThread={(friendId, friendName) =>
-                        setActiveChatFriend({ id: friendId, name: friendName })
-                    }
-                />
+                <div className="lg:max-w-5xl lg:mx-auto">
+                    <ChatList
+                        onOpenThread={(friendId, friendName) =>
+                            setActiveChatFriend({ id: friendId, name: friendName })
+                        }
+                    />
+                </div>
             ) : isLoading ? (
-                <div className="space-y-6">
-                    <div className="space-y-3">
-                        <div className="flex items-center gap-2 mb-3">
-                            <div className="w-4 h-4 bg-muted rounded-full animate-pulse" />
-                            <div className="h-4 bg-muted rounded w-24 animate-pulse" />
+                <div className="flex items-center gap-4 overflow-x-auto pb-4 px-1 no-scrollbar lg:max-w-4xl lg:mx-auto">
+                    <div className="flex flex-col items-center gap-1.5 shrink-0">
+                        <div className="w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-primary to-secondary/40 shadow-sm">
+                            <div className="w-full h-full rounded-full border-2 border-background overflow-hidden animate-pulse bg-muted" />
                         </div>
-                        {[...Array(3)].map((_, i) => (
-                            <div key={i} className="flex flex-col gap-3 p-4 rounded-3xl bg-card border border-border/50 animate-pulse">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 rounded-full bg-muted shrink-0" />
-                                    <div className="flex-1 space-y-2">
-                                        <div className="h-4 bg-muted rounded w-32" />
-                                        <div className="h-3 bg-muted rounded w-24" />
-                                    </div>
-                                    <div className="w-20 h-6 bg-muted rounded-full" />
-                                </div>
-                                <div className="flex gap-2 pt-1">
-                                    <div className="flex-1 h-9 bg-muted rounded-2xl" />
-                                    <div className="flex-1 h-9 bg-muted rounded-2xl" />
-                                </div>
-                            </div>
-                        ))}
+                        <span className="text-[10px] font-bold text-primary tracking-wide">YOU</span>
                     </div>
+                    {[...Array(5)].map((_, i) => (
+                        <div key={i} className="flex flex-col items-center gap-1.5 shrink-0">
+                            <div className="w-16 h-16 rounded-[1.5rem] p-0.5 bg-muted border border-border/50 animate-pulse" />
+                            <div className="h-2 w-10 bg-muted rounded mt-1 animate-pulse" />
+                        </div>
+                    ))}
                 </div>
             ) : (
-                <div className="space-y-6">
-                    {/* Incoming Invites */}
+                <div className="space-y-6 lg:max-w-6xl lg:mx-auto">
                     {invitesList.length > 0 && (
-                        <section>
+                        <section className="lg:max-w-2xl">
                             <button
                                 onClick={() => setShowInvites(!showInvites)}
                                 className="flex items-center gap-2 mb-3 text-sm font-semibold text-amber-600"
@@ -456,7 +442,6 @@ export const NetworkPage = () => {
                         </section>
                     )}
 
-                    {/* Friends Section */}
                     <section>
                         <div className="flex items-center justify-between mb-3">
                             <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
@@ -464,7 +449,6 @@ export const NetworkPage = () => {
                                 Friends
                             </div>
 
-                            {/* View Toggle */}
                             {friendsList.length > 0 && (
                                 <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-lg">
                                     <button
@@ -516,7 +500,7 @@ export const NetworkPage = () => {
                                 </div>
                             </>
                         ) : (
-                            <div className="space-y-3">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                 {friendsList.map((friend) => (
                                     <FriendCard
                                         key={friend.id}

@@ -312,13 +312,15 @@ export const BucketsPage = () => {
               <div className="flex items-center justify-between mb-2">
                 <h2 className="text-lg font-bold">Active Budgets</h2>
               </div>
-              {budgetsWithSpent.map((budget) => (
-                <BudgetItem
-                  key={budget.id}
-                  budget={budget}
-                  onDelete={handleDeleteBudget}
-                />
-              ))}
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {budgetsWithSpent.map((budget) => (
+                  <BudgetItem
+                    key={budget.id}
+                    budget={budget}
+                    onDelete={handleDeleteBudget}
+                  />
+                ))}
+              </div>
             </div>
           )
         ) : (
@@ -363,35 +365,37 @@ export const BucketsPage = () => {
               <div className="flex items-center justify-between mb-2">
                 <h2 className="text-lg font-bold">Your Goals</h2>
               </div>
-              {goals.map((goal) => (
-                <div
-                  key={goal.id}
-                  className="bg-card interactive-card rounded-3xl p-5 elevation-1 hover:elevation-2 state-layer transition-smooth relative overflow-hidden group"
-                >
-                  <div className="absolute top-0 left-0 w-1.5 h-full z-10" style={{ backgroundColor: goal.color }} />
-                  <div className="flex items-center gap-4 ml-2 relative z-10">
-                    <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
-                      {goal.emoji}
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {goals.map((goal) => (
+                  <div
+                    key={goal.id}
+                    className="bg-card interactive-card rounded-3xl p-5 elevation-1 hover:elevation-2 state-layer transition-smooth relative overflow-hidden group"
+                  >
+                    <div className="absolute top-0 left-0 w-1.5 h-full z-10" style={{ backgroundColor: goal.color }} />
+                    <div className="flex items-center gap-4 ml-2 relative z-10">
+                      <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
+                        {goal.emoji}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-bold text-foreground/90 truncate">{goal.name}</p>
+                        <p className="text-sm text-muted-foreground truncate flex items-baseline gap-1 mt-0.5">
+                          <AnimatedAmountText className="font-semibold text-foreground/80" value={goal.currentAmount} size="sm" />
+                          <span className="text-xs">of <AmountText value={goal.targetAmount} size="sm" /></span>
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-foreground/90 truncate">{goal.name}</p>
-                      <p className="text-sm text-muted-foreground truncate flex items-baseline gap-1 mt-0.5">
-                        <AnimatedAmountText className="font-semibold text-foreground/80" value={goal.currentAmount} size="sm" />
-                        <span className="text-xs">of <AmountText value={goal.targetAmount} size="sm" /></span>
-                      </p>
+                    <div className="mt-4 ml-2 h-2.5 bg-muted/60 rounded-full overflow-hidden shadow-inner flex">
+                      <div
+                        className="h-full rounded-full transition-all duration-1000 ease-out min-w-[4px]"
+                        style={{
+                          width: `${Math.min((goal.currentAmount / goal.targetAmount) * 100, 100)}%`,
+                          backgroundColor: goal.color,
+                        }}
+                      />
                     </div>
                   </div>
-                  <div className="mt-4 ml-2 h-2.5 bg-muted/60 rounded-full overflow-hidden shadow-inner flex">
-                    <div
-                      className="h-full rounded-full transition-all duration-1000 ease-out min-w-[4px]"
-                      style={{
-                        width: `${Math.min((goal.currentAmount / goal.targetAmount) * 100, 100)}%`,
-                        backgroundColor: goal.color,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )
         )}

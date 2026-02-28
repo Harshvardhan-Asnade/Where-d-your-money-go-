@@ -155,7 +155,7 @@ export const TrendsPage = () => {
 
       {filteredTransactions.length === 0 ? (
         <motion.div
-          className="flex flex-col items-center justify-center py-24 px-6 text-center"
+          className="flex flex-col items-center justify-center py-24 px-6 text-center lg:max-w-4xl lg:mx-auto"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, type: 'spring', stiffness: 260, damping: 22 }}
@@ -173,11 +173,13 @@ export const TrendsPage = () => {
           </p>
         </motion.div>
       ) : (
-        <SpendingCharts
-          transactions={filteredTransactions}
-          selectedMonth={selectedMonth}
-          selectedYear={selectedYear}
-        />
+        <div className="lg:max-w-5xl lg:mx-auto">
+          <SpendingCharts
+            transactions={filteredTransactions}
+            selectedMonth={selectedMonth}
+            selectedYear={selectedYear}
+          />
+        </div>
       )}
 
       <CustomPeriodPicker

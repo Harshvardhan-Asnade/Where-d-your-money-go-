@@ -139,13 +139,15 @@ export const SettingsPage = () => {
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Header */}
-      <div className="bg-card px-6 py-4 flex items-center gap-3 elevation-1 border-b border-border/50 sticky top-0 z-10">
-        <User className="w-6 h-6 text-primary" />
-        <h1 className="text-xl font-bold">{t('settings')}</h1>
+      <div className="bg-card elevation-1 border-b border-border/50 sticky top-0 z-10">
+        <div className="px-6 py-4 flex items-center gap-3 lg:max-w-4xl lg:mx-auto">
+          <User className="w-6 h-6 text-primary" />
+          <h1 className="text-xl font-bold">{t('settings')}</h1>
+        </div>
       </div>
 
       {/* Profile Section */}
-      <div className="p-6">
+      <div className="p-6 lg:max-w-4xl lg:mx-auto lg:w-full">
         <div className="bg-gradient-to-br from-primary/10 via-secondary/20 to-primary/10 rounded-3xl p-6 elevation-1 hover:elevation-2 transition-smooth">
           <div className="flex items-center gap-4">
             {/* Avatar with Google photo or fallback */}
@@ -177,7 +179,7 @@ export const SettingsPage = () => {
       </div>
 
       {/* Account Section */}
-      <div className="px-4 mb-6">
+      <div className="px-4 mb-6 lg:max-w-4xl lg:mx-auto">
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
           {t('account')}
         </h3>
@@ -195,7 +197,7 @@ export const SettingsPage = () => {
       </div>
 
       {/* Data & Preferences Section */}
-      <div className="px-4 mb-6">
+      <div className="px-4 mb-6 lg:max-w-4xl lg:mx-auto">
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
           {t('preferences')}
         </h3>
@@ -290,7 +292,7 @@ export const SettingsPage = () => {
       </div>
 
       {/* About App Section */}
-      <div className="px-4 mb-6">
+      <div className="px-4 mb-6 lg:max-w-4xl lg:mx-auto">
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
           {t('about')}
         </h3>
@@ -333,7 +335,7 @@ export const SettingsPage = () => {
       </div>
 
       {/* Actions Section */}
-      <div className="px-4 mb-6">
+      <div className="px-4 mb-6 lg:max-w-4xl lg:mx-auto">
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">
           {t('actions')}
         </h3>
