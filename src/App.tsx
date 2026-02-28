@@ -15,7 +15,15 @@ import { CurrencyProvider } from "./context/CurrencyContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Logo } from "./components/ui/Logo";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { session, loading } = useAuth();

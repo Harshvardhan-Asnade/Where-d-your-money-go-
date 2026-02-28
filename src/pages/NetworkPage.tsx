@@ -382,7 +382,7 @@ export const NetworkPage = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-40 bg-background"
+                        className="fixed inset-0 z-50 bg-background"
                     >
                         <ChatThread
                             friendId={activeChatFriend.id}
@@ -450,7 +450,7 @@ export const NetworkPage = () => {
                     )}
                 >
                     <User className="w-4 h-4" />
-                    People
+                    Contacts
                 </button>
             </div>
 
@@ -479,14 +479,15 @@ export const NetworkPage = () => {
                             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
                                 <User className="w-8 h-8 text-primary" />
                             </div>
-                            <h3 className="font-semibold mb-1">No people added yet</h3>
-                            <p className="text-sm text-muted-foreground mb-4">Add people you track loans and expenses with</p>
+                            <h3 className="font-semibold mb-1">No contacts yet</h3>
+                            <p className="text-sm text-muted-foreground mb-1 max-w-[240px] mx-auto">Contacts are local people you track loans &amp; splits with — they don't need to be app users.</p>
+                            <p className="text-xs text-muted-foreground mb-4">To invite app users, use the <strong>Friends</strong> tab.</p>
                             <button
                                 onClick={() => setIsAddPersonModalOpen(true)}
                                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-2xl text-sm font-medium"
                             >
                                 <Plus className="w-4 h-4" />
-                                Add your first person
+                                Add your first contact
                             </button>
                         </div>
                     ) : (

@@ -63,12 +63,12 @@ const QuickLoanModal = ({ isOpen, onClose, friendId, friendName }: {
                 <>
                     <motion.div
                         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-50"
+                        className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[60]"
                         onClick={onClose}
                     />
                     <motion.div
                         initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 50 }}
-                        className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-card p-6 rounded-3xl shadow-2xl z-50"
+                        className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-card p-6 rounded-3xl shadow-2xl z-[60]"
                     >
                         <div className="flex items-center justify-between mb-4">
                             <h2 className="text-lg font-bold">Quick Loan — {friendName}</h2>

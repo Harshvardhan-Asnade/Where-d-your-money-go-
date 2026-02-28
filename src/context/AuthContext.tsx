@@ -1,7 +1,8 @@
-
 import { createContext, useContext, useEffect, useState } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { IS_DEMO_MODE_KEY } from "@/lib/demoApi";
+import { DEMO_USER } from "@/lib/mockData";
 
 interface AuthContextType {
     user: User | null;
@@ -11,6 +12,7 @@ interface AuthContextType {
     profilePhoto: string | null;
     displayName: string | null;
     username: string | null;
+    isDemo: boolean;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -21,9 +23,11 @@ const AuthContext = createContext<AuthContextType>({
     profilePhoto: null,
     displayName: null,
     username: null,
+    isDemo: false,
 });
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+    const [isDemo, setIsDemo] = useState(false);
     const [user, setUser] = useState<User | null>(null);
     const [session, setSession] = useState<Session | null>(null);
     const [loading, setLoading] = useState(true);
@@ -32,6 +36,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [username, setUsername] = useState<string | null>(null);
 
     useEffect(() => {
+        // Check local storage for Demo Mode
+        if (typeof window !== 'undefined' && localStorage.getItem(IS_DEMO_MODE_KEY) === 'true') {
+            setIsDemo(true);
+            setUser(DEMO_USER as any);
+            setSession({ user: DEMO_USER } as any);
+            setProfilePhoto(DEMO_USER.user_metadata.avatar_url);
+            setDisplayName(DEMO_USER.user_metadata.full_name);
+            setUsername('alex_demo');
+            setLoading(false);
+            return;
+        }
         // Auto-generate a username from email prefix + UID suffix
         const generateUsername = (email: string, uid: string) => {
             const emailPrefix = email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 14);
@@ -48,12 +63,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     .single();
 
                 if (error) {
-                    // If the column doesn't exist the error code is 42703
-                    console.error('[Username] Fetch error:', error.code, error.message);
-                    if (error.message?.includes('username') || error.code === '42703' || error.code === 'PGRST116') {
-                        console.warn('[Username] The "username" column may not exist in the profiles table. Please run the SQL migration in your Supabase Dashboard → SQL Editor.');
-                    }
-                    // Fallback: display the email prefix locally (unsaved)
+                    // Fallback: display the email prefix locally (unsaved) if fetch fails
                     const fallback = generateUsername(user.email || '', user.id);
                     setUsername(fallback);
                     return;
@@ -67,7 +77,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
                 // Username is NULL — generate and save one
                 const generated = generateUsername(user.email || '', user.id);
-                console.log('[Username] Generating username:', generated);
 
                 const { error: updateError } = await supabase
                     .from('profiles')
@@ -75,13 +84,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     .eq('id', user.id);
 
                 if (!updateError) {
-                    console.log('[Username] Saved username:', generated);
                     setUsername(generated);
                 } else {
-                    console.error('[Username] Failed to save generated username:', updateError.code, updateError.message);
-                    if (updateError.message?.includes('username') || updateError.code === '42703') {
-                        console.warn('[Username] ⚠️ Please run the SQL migration in Supabase Dashboard → SQL Editor to add the username column.');
-                    }
                     // Still display it locally even if save fails
                     setUsername(generated);
                 }
@@ -132,11 +136,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }, []);
 
     const signOut = async () => {
+        if (isDemo) {
+            localStorage.removeItem(IS_DEMO_MODE_KEY);
+            window.location.href = '/auth';
+            return;
+        }
         await supabase.auth.signOut();
     };
 
     return (
-        <AuthContext.Provider value={{ user, session, loading, signOut, profilePhoto, displayName, username }}>
+        <AuthContext.Provider value={{ user, session, loading, signOut, profilePhoto, displayName, username, isDemo }}>
             {children}
         </AuthContext.Provider>
     );
