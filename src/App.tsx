@@ -9,9 +9,9 @@ import NotFound from "./pages/NotFound";
 import Auth from "./pages/Auth";
 import { PersonsPage } from "./pages/PersonsPage";
 import { PersonDetailPage } from "./pages/PersonDetailPage";
-import { AuthProvider, useAuth } from "./context/AuthContext";
-import { LanguageProvider } from "./context/LanguageContext";
-import { CurrencyProvider } from "./context/CurrencyContext";
+import AuthProvider, { useAuth } from "./context/AuthContext";
+import LanguageProvider from "./context/LanguageContext";
+import CurrencyProvider from "./context/CurrencyContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Logo } from "./components/ui/Logo";
 import { PWAUpdatePrompt } from "./components/pwa/PWAUpdatePrompt";
@@ -19,9 +19,20 @@ import { PWAUpdatePrompt } from "./components/pwa/PWAUpdatePrompt";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 30000,
-      retry: 1,
+      // Data stays fresh for 30s, cached for 5min
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
+      // Retry once, but skip retry for client-side 4xx errors (not transient)
+      retry: (failureCount, error) => {
+        const status = (error as { status?: number })?.status;
+        if (status && status >= 400 && status < 500) return false;
+        return failureCount < 1;
+      },
       refetchOnWindowFocus: false,
+      throwOnError: false,
+    },
+    mutations: {
+      throwOnError: false,
     },
   },
 });

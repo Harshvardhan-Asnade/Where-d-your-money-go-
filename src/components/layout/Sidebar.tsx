@@ -1,4 +1,4 @@
-import { Wallet, ShoppingBag, BarChart3, Settings, Users, LogOut } from 'lucide-react';
+import { Wallet, ShoppingBag, BarChart3, Settings, Users, LogOut, Activity } from 'lucide-react';
 import { TabType } from '@/types/expense';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
@@ -15,6 +15,7 @@ const navItems: { id: TabType; label: string; icon: typeof Wallet }[] = [
     { id: 'expenses', label: 'Home', icon: Wallet },
     { id: 'buckets', label: 'Buckets', icon: ShoppingBag },
     { id: 'trends', label: 'Trends', icon: BarChart3 },
+    { id: 'timeline', label: 'Timeline', icon: Activity },
     ...(isFeatureEnabled('shared_network_chat_v1') ? [{ id: 'network' as TabType, label: 'Network', icon: Users }] : []),
     { id: 'settings', label: 'Settings', icon: Settings },
 ];

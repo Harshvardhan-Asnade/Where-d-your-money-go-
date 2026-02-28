@@ -31,7 +31,7 @@ export const TrendsHeader = ({
   budget,
   dailyAvg,
 }: TrendsHeaderProps) => {
-  const { currency, formatAmount } = useCurrency();
+  const { currency } = useCurrency();
   const customPeriodLabels: Record<CustomPeriod, string> = {
     last7days: 'Last 7 Days',
     last30days: 'Last 30 Days',

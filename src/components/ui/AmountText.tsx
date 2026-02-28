@@ -1,6 +1,6 @@
 import { useCurrency } from '@/context/CurrencyContext';
 import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
+
 
 export interface AmountTextProps {
     value: number;

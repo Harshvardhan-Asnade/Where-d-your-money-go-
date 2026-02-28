@@ -18,7 +18,7 @@ export const FloatingActionButton = ({ onClick }: FloatingActionButtonProps) => 
         stiffness: 300,
         damping: 15
       }}
-      className="fixed bottom-6 right-6 z-50 w-20 h-20 bg-[#88E2C8] text-[#0D3E36] rounded-[2.5rem] flex items-center justify-center shadow-2xl border-4 border-[#F2F9F7] md:left-auto md:right-auto md:ml-[14rem]"
+      className="fixed bottom-6 right-6 z-50 w-20 h-20 bg-secondary text-secondary-foreground rounded-[2.5rem] flex items-center justify-center shadow-2xl border-4 border-background md:left-auto md:right-auto md:ml-[14rem]"
       aria-label="Add new transaction"
     >
       <Plus className="w-10 h-10" strokeWidth={3} />

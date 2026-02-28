@@ -43,18 +43,26 @@ export const DEMO_PROFILE = {
 };
 
 // --- PEOPLE / CONNECTIONS ---
-const DEMO_PERSONS: Person[] = [
-    { id: generateId(), name: 'Emma', userId: DEMO_USER.id, createdAt: oneYearAgo.toISOString() },
-    { id: generateId(), name: 'Liam', userId: DEMO_USER.id, createdAt: oneYearAgo.toISOString() },
-    { id: generateId(), name: 'Sophia', userId: DEMO_USER.id, createdAt: oneYearAgo.toISOString() },
-    { id: generateId(), name: 'Noah', userId: DEMO_USER.id, createdAt: oneYearAgo.toISOString() },
+const friendNames = [
+    'Emma', 'Liam', 'Sophia', 'Noah', 'Olivia', 'Ethan', 'Ava', 'Mason', 'Isabella', 'William',
+    'Mia', 'James', 'Charlotte', 'Benjamin', 'Amelia', 'Lucas', 'Harper', 'Henry', 'Evelyn', 'Alexander',
+    'Abigail', 'Michael', 'Emily', 'Daniel', 'Elizabeth', 'Jacob', 'Mila', 'Logan', 'Ella', 'Jackson'
 ];
 
-const DEMO_FRIENDS_PROFILES = [
-    { id: generateId(), username: 'emma_w', email: 'emma@demo.com', fullName: 'Emma Watson', avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Emma' },
-    { id: generateId(), username: 'liam_n', email: 'liam@demo.com', fullName: 'Liam Neeson', avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Liam' },
-    { id: generateId(), username: 'sophia_l', email: 'sophia@demo.com', fullName: 'Sophia Loren', avatarUrl: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sophia' },
-];
+const DEMO_PERSONS: Person[] = friendNames.map(name => ({
+    id: generateId(),
+    name,
+    userId: DEMO_USER.id,
+    createdAt: oneYearAgo.toISOString()
+}));
+
+const DEMO_FRIENDS_PROFILES = friendNames.map((name, index) => ({
+    id: generateId(),
+    username: `${name.toLowerCase()}_${index}`,
+    email: `${name.toLowerCase()}@demo.com`,
+    fullName: `${name} Doe`, // Simple placeholder last name
+    avatarUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}`
+}));
 
 export const DEMO_CONNECTIONS: PersonConnection[] = DEMO_FRIENDS_PROFILES.map((profile) => ({
     id: generateId(),
@@ -151,69 +159,130 @@ export const DEMO_GOALS: Goal[] = [
 ];
 
 // --- SHARED LOANS ---
-export const DEMO_SHARED_LOANS: SharedLoanRequest[] = [
-    {
-        id: generateId(),
-        creatorId: DEMO_USER.id,
-        counterpartyId: DEMO_FRIENDS_PROFILES[0].id,
-        amount: 50,
-        direction: 'gave',
-        status: 'pending',
-        note: 'Dinner last night',
-        dueDate: null,
-        reminderOffsets: [],
-        outstanding: 50,
-        createdAt: getRandomDateRecent(),
-        updatedAt: getRandomDateRecent(),
-        creatorProfile: DEMO_PROFILE,
-        counterpartyProfile: DEMO_FRIENDS_PROFILES[0],
-    },
-    {
-        id: generateId(),
-        creatorId: DEMO_FRIENDS_PROFILES[1].id,
-        counterpartyId: DEMO_USER.id,
-        amount: 150,
-        direction: 'gave', // Liam lent to Alex -> Alex borrowed
-        status: 'accepted',
-        note: 'Concert tickets',
-        dueDate: new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-        reminderOffsets: [],
-        outstanding: 150,
-        createdAt: getRandomDateRecent(),
-        updatedAt: getRandomDateRecent(),
-        creatorProfile: DEMO_FRIENDS_PROFILES[1],
-        counterpartyProfile: DEMO_PROFILE,
+const generateSharedLoans = (): SharedLoanRequest[] => {
+    const loans: SharedLoanRequest[] = [];
+    // Generate some pending requests sent by demo user
+    for (let i = 0; i < 5; i++) {
+        const friend = DEMO_FRIENDS_PROFILES[i];
+        loans.push({
+            id: generateId(),
+            creatorId: DEMO_USER.id,
+            counterpartyId: friend.id,
+            amount: Math.floor(Math.random() * 100) + 20,
+            direction: 'gave',
+            status: 'pending',
+            note: ['Dinner', 'Movies', 'Uber', 'Drinks', 'Coffee'][Math.floor(Math.random() * 5)],
+            dueDate: null,
+            reminderOffsets: [],
+            outstanding: 0,
+            createdAt: getRandomDateRecent(),
+            updatedAt: getRandomDateRecent(),
+            creatorProfile: DEMO_PROFILE,
+            counterpartyProfile: friend,
+        });
     }
-];
+
+    // Generate some accepted, active loans (Liam in example)
+    for (let i = 5; i < 15; i++) {
+        const friend = DEMO_FRIENDS_PROFILES[i];
+        const isDebt = Math.random() > 0.5;
+        const amount = Math.floor(Math.random() * 200) + 50;
+        loans.push({
+            id: generateId(),
+            creatorId: isDebt ? friend.id : DEMO_USER.id,
+            counterpartyId: isDebt ? DEMO_USER.id : friend.id,
+            amount: amount,
+            direction: 'gave',
+            status: 'accepted',
+            note: ['Concert tickets', 'Trip expenses', 'Groceries', 'Rent share'][Math.floor(Math.random() * 4)],
+            dueDate: new Date(today.getTime() + (Math.floor(Math.random() * 14) + 1) * 24 * 60 * 60 * 1000).toISOString(),
+            reminderOffsets: [],
+            outstanding: amount,
+            createdAt: getRandomDateWithinYear(),
+            updatedAt: getRandomDateRecent(),
+            creatorProfile: isDebt ? friend : DEMO_PROFILE,
+            counterpartyProfile: isDebt ? DEMO_PROFILE : friend,
+        });
+    }
+
+    // Generate some pending requests received by demo user
+    for (let i = 15; i < 20; i++) {
+        const friend = DEMO_FRIENDS_PROFILES[i];
+        loans.push({
+            id: generateId(),
+            creatorId: friend.id,
+            counterpartyId: DEMO_USER.id,
+            amount: Math.floor(Math.random() * 80) + 10,
+            direction: 'gave', // friend lent to demo user
+            status: 'pending',
+            note: 'Lunch yesterday',
+            dueDate: null,
+            reminderOffsets: [],
+            outstanding: 0,
+            createdAt: getRandomDateRecent(),
+            updatedAt: getRandomDateRecent(),
+            creatorProfile: friend,
+            counterpartyProfile: DEMO_PROFILE,
+        });
+    }
+
+    return loans;
+};
+
+export const DEMO_SHARED_LOANS = generateSharedLoans();
 
 // --- CHAT ---
-export const DEMO_CHAT_THREADS: ChatThread[] = [
-    {
-        id: generateId(),
-        userA: DEMO_USER.id,
-        userB: DEMO_FRIENDS_PROFILES[0].id,
-        lastMessageAt: getRandomDateRecent(),
-        createdAt: oneYearAgo.toISOString(),
-        peerProfile: DEMO_FRIENDS_PROFILES[0],
-    }
-];
+const generateChatData = () => {
+    const threads: ChatThread[] = [];
+    const messages: ChatMessage[] = [];
 
-export const DEMO_CHAT_MESSAGES: ChatMessage[] = [
-    {
-        id: generateId(),
-        threadId: DEMO_CHAT_THREADS[0].id,
-        senderId: DEMO_USER.id,
-        body: 'Hey Emma, sent a request for yesterday\'s dinner!',
-        createdAt: new Date(new Date(DEMO_CHAT_THREADS[0].lastMessageAt).getTime() - 10000).toISOString(),
-    },
-    {
-        id: generateId(),
-        threadId: DEMO_CHAT_THREADS[0].id,
-        senderId: DEMO_FRIENDS_PROFILES[0].id,
-        body: 'Got it! I will accept it right away.',
-        createdAt: DEMO_CHAT_THREADS[0].lastMessageAt,
+    // Create threads for 25 out of 30 friends
+    for (let i = 0; i < 25; i++) {
+        const friend = DEMO_FRIENDS_PROFILES[i];
+        const lastMessageAt = getRandomDateRecent();
+
+        const thread: ChatThread = {
+            id: generateId(),
+            userA: DEMO_USER.id,
+            userB: friend.id,
+            lastMessageAt: lastMessageAt,
+            createdAt: oneYearAgo.toISOString(),
+            peerProfile: friend,
+        };
+        threads.push(thread);
+
+        // Add 2-5 messages per thread
+        const numMessages = Math.floor(Math.random() * 4) + 2;
+        let msgTime = new Date(lastMessageAt).getTime() - (numMessages * 3600000); // Start hours ago
+
+        for (let j = 0; j < numMessages; j++) {
+            const isSender = Math.random() > 0.5;
+            msgTime += Math.floor(Math.random() * 1800000); // Add random minutes
+
+            messages.push({
+                id: generateId(),
+                threadId: thread.id,
+                senderId: isSender ? DEMO_USER.id : friend.id,
+                body: ['Hey!', 'Done.', 'Can you send it?', 'Thanks!', 'Got it, let me check.', '💸 Sent!'][Math.floor(Math.random() * 6)],
+                createdAt: new Date(msgTime).toISOString(),
+            });
+        }
     }
-];
+
+    // Ensure the last message in the thread matches the generated lastMessageAt exactly for the last message added
+    threads.forEach(t => {
+        const threadMsgs = messages.filter(m => m.threadId === t.id).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+        if (threadMsgs.length > 0) {
+            t.lastMessageAt = threadMsgs[threadMsgs.length - 1].createdAt;
+        }
+    });
+
+    return { threads: threads.sort((a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime()), messages };
+};
+
+const chatData = generateChatData();
+export const DEMO_CHAT_THREADS = chatData.threads;
+export const DEMO_CHAT_MESSAGES = chatData.messages;
 
 export const DEMO_NOTIFICATIONS: AppNotification[] = [
     {
@@ -221,25 +290,37 @@ export const DEMO_NOTIFICATIONS: AppNotification[] = [
         userId: DEMO_USER.id,
         type: 'loan_request',
         title: 'New Loan Request',
-        body: 'Liam requested 150.00 for Concert tickets',
+        body: `${DEMO_FRIENDS_PROFILES[16].fullName} requested 50.00 for Lunch yesterday`,
         data: null,
         isRead: false,
         createdAt: getRandomDateRecent(),
-        metadata: { loanId: DEMO_SHARED_LOANS[1].id },
+        metadata: { loanId: DEMO_SHARED_LOANS[15]?.id }, // Assuming index 15 corresponds to the pending received
         actions: null,
     },
     {
         id: generateId(),
         userId: DEMO_USER.id,
-        type: 'connection_accepted',
+        type: 'loan_request',
+        title: 'New Loan Request',
+        body: `${DEMO_FRIENDS_PROFILES[17].fullName} requested 25.00 for Coffee`,
+        data: null,
+        isRead: false,
+        createdAt: getRandomDateRecent(),
+        metadata: { loanId: DEMO_SHARED_LOANS[16]?.id },
+        actions: null,
+    },
+    ...DEMO_FRIENDS_PROFILES.slice(25, 28).map(friend => ({
+        id: generateId(),
+        userId: DEMO_USER.id,
+        type: 'connection_accepted' as const,
         title: 'Connection Accepted',
-        body: 'Sophia accepted your connection request',
+        body: `${friend.fullName} accepted your connection request`,
         data: null,
         isRead: true,
         createdAt: getRandomDateWithinYear(),
         metadata: null,
         actions: null,
-    }
+    }))
 ];
 
 export const initialDemoState = {

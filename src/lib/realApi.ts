@@ -9,12 +9,22 @@ type CreateTransactionInput = Omit<Transaction, 'id'> & {
     loanVerified?: boolean;
 };
 
+
+
+const requireUser = async () => {
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error || !user) throw new Error('User not authenticated');
+    return user;
+};
+
 export const api = {
     // Transactions
     getTransactions: async (): Promise<Transaction[]> => {
+        const user = await requireUser();
         const { data, error } = await supabase
             .from('transactions')
             .select('*')
+            .eq('user_id', user.id)
             .order('date', { ascending: false });
 
         if (error) throw error;
@@ -32,8 +42,7 @@ export const api = {
     },
 
     createTransaction: async (transaction: CreateTransactionInput) => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error('User not authenticated');
+        const user = await requireUser();
 
         const { data, error } = await supabase
             .from('transactions')
@@ -55,6 +64,7 @@ export const api = {
     },
 
     updateTransaction: async (id: string, updates: Partial<Transaction>) => {
+        const user = await requireUser();
         const { error } = await supabase
             .from('transactions')
             .update({
@@ -66,21 +76,25 @@ export const api = {
                 emoji: updates.emoji,
                 person: updates.person,
             })
-            .eq('id', id);
+            .eq('id', id)
+            .eq('user_id', user.id);
 
         if (error) throw error;
     },
 
     deleteTransaction: async (id: string) => {
-        const { error } = await supabase.from('transactions').delete().eq('id', id);
+        const user = await requireUser();
+        const { error } = await supabase.from('transactions').delete().eq('id', id).eq('user_id', user.id);
         if (error) throw error;
     },
 
     // Goals
     getGoals: async (): Promise<Goal[]> => {
+        const user = await requireUser();
         const { data, error } = await supabase
             .from('goals')
             .select('*')
+            .eq('user_id', user.id)
             .order('created_at', { ascending: true });
 
         if (error) throw error;
@@ -96,8 +110,7 @@ export const api = {
     },
 
     createGoal: async (goal: Omit<Goal, 'id' | 'currentAmount'>) => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error('User not authenticated');
+        const user = await requireUser();
 
         const { data, error } = await supabase
             .from('goals')
@@ -117,49 +130,57 @@ export const api = {
     },
 
     updateGoalAmount: async (id: string, amount: number) => {
+        const user = await requireUser();
         const { error } = await supabase
             .from('goals')
             .update({ current_amount: amount })
-            .eq('id', id);
+            .eq('id', id)
+            .eq('user_id', user.id);
 
         if (error) throw error;
     },
 
     deleteGoal: async (id: string) => {
-        const { error } = await supabase.from('goals').delete().eq('id', id);
+        const user = await requireUser();
+        const { error } = await supabase.from('goals').delete().eq('id', id).eq('user_id', user.id);
         if (error) throw error;
     },
 
     // Budgets
     getBudgets: async (): Promise<Budget[]> => {
+        const user = await requireUser();
         const { data, error } = await supabase
             .from('budgets')
-            .select('*');
+            .select('*')
+            .eq('user_id', user.id);
 
         if (error) throw error;
 
-        return data.map((b: any) => ({
+        type BudgetRow = { id: string; category: string; limit_amount?: number; limit?: number; period?: string };
+        return (data as unknown as BudgetRow[]).map((b) => ({
             id: b.id,
             category: b.category,
             limit: Number(b.limit_amount ?? b.limit),
             spent: 0, // Calculated dynamically in frontend or separate query
-            month: b.period, // Mapping period to month for compatibility
-            period: b.period,
+            month: b.period ?? '', // Mapping period to month for compatibility
+            period: b.period ?? '',
         }));
     },
 
     createBudget: async (budget: Omit<Budget, 'id' | 'spent'>) => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error('User not authenticated');
+        const user = await requireUser();
+
+        const insertPayload: Record<string, unknown> = {
+            user_id: user.id,
+            category: budget.category,
+            limit_amount: budget.limit,
+            period: budget.month,
+        };
 
         const { data, error } = await supabase
             .from('budgets')
-            .insert({
-                user_id: user.id,
-                category: budget.category,
-                limit_amount: budget.limit,
-                period: budget.month,
-            } as any)
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .insert(insertPayload as any)
             .select()
             .single();
 
@@ -168,26 +189,31 @@ export const api = {
     },
 
     updateBudget: async (id: string, updates: Partial<Budget>) => {
+        const user = await requireUser();
+        const updatePayload: Record<string, unknown> = {
+            category: updates.category,
+            limit_amount: updates.limit,
+            period: updates.month,
+        };
+
         const { error } = await supabase
             .from('budgets')
-            .update({
-                category: updates.category,
-                limit_amount: updates.limit,
-                period: updates.month,
-            } as any)
-            .eq('id', id);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .update(updatePayload as any)
+            .eq('id', id)
+            .eq('user_id', user.id);
 
         if (error) throw error;
     },
 
     deleteBudget: async (id: string) => {
-        const { error } = await supabase.from('budgets').delete().eq('id', id);
+        const user = await requireUser();
+        const { error } = await supabase.from('budgets').delete().eq('id', id).eq('user_id', user.id);
         if (error) throw error;
     },
 
     calculateBudgetSpent: async (category: string, month: string): Promise<number> => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error('User not authenticated');
+        const user = await requireUser();
 
         // Parse month format "2026-01" to get start and end dates
         const [year, monthNum] = month.split('-');
@@ -210,7 +236,7 @@ export const api = {
 
     // Categories
     getCategories: async () => {
-        const { data: { user } } = await supabase.auth.getUser();
+        const user = await requireUser();
 
         const { data, error } = await supabase
             .from('categories')
@@ -234,8 +260,7 @@ export const api = {
     },
 
     createCategory: async (category: Omit<Category, 'id'>) => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error('User not authenticated');
+        const user = await requireUser();
 
         const { data, error } = await supabase
             .from('categories')
@@ -254,32 +279,41 @@ export const api = {
     },
 
     updateCategory: async (id: string, updates: Partial<Category>) => {
+        const user = await requireUser();
+        const updatePayload: Record<string, unknown> = {
+            name: updates.name,
+            emoji: updates.emoji,
+            color: updates.color,
+        };
+
         const { error } = await supabase
             .from('categories')
-            .update({
-                name: updates.name,
-                emoji: updates.emoji,
-                color: updates.color,
-            } as any) // Type definition issue workaround
-            .eq('id', id);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .update(updatePayload as any)
+            .eq('id', id)
+            .eq('user_id', user.id);
 
         if (error) throw error;
     },
 
     deleteCategory: async (id: string) => {
+        const user = await requireUser();
         const { error } = await supabase
             .from('categories')
             .delete()
-            .eq('id', id);
+            .eq('id', id)
+            .eq('user_id', user.id);
 
         if (error) throw error;
     },
 
     // Persons (for loan transactions)
     getPersons: async (): Promise<Person[]> => {
+        const user = await requireUser();
         const { data, error } = await supabase
             .from('persons')
             .select('*')
+            .eq('user_id', user.id)
             .order('name');
 
         if (error) {
@@ -295,8 +329,7 @@ export const api = {
     },
 
     createPerson: async (name: string) => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error('User not authenticated');
+        const user = await requireUser();
         const normalizedName = name.trim();
         if (!normalizedName) throw new Error('Person name is required');
 
@@ -331,18 +364,18 @@ export const api = {
     },
 
     deletePerson: async (id: string) => {
+        const user = await requireUser();
         const { error } = await supabase
             .from('persons')
             .delete()
-            .eq('id', id);
+            .eq('id', id)
+            .eq('user_id', user.id);
 
         if (error) throw error;
     },
 
     deleteAllUserData: async () => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error("User not authenticated");
-
+        const user = await requireUser();
         const userId = user.id;
 
         // Delete all data related to user
@@ -370,9 +403,7 @@ export const api = {
     // =========================================================================
 
     getFriends: async (): Promise<PersonConnection[]> => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error('User not authenticated');
-
+        const user = await requireUser();
         const { data, error } = await supabase
             .from('person_connections')
             .select('*, connected_profile:profiles!person_connections_connected_user_id_fkey(id, username, email, full_name, avatar_url)')
@@ -381,6 +412,7 @@ export const api = {
 
         if (error) throw error;
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         return (data || []).map((c: any) => ({
             id: c.id,
             userId: c.user_id,
@@ -397,9 +429,7 @@ export const api = {
     },
 
     getIncomingInvites: async (): Promise<ConnectionInvite[]> => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error('User not authenticated');
-
+        const user = await requireUser();
         const { data, error } = await supabase
             .from('connection_invites')
             .select('*, sender_profile:profiles!connection_invites_sender_id_fkey(id, username, email, full_name, avatar_url)')
@@ -409,6 +439,7 @@ export const api = {
 
         if (error) throw error;
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         return (data || []).map((inv: any) => ({
             id: inv.id,
             senderId: inv.sender_id,
@@ -427,6 +458,7 @@ export const api = {
     },
 
     sendConnectionInvite: async (targetUsername: string): Promise<string> => {
+        await requireUser();
         const { data, error } = await supabase.rpc('send_connection_invite', {
             target_username: targetUsername,
         });
@@ -435,6 +467,7 @@ export const api = {
     },
 
     respondConnectionInvite: async (inviteId: string, action: 'accepted' | 'rejected') => {
+        await requireUser();
         const { error } = await supabase.rpc('respond_connection_invite', {
             p_invite_id: inviteId,
             p_action: action,
@@ -447,9 +480,7 @@ export const api = {
     // =========================================================================
 
     getSharedLoans: async (): Promise<SharedLoanRequest[]> => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error('User not authenticated');
-
+        const user = await requireUser();
         const { data, error } = await supabase
             .from('loan_requests')
             .select(`
@@ -462,6 +493,7 @@ export const api = {
 
         if (error) throw error;
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         return (data || []).map((l: any) => ({
             id: l.id,
             creatorId: l.creator_id,
@@ -493,7 +525,9 @@ export const api = {
     },
 
     createLoanRequest: async (payload: CreateLoanPayload): Promise<string> => {
+        await requireUser();
         const { data, error } = await supabase.rpc('create_loan_request', {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             p_payload: payload as any,
         });
         if (error) throw error;
@@ -501,6 +535,7 @@ export const api = {
     },
 
     respondLoanRequest: async (loanId: string, action: 'accepted' | 'rejected') => {
+        await requireUser();
         const { error } = await supabase.rpc('respond_loan_request', {
             p_loan_id: loanId,
             p_action: action,
@@ -509,6 +544,7 @@ export const api = {
     },
 
     requestRepayment: async (loanId: string, amount: number, note?: string): Promise<string> => {
+        await requireUser();
         const { data, error } = await supabase.rpc('request_repayment', {
             p_loan_id: loanId,
             p_amount: amount,
@@ -519,6 +555,7 @@ export const api = {
     },
 
     reviewRepayment: async (repaymentId: string, action: 'approved' | 'rejected') => {
+        await requireUser();
         const { error } = await supabase.rpc('review_repayment', {
             p_repayment_id: repaymentId,
             p_action: action,
@@ -531,20 +568,24 @@ export const api = {
     // =========================================================================
 
     getNotifications: async (): Promise<AppNotification[]> => {
+        const user = await requireUser();
         const { data, error } = await supabase
             .from('notifications')
             .select('*')
+            .eq('user_id', user.id)
             .order('created_at', { ascending: false })
             .limit(50);
 
         if (error) throw error;
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         return (data || []).map((n: any) => {
             // `n.data` is a JSONB column that may contain `actions` and other metadata
             const rawData: Record<string, unknown> | null = n.data ?? null;
             const actions = (rawData?.actions ?? null) as AppNotification['actions'];
             // Strip actions out into dedicated field, keep rest as metadata
             const metadata = rawData ? { ...rawData } : null;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             if (metadata) delete (metadata as any).actions;
 
             return {
@@ -563,6 +604,7 @@ export const api = {
     },
 
     markNotificationsRead: async (ids: string[]) => {
+        await requireUser();
         const { error } = await supabase.rpc('mark_notifications_read', {
             p_ids: ids,
         });
@@ -570,6 +612,7 @@ export const api = {
     },
 
     markAllNotificationsRead: async () => {
+        await requireUser();
         const { error } = await supabase.rpc('mark_all_notifications_read');
         if (error) throw error;
     },
@@ -579,9 +622,9 @@ export const api = {
     // =========================================================================
 
     listChatThreads: async (): Promise<ChatThread[]> => {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error('User not authenticated');
+        const user = await requireUser();
 
+        // Fetch threads
         const { data, error } = await supabase
             .from('chat_threads')
             .select(`
@@ -594,15 +637,30 @@ export const api = {
 
         if (error) throw error;
 
+        // Fetch unread count and last message
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { data: metaData, error: metaError } = await supabase.rpc('get_chat_thread_metadata' as any, { query_user_id: user.id });
+        if (metaError) console.error("Failed to fetch chat thread metadata", metaError);
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const typedMeta = (metaData as any[]) || [];
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const metaMap = new Map<string, any>(typedMeta.map((m: any) => [m.thread_id, m]));
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         return (data || []).map((t: any) => {
             const isUserA = t.user_a === user.id;
             const peer = isUserA ? t.profile_b : t.profile_a;
+            const meta = metaMap.get(t.id);
+
             return {
                 id: t.id,
                 userA: t.user_a,
                 userB: t.user_b,
                 lastMessageAt: t.last_message_at,
                 createdAt: t.created_at,
+                lastMessage: meta?.last_message || undefined,
+                unreadCount: meta?.unread_count ? Number(meta.unread_count) : 0,
                 peerProfile: peer ? {
                     id: peer.id,
                     username: peer.username,
@@ -615,6 +673,7 @@ export const api = {
     },
 
     getOrCreateChatThread: async (peerUserId: string): Promise<string> => {
+        await requireUser();
         const { data, error } = await supabase.rpc('get_or_create_chat_thread', {
             p_peer_user_id: peerUserId,
         });
@@ -623,6 +682,7 @@ export const api = {
     },
 
     listChatMessages: async (threadId: string, limit = 50): Promise<ChatMessage[]> => {
+        await requireUser();
         const { data, error } = await supabase
             .from('chat_messages')
             .select('*')
@@ -632,6 +692,7 @@ export const api = {
 
         if (error) throw error;
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         return (data || []).map((m: any) => ({
             id: m.id,
             threadId: m.thread_id,
@@ -642,6 +703,7 @@ export const api = {
     },
 
     sendChatMessage: async (threadId: string, body: string): Promise<string> => {
+        await requireUser();
         const trimmedBody = body?.trim();
         if (!trimmedBody) throw new Error('Message body cannot be empty');
         if (trimmedBody.length > 2000) throw new Error('Message is too long');
@@ -655,6 +717,7 @@ export const api = {
     },
 
     markChatThreadRead: async (threadId: string) => {
+        await requireUser();
         const { error } = await supabase.rpc('mark_chat_thread_read', {
             p_thread_id: threadId,
         });

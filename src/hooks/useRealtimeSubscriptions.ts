@@ -77,6 +77,7 @@ export const useRealtimeSubscriptions = (activeThreadId?: string) => {
                 { event: 'INSERT', schema: 'public', table: 'chat_messages' },
                 (payload) => {
                     // Only invalidate if message belongs to active thread
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     if ((payload.new as any)?.thread_id === activeThreadId) {
                         queryClient.invalidateQueries({ queryKey: ['chat-messages', activeThreadId] });
                     }

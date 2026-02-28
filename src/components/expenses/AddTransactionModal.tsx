@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Plus, Info, Users, Calendar, Check } from 'lucide-react';
+import { X, Plus, Users, Calendar, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CategorySelectionModal } from './CategorySelectionModal';
@@ -69,7 +69,7 @@ export const AddTransactionModal = ({ isOpen, onClose, onAdd }: AddTransactionMo
       resetForm();
       onClose();
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error?.message || 'Failed to create shared loan');
     },
   });
@@ -84,7 +84,7 @@ export const AddTransactionModal = ({ isOpen, onClose, onAdd }: AddTransactionMo
       setNewPersonName('');
       toast.success('Person added successfully');
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Failed to add person');
     },
   });
@@ -97,7 +97,7 @@ export const AddTransactionModal = ({ isOpen, onClose, onAdd }: AddTransactionMo
       setCategory('Food'); // Reset to default if switching away from loan
       setLoanVerified(false);
     }
-  }, [type, loanDirection]);
+  }, [type, loanDirection, category]);
 
   const resetForm = () => {
     setTitle('');

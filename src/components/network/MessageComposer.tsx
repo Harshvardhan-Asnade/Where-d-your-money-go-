@@ -20,7 +20,7 @@ export const MessageComposer = ({ threadId }: MessageComposerProps) => {
             queryClient.invalidateQueries({ queryKey: ['chat-messages', threadId] });
             inputRef.current?.focus();
         },
-        onError: (error: any) => {
+        onError: (error: Error) => {
             toast.error(error?.message || 'Failed to send message');
         },
     });

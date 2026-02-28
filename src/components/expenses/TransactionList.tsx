@@ -59,10 +59,10 @@ export const TransactionList = ({
               visible: { transition: { staggerChildren: 0.05, delayChildren: groupIndex * 0.1 } }
             }}
           >
-            {/* Header with Day Total Pill */}
-            <div className="flex items-center justify-between px-6 py-4 mt-2">
-              <h3 className="text-sm font-bold text-muted-foreground/80 tracking-widest">{date}</h3>
-              <div className="bg-[#E0EBE9] px-3 py-1 rounded-lg">
+            {/* Date Group Header */}
+            <div className="flex items-center justify-between px-6 py-2.5 mt-1">
+              <h3 className="text-xs font-bold text-muted-foreground/80 tracking-widest">{date}</h3>
+              <div className="bg-muted px-3 py-1 rounded-lg">
                 <span className="text-xs font-bold text-primary/70">
                   Day Total: {total >= 0 ? '+' : '-'} {formatAmount(Math.abs(total))}
                 </span>
@@ -70,7 +70,7 @@ export const TransactionList = ({
             </div>
 
             {/* Items */}
-            <div className="px-4 space-y-4">
+            <div className="px-4 space-y-3">
               {items.map((transaction) => (
                 <TransactionItem
                   key={transaction.id}

@@ -1,4 +1,4 @@
-
+/* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export type CurrencyCode = 'INR' | 'USD' | 'EUR' | 'GBP' | 'JPY';
@@ -26,7 +26,7 @@ interface CurrencyContextType {
 
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
-export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export default function CurrencyProvider({ children }: { children: React.ReactNode }) {
     const [currencyCode, setCurrencyCode] = useState<CurrencyCode>(() => {
         const saved = localStorage.getItem('currency');
         return (saved as CurrencyCode) || 'INR';

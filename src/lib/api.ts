@@ -10,28 +10,33 @@ const isDemoMode = () => {
     return false;
 };
 
-// Proxy generation
-const createProxy = () => {
-    const proxy: any = {};
+// Proxy generation – typed without `any`
+type ApiMethods = typeof realApi;
+type ApiMethodKey = keyof ApiMethods;
 
-    // Get all methods from realApi to build the proxy interface
-    Object.keys(realApi).forEach((key) => {
-        proxy[key] = (...args: any[]) => {
+const createProxy = (): ApiMethods => {
+    const proxy = {} as Record<string, (...args: unknown[]) => unknown>;
+
+    // Build a unified proxy that dispatches to demo or real API
+    (Object.keys(realApi) as ApiMethodKey[]).forEach(<K extends ApiMethodKey>(key: K) => {
+        proxy[key] = (...args: unknown[]) => {
             if (isDemoMode()) {
-                const demoMethod = (demoApi as any)[key];
+                const demoMethod = demoApi[key];
                 if (demoMethod) {
-                    return demoMethod(...args);
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    return (demoMethod as (...a: any[]) => unknown)(...args);
                 } else {
                     console.warn(`[Demo Mode] Method ${key} not implemented in demo API.`);
-                    return Promise.resolve(); // Or throw error
+                    return Promise.resolve();
                 }
             } else {
-                return (realApi as any)[key](...args);
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                return (realApi[key] as (...a: any[]) => unknown)(...args);
             }
         };
     });
 
-    return proxy as typeof realApi;
+    return proxy as ApiMethods;
 };
 
 export const api = createProxy();

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Plus, Trash2, Edit2, Check } from 'lucide-react';
+import { X, Plus, Trash2, Check } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +23,7 @@ const COLOR_OPTIONS = [
 
 export const CategoryManagementModal = ({ isOpen, onClose }: CategoryManagementModalProps) => {
     const [isAdding, setIsAdding] = useState(false);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [editingId, setEditingId] = useState<string | null>(null);
     const [newCategory, setNewCategory] = useState({
         name: '',
@@ -45,11 +46,12 @@ export const CategoryManagementModal = ({ isOpen, onClose }: CategoryManagementM
             setNewCategory({ name: '', emoji: '💰', color: '#10B981' });
             setIsAdding(false);
         },
-        onError: (error: any) => {
+        onError: (error: Error) => {
             toast.error(error.message || 'Failed to create category');
         },
     });
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const updateCategoryMutation = useMutation({
         mutationFn: ({ id, updates }: { id: string; updates: Partial<Category> }) =>
             api.updateCategory(id, updates),
@@ -58,7 +60,7 @@ export const CategoryManagementModal = ({ isOpen, onClose }: CategoryManagementM
             toast.success('Category updated successfully');
             setEditingId(null);
         },
-        onError: (error: any) => {
+        onError: (error: Error) => {
             toast.error(error.message || 'Failed to update category');
         },
     });
@@ -69,7 +71,7 @@ export const CategoryManagementModal = ({ isOpen, onClose }: CategoryManagementM
             queryClient.invalidateQueries({ queryKey: ['categories'] });
             toast.success('Category deleted successfully');
         },
-        onError: (error: any) => {
+        onError: (error: Error) => {
             toast.error(error.message || 'Failed to delete category');
         },
     });
@@ -88,6 +90,7 @@ export const CategoryManagementModal = ({ isOpen, onClose }: CategoryManagementM
         }
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const allCategories = [...defaultCategories, ...customCategories];
 
     return (

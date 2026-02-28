@@ -17,6 +17,7 @@ interface StatusChipProps {
     showIcon?: boolean;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const variantStyles: Record<StatusVariant, { bg: string, text: string, icon: any, defaultLabel: string }> = {
     pending: {
         bg: 'bg-amber-100 dark:bg-amber-500/15',

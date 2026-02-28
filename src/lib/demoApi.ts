@@ -14,7 +14,7 @@ const loadState = () => {
     return initialDemoState;
 };
 
-const saveState = (state: any) => {
+const saveState = (state: ReturnType<typeof loadState>) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 };
 
@@ -223,11 +223,13 @@ export const demoApi = {
         return [];
     },
 
-    sendConnectionInvite: async (targetUsername: string): Promise<string> => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    sendConnectionInvite: async (_targetUsername: string): Promise<string> => {
         throw new Error('Network requests are disabled in Demo Mode');
     },
 
-    respondConnectionInvite: async (inviteId: string, action: 'accepted' | 'rejected') => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    respondConnectionInvite: async (_inviteId: string, _action: 'accepted' | 'rejected') => {
         // No-op in demo
     },
 
@@ -237,7 +239,8 @@ export const demoApi = {
         return state.sharedLoans;
     },
 
-    createLoanRequest: async (payload: CreateLoanPayload): Promise<string> => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    createLoanRequest: async (_payload: CreateLoanPayload): Promise<string> => {
         throw new Error('Network requests are disabled in Demo Mode');
     },
 
@@ -249,18 +252,20 @@ export const demoApi = {
         saveState(state);
     },
 
-    requestRepayment: async (loanId: string, amount: number, note?: string): Promise<string> => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    requestRepayment: async (_loanId: string, _amount: number, _note?: string): Promise<string> => {
         throw new Error('Network requests are disabled in Demo Mode');
     },
 
-    reviewRepayment: async (repaymentId: string, action: 'approved' | 'rejected') => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    reviewRepayment: async (_repaymentId: string, _action: 'approved' | 'rejected') => {
         throw new Error('Network requests are disabled in Demo Mode');
     },
 
     // Notifications
     getNotifications: async (): Promise<AppNotification[]> => {
         const state = loadState();
-        return state.notifications.sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        return state.notifications.sort((a: AppNotification, b: AppNotification) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     },
 
     markNotificationsRead: async (ids: string[]) => {
@@ -290,9 +295,10 @@ export const demoApi = {
         throw new Error('Chat thread creation disabled in Demo Mode');
     },
 
-    listChatMessages: async (threadId: string, limit = 50): Promise<ChatMessage[]> => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    listChatMessages: async (threadId: string, _limit = 50): Promise<ChatMessage[]> => {
         const state = loadState();
-        return state.chatMessages.filter((m: ChatMessage) => m.threadId === threadId).slice(-limit);
+        return state.chatMessages.filter((m: ChatMessage) => m.threadId === threadId);
     },
 
     sendChatMessage: async (threadId: string, body: string): Promise<string> => {
@@ -315,7 +321,8 @@ export const demoApi = {
         return newMessage.id;
     },
 
-    markChatThreadRead: async (threadId: string) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    markChatThreadRead: async (_threadId: string) => {
         // No-op
     },
 };

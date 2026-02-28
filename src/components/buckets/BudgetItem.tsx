@@ -3,18 +3,16 @@ import { Button } from '@/components/ui/button';
 import { Budget } from '@/types/expense';
 import { categories as defaultCategories } from '@/data/mockData';
 import { cn } from '@/lib/utils';
-import { useCurrency } from '@/context/CurrencyContext';
+import { AmountText } from '@/components/ui/AmountText';
 
 interface BudgetItemProps {
     budget: Budget;
-    onDelete: (id: string) => void;
-    isConfirming?: boolean;
+    onDelete: () => void;
 }
 
-export const BudgetItem = ({ budget, onDelete, isConfirming = false }: BudgetItemProps) => {
+export const BudgetItem = ({ budget, onDelete }: BudgetItemProps) => {
     const category = defaultCategories.find(c => c.name === budget.category);
     const percentage = Math.min((budget.spent / budget.limit) * 100, 100);
-    const { currency } = useCurrency();
 
     // Color coding based on percentage
     const getProgressColor = () => {
@@ -47,24 +45,21 @@ export const BudgetItem = ({ budget, onDelete, isConfirming = false }: BudgetIte
                     <span className="text-3xl">{category?.emoji || '💰'}</span>
                     <div>
                         <h3 className="font-bold text-lg">{budget.category}</h3>
-                        <p className="text-sm text-muted-foreground">
-                            {currency.symbol}{budget.spent.toLocaleString()} / {currency.symbol}{budget.limit.toLocaleString()}
+                        <p className="text-sm text-muted-foreground flex items-center gap-1">
+                            <AmountText value={budget.spent} /> <span className="mx-1">/</span> <AmountText value={budget.limit} />
                         </p>
                     </div>
                 </div>
                 <Button
                     variant="ghost"
-                    size={isConfirming ? 'sm' : 'icon'}
+                    size="icon"
                     className={cn(
-                        'h-8 transition-all',
-                        isConfirming
-                            ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90 px-3 gap-1.5 text-xs font-semibold'
-                            : 'w-8 text-destructive hover:text-destructive hover:bg-destructive/10'
+                        'h-8 w-8 transition-all text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0'
                     )}
-                    onClick={() => onDelete(budget.id)}
+                    onClick={onDelete}
+                    aria-label={`Delete ${budget.category} budget`}
                 >
                     <Trash2 className="h-4 w-4" />
-                    {isConfirming && <span>Confirm?</span>}
                 </Button>
             </div>
 
@@ -74,8 +69,8 @@ export const BudgetItem = ({ budget, onDelete, isConfirming = false }: BudgetIte
                     <span className={cn("font-semibold", getTextColor())}>
                         {percentage.toFixed(0)}% used
                     </span>
-                    <span className="text-muted-foreground">
-                        {currency.symbol}{(budget.limit - budget.spent).toLocaleString()} left
+                    <span className="text-muted-foreground flex items-center gap-1">
+                        <AmountText value={Math.max(0, budget.limit - budget.spent)} /> <span className="ml-1">left</span>
                     </span>
                 </div>
                 <div className="h-3 bg-muted rounded-full overflow-hidden">

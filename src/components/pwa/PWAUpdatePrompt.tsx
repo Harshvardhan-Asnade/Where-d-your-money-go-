@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Button } from '@/components/ui/button';
 import { DownloadCloud, X } from 'lucide-react';

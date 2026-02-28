@@ -29,7 +29,7 @@ export const CustomPeriodPicker = ({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-foreground/30 z-50 animate-fade-in"
+        className="app-modal-overlay fixed inset-0 z-50 animate-fade-in"
         onClick={onClose}
       />
 

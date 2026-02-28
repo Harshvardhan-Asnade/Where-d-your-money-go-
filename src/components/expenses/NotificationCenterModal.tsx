@@ -7,8 +7,6 @@ import { AppNotification } from '@/types/network';
 import { formatDistanceToNow, parseISO } from 'date-fns';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { StatusChip } from '@/components/ui/StatusChip';
-import { useAuth } from '@/context/AuthContext';
 
 interface NotificationCenterModalProps {
     isOpen: boolean;
@@ -19,7 +17,6 @@ type TabType = 'all' | 'unread' | 'invites' | 'loans';
 
 export const NotificationCenterModal = ({ isOpen, onClose }: NotificationCenterModalProps) => {
     const queryClient = useQueryClient();
-    const { user } = useAuth();
     const [activeTab, setActiveTab] = useState<TabType>('unread');
 
     const { data: notifications = [] } = useQuery({
@@ -44,6 +41,7 @@ export const NotificationCenterModal = ({ isOpen, onClose }: NotificationCenterM
         },
     });
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const handleAction = async (notification: AppNotification, actionUrl: string, method: string) => {
         try {
             if (actionUrl === '/connections/respond') {
@@ -69,8 +67,8 @@ export const NotificationCenterModal = ({ isOpen, onClose }: NotificationCenterM
             if (!notification.isRead) {
                 markReadMutation.mutate(notification.id);
             }
-        } catch (error: any) {
-            toast.error(error.message || 'Action failed');
+        } catch (error: unknown) {
+            toast.error((error as Error)?.message || 'Action failed');
         }
     };
 

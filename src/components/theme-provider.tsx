@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState } from "react"
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useContext, useEffect } from "react"
 
 type Theme = "dark" | "light" | "system"
 
@@ -20,12 +21,10 @@ const initialState: ThemeProviderState = {
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
 
-export function ThemeProvider({
+export default function ThemeProvider({
     children,
-    defaultTheme = "light",
-    storageKey = "vite-ui-theme",
 }: ThemeProviderProps) {
-    const [theme, setTheme] = useState<Theme>("light")
+    const theme: Theme = "light";
 
     useEffect(() => {
         const root = window.document.documentElement
@@ -35,9 +34,7 @@ export function ThemeProvider({
 
     const value = {
         theme,
-        setTheme: (theme: Theme) => {
-            // No-op: theme is always light
-        },
+        setTheme: () => undefined,
     }
 
     return (

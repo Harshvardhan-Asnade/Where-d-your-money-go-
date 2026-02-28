@@ -1,6 +1,5 @@
 
-import { useState, useMemo } from 'react';
-import { Loader2 } from 'lucide-react';
+import { useState, useMemo, useEffect } from 'react';
 import { TrendsHeader } from '@/components/trends/TrendsHeader';
 import { SpendingCharts } from '@/components/trends/SpendingCharts';
 import { CustomPeriodPicker } from '@/components/trends/CustomPeriodPicker';
@@ -8,18 +7,39 @@ import { TrendsPeriod, CustomPeriod } from '@/types/expense';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { motion } from 'framer-motion';
+import { getErrorMessage } from '@/lib/errors';
+import { PageState } from '@/components/page/PageState';
+import { InlineError } from '@/components/page/InlineError';
+import { PageHeader } from '@/components/page/PageHeader';
+import { BarChart3 } from 'lucide-react';
+import { months } from '@/data/mockData';
 
-export const TrendsPage = () => {
+interface TrendsPageProps {
+  onModalStateChange?: (isOpen: boolean) => void;
+}
+
+export const TrendsPage = ({ onModalStateChange }: TrendsPageProps = {}) => {
   const [period, setPeriod] = useState<TrendsPeriod>('month');
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [customPeriod, setCustomPeriod] = useState<CustomPeriod>('last3months');
   const [isCustomPickerOpen, setIsCustomPickerOpen] = useState(false);
 
-  const { data: transactions = [], isLoading } = useQuery({
+  const {
+    data: transactions = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['transactions'],
     queryFn: api.getTransactions,
   });
+
+  useEffect(() => {
+    onModalStateChange?.(isCustomPickerOpen);
+    return () => onModalStateChange?.(false);
+  }, [isCustomPickerOpen, onModalStateChange]);
 
   const filteredTransactions = useMemo(() => {
     const now = new Date();
@@ -78,6 +98,21 @@ export const TrendsPage = () => {
     };
   }, [filteredTransactions, period, selectedMonth, selectedYear, customPeriod]);
 
+  // Derive a human-readable period chip label
+  const periodLabel = useMemo(() => {
+    if (period === 'month') {
+      return `${months[selectedMonth]} ${selectedYear}`;
+    }
+    const labels: Record<string, string> = {
+      last7days: 'Last 7 days',
+      last30days: 'Last 30 days',
+      last3months: 'Last 3 months',
+      last6months: 'Last 6 months',
+      thisyear: 'This year',
+    };
+    return labels[customPeriod] ?? 'Custom period';
+  }, [period, selectedMonth, selectedYear, customPeriod]);
+
   const handlePrevMonth = () => {
     if (selectedMonth === 0) {
       setSelectedMonth(11);
@@ -96,52 +131,23 @@ export const TrendsPage = () => {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background pb-24">
-        {/* Header Skeleton */}
-        <div className="bg-card px-4 pt-4 pb-6 rounded-b-[2rem] elevation-1 mb-6 relative z-10">
-          <div className="flex justify-between items-center mb-6">
-            <div className="h-6 w-24 bg-muted rounded animate-pulse" />
-            <div className="flex gap-2">
-              <div className="h-8 w-16 bg-muted rounded-full animate-pulse" />
-              <div className="h-8 w-16 bg-muted rounded-full animate-pulse" />
-            </div>
-          </div>
-          <div className="flex flex-col items-center">
-            <div className="h-4 w-32 bg-muted rounded mb-2 animate-pulse" />
-            <div className="h-10 w-48 bg-muted rounded-lg animate-pulse" />
-          </div>
-        </div>
-
-        {/* Charts Skeleton */}
-        <div className="px-4 space-y-6">
-          <div className="bg-card p-5 rounded-[1.5rem] elevation-1 animate-pulse border border-border/50">
-            <div className="h-5 w-32 bg-muted rounded mb-6" />
-            <div className="h-[200px] w-full bg-muted/50 rounded-xl" />
-          </div>
-          <div className="bg-card p-5 rounded-[1.5rem] elevation-1 animate-pulse border border-border/50">
-            <div className="h-5 w-40 bg-muted rounded mb-6" />
-            <div className="space-y-4">
-              {[1, 2, 3, 4].map(i => (
-                <div key={i} className="flex items-center gap-3">
-                  <div className="h-8 w-8 bg-muted rounded-full shrink-0" />
-                  <div className="flex-1 h-3 bg-muted rounded" />
-                  <div className="h-3 w-12 bg-muted rounded shrink-0" />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const handlePeriodChange = (nextPeriod: TrendsPeriod) => {
+    setPeriod(nextPeriod);
+    if (nextPeriod === 'custom') {
+      setIsCustomPickerOpen(true);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="app-page-shell app-safe-bottom">
+      <PageHeader
+        title="Trends"
+        subtitle="Analyze your spending patterns"
+        icon={<BarChart3 className="w-6 h-6 text-primary" />}
+      />
       <TrendsHeader
         period={period}
-        onPeriodChange={setPeriod}
+        onPeriodChange={handlePeriodChange}
         selectedMonth={selectedMonth}
         selectedYear={selectedYear}
         onPrevMonth={handlePrevMonth}
@@ -153,27 +159,50 @@ export const TrendsPage = () => {
         dailyAvg={stats.dailyAvg}
       />
 
-      {filteredTransactions.length === 0 ? (
+      {isError ? (
+        <div className="app-page-content lg:max-w-5xl lg:mx-auto">
+          <InlineError
+            message={getErrorMessage(error, "Couldn't load trend data")}
+            onRetry={() => refetch()}
+          />
+        </div>
+      ) : isLoading ? (
+        <div className="app-page-content lg:max-w-5xl lg:mx-auto">
+          <PageState
+            variant="loading"
+            title="Loading spending trends"
+            description="Crunching your latest transaction data."
+          />
+        </div>
+      ) : filteredTransactions.length === 0 ? (
         <motion.div
-          className="flex flex-col items-center justify-center py-24 px-6 text-center lg:max-w-4xl lg:mx-auto"
+          className="app-page-content flex flex-col items-center justify-center py-16 text-center lg:max-w-4xl lg:mx-auto"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, type: 'spring', stiffness: 260, damping: 22 }}
         >
-          <motion.div
-            className="w-24 h-24 mb-6 bg-primary/10 rounded-[2rem] flex items-center justify-center text-5xl"
-            animate={{ rotate: [0, -5, 5, -5, 0], scale: [1, 1.05, 1] }}
-            transition={{ duration: 2, delay: 0.5, ease: 'easeInOut' }}
-          >
-            📊
-          </motion.div>
-          <h3 className="text-lg font-bold text-foreground mb-2">No data for this period</h3>
-          <p className="text-sm text-muted-foreground max-w-[220px] leading-relaxed">
-            Try switching to a different period, or add some transactions to see your spending patterns.
-          </p>
+          <PageState
+            variant="empty"
+            title="No data for this period"
+            description="Switch the period or add transactions to unlock trend insights."
+            actionLabel="Choose custom period"
+            onAction={() => {
+              setPeriod('custom');
+              setIsCustomPickerOpen(true);
+            }}
+          />
         </motion.div>
       ) : (
-        <div className="px-4 pb-4 lg:max-w-5xl lg:mx-auto">
+        <div className="app-page-content pb-4 lg:max-w-5xl lg:mx-auto">
+          <div className="flex items-center justify-between mb-3">
+            <div className="rounded-2xl border border-border/60 bg-card px-3 py-2 text-sm text-muted-foreground">
+              {filteredTransactions.length} transaction{filteredTransactions.length !== 1 ? 's' : ''}
+            </div>
+            <div className="flex items-center gap-1.5 rounded-2xl bg-primary/10 border border-primary/10 px-3 py-2 text-sm font-semibold text-primary">
+              <BarChart3 className="w-3.5 h-3.5" />
+              {periodLabel}
+            </div>
+          </div>
           <div className="relative">
             {/* Subtle background glow for the charts container */}
             <div className="absolute inset-0 bg-primary/5 blur-3xl rounded-[3rem] -z-10" />
@@ -190,7 +219,10 @@ export const TrendsPage = () => {
         isOpen={isCustomPickerOpen}
         onClose={() => setIsCustomPickerOpen(false)}
         selectedPeriod={customPeriod}
-        onSelect={setCustomPeriod}
+        onSelect={(selected) => {
+          setCustomPeriod(selected);
+          setPeriod('custom');
+        }}
       />
     </div>
   );

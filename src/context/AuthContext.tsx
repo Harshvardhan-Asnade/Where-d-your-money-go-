@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
@@ -26,7 +27,7 @@ const AuthContext = createContext<AuthContextType>({
     isDemo: false,
 });
 
-export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+export default function AuthProvider({ children }: { children: React.ReactNode }) {
     const [isDemo, setIsDemo] = useState(false);
     const [user, setUser] = useState<User | null>(null);
     const [session, setSession] = useState<Session | null>(null);
@@ -39,7 +40,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         // Check local storage for Demo Mode
         if (typeof window !== 'undefined' && localStorage.getItem(IS_DEMO_MODE_KEY) === 'true') {
             setIsDemo(true);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             setUser(DEMO_USER as any);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             setSession({ user: DEMO_USER } as any);
             setProfilePhoto(DEMO_USER.user_metadata.avatar_url);
             setDisplayName(DEMO_USER.user_metadata.full_name);

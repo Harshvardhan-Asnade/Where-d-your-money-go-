@@ -1,7 +1,7 @@
 
-import { useState, useEffect } from 'react';
-import { Wallet, Flag, Calendar, Plus, X as XIcon } from 'lucide-react';
-import { BucketTab, Goal, Budget } from '@/types/expense';
+import { useState, useEffect, useMemo } from 'react';
+import { Wallet, Flag, Calendar, Plus, X as XIcon, Trash2 } from 'lucide-react';
+import { BucketTab, Budget } from '@/types/expense';
 import { goalIcons, goalColors, months } from '@/data/mockData';
 import { cn } from '@/lib/utils';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -12,60 +12,110 @@ import { BudgetItem } from '@/components/buckets/BudgetItem';
 import { AmountText } from '@/components/ui/AmountText';
 import { AnimatedAmountText } from '@/components/ui/AnimatedAmountText';
 import { useCurrency } from '@/context/CurrencyContext';
+import { getErrorMessage } from '@/lib/errors';
+import { PageHeader } from '@/components/page/PageHeader';
+import { PageState } from '@/components/page/PageState';
+import { InlineError } from '@/components/page/InlineError';
+import { ConfirmActionDialog } from '@/components/page/ConfirmActionDialog';
 
-export const BucketsPage = () => {
+interface BucketsPageProps {
+  onModalStateChange?: (isOpen: boolean) => void;
+}
+
+export const BucketsPage = ({ onModalStateChange }: BucketsPageProps = {}) => {
   const [activeTab, setActiveTab] = useState<BucketTab>('budgets');
   const [isCreatingGoal, setIsCreatingGoal] = useState(false);
   const [isCreatingBudget, setIsCreatingBudget] = useState(false);
-  const [confirmingDeleteBudgetId, setConfirmingDeleteBudgetId] = useState<string | null>(null);
+  const [budgetToDelete, setBudgetToDelete] = useState<Budget | null>(null);
+  const [goalToDelete, setGoalToDelete] = useState<{ id: string, name: string } | null>(null);
   const [newGoal, setNewGoal] = useState({
     name: '',
     emoji: '💰',
     targetAmount: 0,
     color: '#10B981',
   });
+  const [spentMap, setSpentMap] = useState<Record<string, number>>({});
+  const [isCalculatingSpent, setIsCalculatingSpent] = useState(false);
+  const [spentCalculationError, setSpentCalculationError] = useState<string | null>(null);
   const { currency } = useCurrency();
 
   const queryClient = useQueryClient();
   const currentMonth = new Date().getMonth();
   const currentYear = new Date().getFullYear();
-  const currentMonthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
 
-  const { data: goals = [], isLoading: goalsLoading } = useQuery({
+  const {
+    data: goals = [],
+    isLoading: goalsLoading,
+    isError: goalsHasError,
+    error: goalsError,
+    refetch: refetchGoals,
+  } = useQuery({
     queryKey: ['goals'],
     queryFn: api.getGoals,
   });
 
-  const { data: budgets = [], isLoading: budgetsLoading } = useQuery({
+  const {
+    data: budgets = [],
+    isLoading: budgetsLoading,
+    isError: budgetsHasError,
+    error: budgetsError,
+    refetch: refetchBudgets,
+  } = useQuery({
     queryKey: ['budgets'],
     queryFn: api.getBudgets,
   });
 
-  // Calculate spent amounts for each budget
-  const [budgetsWithSpent, setBudgetsWithSpent] = useState<Budget[]>([]);
-
   useEffect(() => {
+    let isDisposed = false;
+
     const calculateSpent = async () => {
-      const budgetsWithCalculatedSpent = await Promise.all(
-        budgets.map(async (budget) => {
+      if (budgets.length === 0) {
+        setSpentMap({});
+        setSpentCalculationError(null);
+        setIsCalculatingSpent(false);
+        return;
+      }
+
+      setIsCalculatingSpent(true);
+      setSpentCalculationError(null);
+
+      const entries = await Promise.all(
+        budgets.map(async (budget): Promise<[string, number]> => {
           try {
             const spent = await api.calculateBudgetSpent(budget.category, budget.month);
-            return { ...budget, spent };
-          } catch (error) {
-            console.error('Error calculating spent:', error);
-            return { ...budget, spent: 0 };
+            return [budget.id, spent];
+          } catch (error: unknown) {
+            if (!isDisposed) {
+              setSpentCalculationError(getErrorMessage(error, 'Could not refresh some budget totals.'));
+            }
+            return [budget.id, 0];
           }
         })
       );
-      setBudgetsWithSpent(budgetsWithCalculatedSpent);
+
+      if (isDisposed) return;
+      setSpentMap((prev) => ({ ...prev, ...Object.fromEntries(entries) }));
+      setIsCalculatingSpent(false);
     };
 
-    if (budgets.length > 0) {
-      calculateSpent();
-    } else {
-      setBudgetsWithSpent([]);
-    }
+    calculateSpent();
+
+    return () => {
+      isDisposed = true;
+    };
   }, [budgets]);
+
+  const budgetsWithSpent = useMemo(
+    () => budgets.map((budget) => ({ ...budget, spent: spentMap[budget.id] ?? budget.spent ?? 0 })),
+    [budgets, spentMap],
+  );
+
+  const hasModalOpen = isCreatingBudget || isCreatingGoal;
+
+  useEffect(() => {
+    onModalStateChange?.(hasModalOpen);
+    return () => onModalStateChange?.(false);
+  }, [hasModalOpen, onModalStateChange]);
 
   const createGoalMutation = useMutation({
     mutationFn: api.createGoal,
@@ -75,8 +125,8 @@ export const BucketsPage = () => {
       setNewGoal({ name: '', emoji: '💰', targetAmount: 0, color: '#10B981' });
       setIsCreatingGoal(false);
     },
-    onError: (error: any) => {
-      toast.error(error.message || 'Failed to create goal');
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, 'Failed to create goal'));
     },
   });
 
@@ -87,8 +137,8 @@ export const BucketsPage = () => {
       toast.success('Budget created successfully');
       setIsCreatingBudget(false);
     },
-    onError: (error: any) => {
-      toast.error(error.message || 'Failed to create budget');
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, 'Failed to create budget'));
     },
   });
 
@@ -98,8 +148,19 @@ export const BucketsPage = () => {
       queryClient.invalidateQueries({ queryKey: ['budgets'] });
       toast.success('Budget deleted successfully');
     },
-    onError: (error: any) => {
-      toast.error(error.message || 'Failed to delete budget');
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, 'Failed to delete budget'));
+    },
+  });
+
+  const deleteGoalMutation = useMutation({
+    mutationFn: api.deleteGoal,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['goals'] });
+      toast.success('Goal deleted successfully');
+    },
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, 'Failed to delete goal'));
     },
   });
 
@@ -112,33 +173,34 @@ export const BucketsPage = () => {
     createBudgetMutation.mutate(budget);
   };
 
-  const handleDeleteBudget = (id: string) => {
-    if (confirmingDeleteBudgetId === id) {
-      deleteBudgetMutation.mutate(id);
-      setConfirmingDeleteBudgetId(null);
-    } else {
-      setConfirmingDeleteBudgetId(id);
-      setTimeout(() => setConfirmingDeleteBudgetId(prev => prev === id ? null : prev), 3000);
-    }
+  const handleDeleteBudget = (budget: Budget) => {
+    setBudgetToDelete(budget);
+  };
+
+  const confirmDeleteBudget = () => {
+    if (!budgetToDelete) return;
+    deleteBudgetMutation.mutate(budgetToDelete.id);
+    setBudgetToDelete(null);
   };
 
   if (isCreatingGoal) {
     return (
-      <div className="min-h-screen bg-background pb-24">
-        {/* Header */}
-        <div className="bg-card px-4 py-4 flex items-center gap-4 border-b border-border">
-          <button
-            onClick={() => setIsCreatingGoal(false)}
-            className="p-2 hover:bg-muted rounded-full transition-colors"
-            aria-label="Cancel"
-          >
-            <XIcon className="w-5 h-5" />
-          </button>
-          <h1 className="text-lg font-bold flex-1 text-center pr-8">New Savings Goal</h1>
-        </div>
+      <div className="app-page-shell app-safe-bottom">
+        <PageHeader
+          title="New Savings Goal"
+          leading={(
+            <button
+              onClick={() => setIsCreatingGoal(false)}
+              className="p-2 hover:bg-muted rounded-full transition-colors"
+              aria-label="Cancel"
+            >
+              <XIcon className="w-5 h-5" />
+            </button>
+          )}
+        />
 
         {/* Preview Card */}
-        <div className="p-4">
+        <div className="app-page-content">
           <div className="bg-card rounded-xl p-4 card-shadow border-l-4 border-success">
             <div className="flex items-center gap-3">
               <span className="text-3xl">{newGoal.emoji}</span>
@@ -153,7 +215,7 @@ export const BucketsPage = () => {
         </div>
 
         {/* Form */}
-        <div className="p-4 space-y-4">
+        <div className="app-page-content space-y-4">
           <div>
             <label className="text-sm text-muted-foreground">Goal Name</label>
             <input
@@ -222,7 +284,7 @@ export const BucketsPage = () => {
         </div>
 
         {/* Submit Button */}
-        <div className="fixed bottom-24 left-0 right-0 p-4 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-full md:max-w-md">
+        <div className="fixed left-0 right-0 p-4 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-full md:max-w-md" style={{ bottom: 'max(6rem, calc(6rem + env(safe-area-inset-bottom, 0px)))' }}>
           <button
             onClick={handleCreateGoal}
             disabled={!newGoal.name || newGoal.targetAmount <= 0 || createGoalMutation.isPending}
@@ -236,9 +298,16 @@ export const BucketsPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="app-page-shell app-safe-bottom">
+      <PageHeader
+        title="Buckets"
+        subtitle="Manage monthly budgets and savings goals"
+        icon={<Wallet className="w-6 h-6 text-primary" />}
+        trailing={isCalculatingSpent ? <span className="text-xs font-medium text-muted-foreground">Updating totals…</span> : undefined}
+      />
+
       {/* Tabs */}
-      <div className="bg-card px-4 pt-4 pb-2 z-10 relative">
+      <div className="app-page-content pt-4 pb-2 z-10 relative lg:max-w-5xl lg:mx-auto">
         <div className="flex gap-2 p-1.5 bg-muted/60 rounded-[1.25rem]">
           <button
             onClick={() => setActiveTab('budgets')}
@@ -276,9 +345,16 @@ export const BucketsPage = () => {
         </div>
       </div>
 
-      <div className="px-4 pb-4">
+      <div className="app-page-content pb-4 lg:max-w-5xl lg:mx-auto">
+        {spentCalculationError && activeTab === 'budgets' && (
+          <InlineError
+            className="mb-3"
+            message={spentCalculationError}
+            onRetry={() => refetchBudgets()}
+          />
+        )}
         {activeTab === 'budgets' ? (
-          budgetsLoading ? (
+          (budgetsLoading || (isCalculatingSpent && Object.keys(spentMap).length === 0)) ? (
             <div className="space-y-4 pt-2">
               <div className="flex items-center justify-between mb-2">
                 <div className="h-6 w-32 bg-muted rounded animate-pulse" />
@@ -296,23 +372,19 @@ export const BucketsPage = () => {
                 </div>
               ))}
             </div>
+          ) : budgetsHasError ? (
+            <InlineError
+              message={getErrorMessage(budgetsError, "Couldn't load budgets")}
+              onRetry={() => refetchBudgets()}
+            />
           ) : budgetsWithSpent.length === 0 ? (
-            <div className="text-center py-16 px-4">
-              <div className="w-20 h-20 mx-auto mb-5 bg-[hsl(var(--primary)/0.1)] rounded-[2rem] flex items-center justify-center -rotate-6 hover:rotate-0 transition-transform duration-300">
-                <Wallet className="w-10 h-10 text-primary" />
-              </div>
-              <h3 className="text-xl font-bold mb-2 text-foreground/90">Monthly Budgets</h3>
-              <p className="text-muted-foreground mb-8 max-w-[260px] mx-auto text-sm leading-relaxed">
-                Set spending limits for categories and track what you have left for the month.
-              </p>
-              <button
-                onClick={() => setIsCreatingBudget(true)}
-                className="w-full bg-primary text-primary-foreground py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-md shadow-primary/20"
-              >
-                <Plus className="w-5 h-5" />
-                Create Your First Budget
-              </button>
-            </div>
+            <PageState
+              variant="empty"
+              title="No budgets this month"
+              description="Set spending limits by category and track remaining allowance."
+              actionLabel="Create your first budget"
+              onAction={() => setIsCreatingBudget(true)}
+            />
           ) : (
             <div className="space-y-4 pt-2">
               <div className="flex items-center justify-between mb-2">
@@ -323,8 +395,7 @@ export const BucketsPage = () => {
                   <BudgetItem
                     key={budget.id}
                     budget={budget}
-                    onDelete={handleDeleteBudget}
-                    isConfirming={confirmingDeleteBudgetId === budget.id}
+                    onDelete={() => handleDeleteBudget(budget)}
                   />
                 ))}
               </div>
@@ -350,23 +421,19 @@ export const BucketsPage = () => {
                 </div>
               ))}
             </div>
+          ) : goalsHasError ? (
+            <InlineError
+              message={getErrorMessage(goalsError, "Couldn't load goals")}
+              onRetry={() => refetchGoals()}
+            />
           ) : goals.length === 0 ? (
-            <div className="text-center py-16 px-4">
-              <div className="w-20 h-20 mx-auto mb-5 bg-[hsl(var(--primary)/0.1)] rounded-[2rem] flex items-center justify-center rotate-6 hover:rotate-0 transition-transform duration-300">
-                <Flag className="w-10 h-10 text-primary" />
-              </div>
-              <h3 className="text-xl font-bold mb-2 text-foreground/90">Savings Goals</h3>
-              <p className="text-muted-foreground mb-8 max-w-[260px] mx-auto text-sm leading-relaxed">
-                Set a target to save towards. Add money over time and track your progress to hit your goal.
-              </p>
-              <button
-                onClick={() => setIsCreatingGoal(true)}
-                className="w-full bg-primary text-primary-foreground py-3.5 rounded-2xl font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-md shadow-primary/20"
-              >
-                <Plus className="w-5 h-5" />
-                Create Your First Goal
-              </button>
-            </div>
+            <PageState
+              variant="empty"
+              title="No savings goals yet"
+              description="Set a target and track progress over time."
+              actionLabel="Create your first goal"
+              onAction={() => setIsCreatingGoal(true)}
+            />
           ) : (
             <div className="space-y-4 pt-2">
               <div className="flex items-center justify-between mb-2">
@@ -383,7 +450,7 @@ export const BucketsPage = () => {
                       <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
                         {goal.emoji}
                       </div>
-                      <div className="flex-1 min-w-0">
+                      <div className="flex-1 min-w-0 pr-8">
                         <p className="font-bold text-foreground/90 truncate">{goal.name}</p>
                         <p className="text-sm text-muted-foreground truncate flex items-baseline gap-1 mt-0.5">
                           <AnimatedAmountText className="font-semibold text-foreground/80" value={goal.currentAmount} size="sm" />
@@ -391,7 +458,16 @@ export const BucketsPage = () => {
                         </p>
                       </div>
                     </div>
-                    <div className="mt-4 ml-2 h-2.5 bg-muted/60 rounded-full overflow-hidden shadow-inner flex">
+
+                    <button
+                      onClick={() => setGoalToDelete({ id: goal.id, name: goal.name })}
+                      className="absolute top-4 right-4 z-20 p-2 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive hover:bg-destructive/10 rounded-full transition-all"
+                      aria-label="Delete goal"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+
+                    <div className="mt-4 ml-2 h-2.5 bg-muted/60 rounded-full overflow-hidden shadow-inner flex relative z-10">
                       <div
                         className="h-full rounded-full transition-all duration-1000 ease-out min-w-[4px]"
                         style={{
@@ -412,7 +488,8 @@ export const BucketsPage = () => {
       {activeTab === 'budgets' && budgetsWithSpent.length > 0 && (
         <button
           onClick={() => setIsCreatingBudget(true)}
-          className="fixed bottom-24 right-4 z-40 w-14 h-14 bg-primary text-primary-foreground rounded-2xl flex items-center justify-center fab-shadow active:scale-95 transition-transform md:left-1/2 md:right-auto md:ml-[160px]"
+          className="fixed right-4 z-40 w-14 h-14 bg-primary text-primary-foreground rounded-2xl flex items-center justify-center fab-shadow active:scale-95 transition-transform md:left-1/2 md:right-auto md:ml-[160px]"
+          style={{ bottom: 'max(6rem, calc(6rem + env(safe-area-inset-bottom, 0px)))' }}
         >
           <Plus className="w-6 h-6" />
         </button>
@@ -421,7 +498,8 @@ export const BucketsPage = () => {
       {activeTab === 'goals' && (
         <button
           onClick={() => setIsCreatingGoal(true)}
-          className="fixed bottom-24 right-4 z-40 w-14 h-14 bg-primary text-primary-foreground rounded-2xl flex items-center justify-center fab-shadow active:scale-95 transition-transform md:left-1/2 md:right-auto md:ml-[160px]"
+          className="fixed right-4 z-40 w-14 h-14 bg-primary text-primary-foreground rounded-2xl flex items-center justify-center fab-shadow active:scale-95 transition-transform md:left-1/2 md:right-auto md:ml-[160px]"
+          style={{ bottom: 'max(6rem, calc(6rem + env(safe-area-inset-bottom, 0px)))' }}
         >
           <Plus className="w-6 h-6" />
         </button>
@@ -433,6 +511,43 @@ export const BucketsPage = () => {
         onClose={() => setIsCreatingBudget(false)}
         onSubmit={handleCreateBudget}
         isLoading={createBudgetMutation.isPending}
+      />
+
+      <ConfirmActionDialog
+        open={!!budgetToDelete}
+        onOpenChange={(open) => {
+          if (!open) setBudgetToDelete(null);
+        }}
+        title="Delete this budget?"
+        description={
+          budgetToDelete
+            ? `This removes the ${budgetToDelete.category} budget for ${budgetToDelete.month}.`
+            : 'This budget will be permanently removed.'
+        }
+        confirmLabel={deleteBudgetMutation.isPending ? 'Deleting...' : 'Delete budget'}
+        onConfirm={confirmDeleteBudget}
+        destructive
+      />
+
+      <ConfirmActionDialog
+        open={!!goalToDelete}
+        onOpenChange={(open) => {
+          if (!open) setGoalToDelete(null);
+        }}
+        title="Delete this goal?"
+        description={
+          goalToDelete
+            ? `This removes the ${goalToDelete.name} savings goal permanently. Associated funds will not be deleted but they will no longer be tracked towards this goal.`
+            : 'This goal will be permanently removed.'
+        }
+        confirmLabel={deleteGoalMutation.isPending ? 'Deleting...' : 'Delete goal'}
+        onConfirm={() => {
+          if (goalToDelete) {
+            deleteGoalMutation.mutate(goalToDelete.id);
+            setGoalToDelete(null);
+          }
+        }}
+        destructive
       />
     </div>
   );

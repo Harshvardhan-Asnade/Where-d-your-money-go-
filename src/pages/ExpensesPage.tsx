@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ExpenseHeader } from '@/components/expenses/ExpenseHeader';
 import { TransactionList } from '@/components/expenses/TransactionList';
@@ -11,9 +11,13 @@ import { PWAInstallGuide } from '@/components/pwa/PWAInstallGuide';
 import { api } from '@/lib/api';
 import { Transaction } from '@/types/expense';
 import { toast } from 'sonner';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useCurrency } from '@/context/CurrencyContext';
 import { isFeatureEnabled } from '@/lib/featureFlags';
+import { getErrorMessage, toAppError } from '@/lib/errors';
+import { PageState } from '@/components/page/PageState';
+import { InlineError } from '@/components/page/InlineError';
+import { ConfirmActionDialog } from '@/components/page/ConfirmActionDialog';
+import { Bell } from 'lucide-react';
 
 interface ExpensesPageProps {
     onProfileClick?: () => void;
@@ -34,7 +38,7 @@ const getStoredMap = (key: string): Record<string, boolean> => {
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         return typeof parsed === 'object' && parsed !== null ? parsed : {};
-    } catch (_error) {
+    } catch {
         return {};
     }
 };
@@ -47,12 +51,20 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
     const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
     const [loanVerificationMap, setLoanVerificationMap] = useState<Record<string, boolean>>(() => getStoredMap(LOAN_VERIFICATION_STORAGE_KEY));
+    const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
     const { formatAmount } = useCurrency();
     const networkEnabled = isFeatureEnabled('shared_network_chat_v1');
 
     const queryClient = useQueryClient();
 
-    const { data: transactions = [], isLoading, isFetching } = useQuery({
+    const {
+        data: transactions = [],
+        isLoading,
+        isFetching,
+        isError,
+        error,
+        refetch,
+    } = useQuery({
         queryKey: ['transactions'],
         queryFn: api.getTransactions,
     });
@@ -74,6 +86,17 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
         }));
     };
 
+    useEffect(() => {
+        localStorage.setItem(LOAN_VERIFICATION_STORAGE_KEY, JSON.stringify(loanVerificationMap));
+    }, [loanVerificationMap]);
+
+    const isAnyModalOpen = isModalOpen || isDetailModalOpen || isNotificationCenterOpen || !!pendingDeleteId;
+
+    useEffect(() => {
+        onModalStateChange?.(isAnyModalOpen);
+        return () => onModalStateChange?.(false);
+    }, [isAnyModalOpen, onModalStateChange]);
+
     const createTransactionMutation = useMutation({
         mutationFn: api.createTransaction,
         onSuccess: (data, variables) => {
@@ -86,8 +109,8 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
             toast.success(`${label} of ${formatAmount(variables.amount)} added under ${variables.category}`);
             handleCloseModal();
         },
-        onError: (error: any) => {
-            toast.error(error.message || 'Failed to add transaction');
+        onError: (error: unknown) => {
+            toast.error(getErrorMessage(error, 'Failed to add transaction'));
         },
     });
 
@@ -99,8 +122,8 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
             toast.success('Transaction updated successfully');
             setIsDetailModalOpen(false);
         },
-        onError: (error: any) => {
-            toast.error(error.message || 'Failed to update transaction');
+        onError: (error: unknown) => {
+            toast.error(getErrorMessage(error, 'Failed to update transaction'));
         },
     });
 
@@ -117,19 +140,17 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
             toast.success('Transaction deleted');
             setIsDetailModalOpen(false);
         },
-        onError: (error: any) => {
-            toast.error(error.message || 'Failed to delete transaction');
+        onError: (error: unknown) => {
+            toast.error(getErrorMessage(error, 'Failed to delete transaction'));
         },
     });
 
     const handleOpenModal = () => {
         setIsModalOpen(true);
-        onModalStateChange?.(true);
     };
 
     const handleCloseModal = () => {
         setIsModalOpen(false);
-        onModalStateChange?.(false);
     };
 
     const handleAddTransaction = (newTransaction: AddTransactionInput) => {
@@ -162,7 +183,13 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
     };
 
     const handleDeleteTransaction = (id: string) => {
-        deleteTransactionMutation.mutate(id);
+        setPendingDeleteId(id);
+    };
+
+    const confirmDeleteTransaction = () => {
+        if (!pendingDeleteId) return;
+        deleteTransactionMutation.mutate(pendingDeleteId);
+        setPendingDeleteId(null);
     };
 
     const handleToggleLoanVerification = (transactionId: string, verified: boolean) => {
@@ -239,9 +266,9 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
                 });
                 toast.success("Shared successfully");
                 return;
-            } catch (error) {
-                if ((error as Error).name !== 'AbortError') {
-                    console.error('Error sharing:', error);
+            } catch (error: unknown) {
+                const appError = toAppError(error, 'Failed to share');
+                if (appError.name !== 'AbortError') {
                     toast.error('Failed to share, downloading instead...');
                 } else {
                     // User cancelled share
@@ -261,14 +288,6 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
         document.body.removeChild(link);
     };
 
-    const calculateBalance = () => {
-        // Use filtered transactions (current month) for balance, not all-time
-        return filteredTransactions.reduce((acc, curr) => {
-            const isLoanTaken = curr.type === 'loan' && curr.category.toLowerCase().includes('taken');
-            return curr.type === 'income' || isLoanTaken ? acc + curr.amount : acc - curr.amount;
-        }, 0);
-    };
-
     const calculateIncome = () => {
         return filteredTransactions
             .filter((t) => t.type === 'income' || (t.type === 'loan' && t.category.toLowerCase().includes('taken')))
@@ -281,8 +300,12 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
             .reduce((acc, curr) => acc + curr.amount, 0);
     };
 
+    const transactionsErrorMessage = isError
+        ? getErrorMessage(error, "Couldn't load transactions. Try again.")
+        : null;
+
     return (
-        <div className="bg-background min-h-screen relative pb-24">
+        <div className="app-page-shell app-safe-bottom relative">
             <ExpenseHeader
                 selectedMonth={selectedMonth}
                 selectedYear={selectedYear}
@@ -303,9 +326,24 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
             {/* Loan Summary Banner */}
             <LoanSummaryBanner transactions={transactions} />
 
+            {unreadNotificationCount > 0 && (
+                <div className="app-page-content lg:max-w-5xl lg:mx-auto mt-2">
+                    <button
+                        onClick={() => setIsNotificationCenterOpen(true)}
+                        className="w-full flex items-center gap-2.5 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-2.5 text-sm text-primary hover:bg-primary/10 transition-colors text-left"
+                    >
+                        <Bell className="w-4 h-4 shrink-0" />
+                        <span className="font-semibold">
+                            {unreadNotificationCount} unread notification{unreadNotificationCount === 1 ? '' : 's'}
+                        </span>
+                        <span className="ml-auto text-xs text-primary/60 font-medium">View →</span>
+                    </button>
+                </div>
+            )}
+
             {/* Refetch indicator */}
             {isFetching && !isLoading && (
-                <div className="flex items-center justify-center gap-1.5 py-1.5">
+                <div className="flex items-center justify-center gap-1.5 py-1.5" aria-live="polite">
                     <span className="text-[11px] text-muted-foreground font-medium">Refreshing</span>
                     <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce" style={{ animationDelay: '0ms' }} />
                     <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce" style={{ animationDelay: '120ms' }} />
@@ -313,24 +351,48 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
                 </div>
             )}
 
-            <div className="bg-background rounded-t-[32px] -mt-6 relative z-10 pt-6 min-h-[500px]">
-                <div className="px-4 md:px-0">
+            <div className="relative z-10 min-h-[500px]">
+                <div className="px-4 md:px-0 lg:max-w-5xl lg:mx-auto pt-2">
                     <PWAInstallGuide />
                 </div>
+                {transactionsErrorMessage && (
+                    <div className="app-page-content lg:max-w-5xl lg:mx-auto pt-4">
+                        <InlineError message={transactionsErrorMessage} onRetry={() => refetch()} />
+                    </div>
+                )}
                 {isLoading ? (
-                    <div className="px-6 space-y-4 pt-4">
-                        {[1, 2, 3, 4].map((i) => (
-                            <Skeleton key={i} className="h-20 w-full rounded-[32px]" />
-                        ))}
+                    <div className="app-page-content lg:max-w-5xl lg:mx-auto">
+                        <PageState
+                            variant="loading"
+                            title="Loading transactions"
+                            description="Fetching your latest records."
+                        />
+                    </div>
+                ) : filteredTransactions.length === 0 ? (
+                    <div className="app-page-content lg:max-w-5xl lg:mx-auto">
+                        <PageState
+                            variant="empty"
+                            title="No transactions in this month"
+                            description="Add your first expense, income, or loan entry for this period."
+                            actionLabel="Add transaction"
+                            onAction={handleOpenModal}
+                        />
                     </div>
                 ) : (
-                    <TransactionList
-                        transactions={filteredTransactions}
-                        onAddClick={handleOpenModal}
-                        onTransactionClick={handleTransactionClick}
-                        onDeleteTransaction={handleDeleteTransaction}
-                        loanVerificationMap={loanVerificationMap}
-                    />
+                    <>
+                        <div className="app-page-content lg:max-w-5xl lg:mx-auto mb-1">
+                            <p className="text-xs font-semibold tracking-wide uppercase text-muted-foreground">
+                                {filteredTransactions.length} transaction{filteredTransactions.length === 1 ? '' : 's'} this month
+                            </p>
+                        </div>
+                        <TransactionList
+                            transactions={filteredTransactions}
+                            onAddClick={handleOpenModal}
+                            onTransactionClick={handleTransactionClick}
+                            onDeleteTransaction={handleDeleteTransaction}
+                            loanVerificationMap={loanVerificationMap}
+                        />
+                    </>
                 )}
             </div>
 
@@ -355,6 +417,16 @@ export const ExpensesPage = ({ onProfileClick, onModalStateChange, onAnalyticsCl
             <NotificationCenterModal
                 isOpen={isNotificationCenterOpen}
                 onClose={() => setIsNotificationCenterOpen(false)}
+            />
+
+            <ConfirmActionDialog
+                open={!!pendingDeleteId}
+                onOpenChange={(open) => { if (!open) setPendingDeleteId(null); }}
+                title="Delete transaction?"
+                description="This will permanently remove this transaction from your records."
+                confirmLabel={deleteTransactionMutation.isPending ? 'Deleting...' : 'Delete'}
+                onConfirm={confirmDeleteTransaction}
+                destructive
             />
         </div>
     );

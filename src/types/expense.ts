@@ -44,7 +44,7 @@ export interface Person {
   createdAt: string;
 }
 
-export type TabType = 'expenses' | 'buckets' | 'trends' | 'network' | 'settings';
+export type TabType = 'expenses' | 'buckets' | 'trends' | 'timeline' | 'network' | 'settings';
 export type BucketTab = 'budgets' | 'goals';
 export type TrendsPeriod = 'month' | 'custom';
 export type CustomPeriod = 'last7days' | 'last30days' | 'last3months' | 'last6months' | 'thisyear';

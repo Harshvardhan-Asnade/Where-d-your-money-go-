@@ -3,20 +3,24 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
-import { Plus, Users, Trash2, ArrowLeft, ChevronRight } from 'lucide-react';
+import { Plus, Trash2, ArrowLeft, ChevronRight } from 'lucide-react';
 import { AddPersonModal } from '@/components/persons/AddPersonModal';
 import { useNavigate } from 'react-router-dom';
-import { useLanguage } from '@/context/LanguageContext';
 import { motion } from 'framer-motion';
+import { getErrorMessage } from '@/lib/errors';
+import { PageHeader } from '@/components/page/PageHeader';
+import { PageState } from '@/components/page/PageState';
+import { InlineError } from '@/components/page/InlineError';
+import { ConfirmActionDialog } from '@/components/page/ConfirmActionDialog';
+import type { Person } from '@/types/expense';
 
 export const PersonsPage = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
+    const [personToDelete, setPersonToDelete] = useState<Person | null>(null);
     const queryClient = useQueryClient();
     const navigate = useNavigate();
-    const { t } = useLanguage();
 
-    const { data: persons = [], isLoading } = useQuery({
+    const { data: persons = [], isLoading, isError, error, refetch } = useQuery({
         queryKey: ['persons'],
         queryFn: api.getPersons,
     });
@@ -28,8 +32,8 @@ export const PersonsPage = () => {
             toast.success('Person added successfully');
             setIsModalOpen(false);
         },
-        onError: (error: any) => {
-            toast.error(error.message || 'Failed to add person');
+        onError: (error: unknown) => {
+            toast.error(getErrorMessage(error, 'Failed to add person'));
         },
     });
 
@@ -39,20 +43,19 @@ export const PersonsPage = () => {
             queryClient.invalidateQueries({ queryKey: ['persons'] });
             toast.success('Person deleted successfully');
         },
-        onError: (error: any) => {
-            toast.error(error.message || 'Failed to delete person');
+        onError: (error: unknown) => {
+            toast.error(getErrorMessage(error, 'Failed to delete person'));
         },
     });
 
-    const handleDelete = (id: string) => {
-        if (confirmingDeleteId === id) {
-            deletePersonMutation.mutate(id);
-            setConfirmingDeleteId(null);
-        } else {
-            setConfirmingDeleteId(id);
-            // Auto-reset after 3 seconds if user doesn't confirm
-            setTimeout(() => setConfirmingDeleteId(prev => prev === id ? null : prev), 3000);
-        }
+    const handleDelete = (person: Person) => {
+        setPersonToDelete(person);
+    };
+
+    const confirmDelete = () => {
+        if (!personToDelete) return;
+        deletePersonMutation.mutate(personToDelete.id);
+        setPersonToDelete(null);
     };
 
     const handleAddPerson = (name: string) => {
@@ -60,7 +63,7 @@ export const PersonsPage = () => {
         const exists = persons.some((person) => person.name.trim().toLowerCase() === normalizedName);
 
         if (exists) {
-            toast.info('Person already exists');
+            toast.error('A person with that name already exists');
             setIsModalOpen(false);
             return;
         }
@@ -69,42 +72,41 @@ export const PersonsPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-background pb-24">
-            {/* Header */}
-            <div className="bg-card px-4 py-3 flex items-center gap-4 card-shadow sticky top-0 z-10">
-                <button
-                    className="p-2 rounded-full hover:bg-muted/50 transition-all active:scale-95"
-                    onClick={() => navigate(-1)}
-                    aria-label="Go back"
-                >
-                    <ArrowLeft className="w-5 h-5" />
-                </button>
-                <h1 className="text-xl font-bold">Manage Persons</h1>
-            </div>
+        <div className="app-page-shell app-safe-bottom">
+            <PageHeader
+                title="Manage Persons"
+                subtitle={`${persons.length} contact${persons.length === 1 ? '' : 's'}`}
+                leading={(
+                    <button
+                        className="p-2 rounded-full hover:bg-muted/50 transition-all active:scale-95"
+                        onClick={() => navigate(-1)}
+                        aria-label="Go back"
+                    >
+                        <ArrowLeft className="w-5 h-5" />
+                    </button>
+                )}
+            />
 
-            <div className="p-4">
+            <div className="app-page-content lg:max-w-4xl lg:mx-auto">
                 {isLoading ? (
-                    <div className="space-y-3">
-                        {[1, 2, 3].map(i => (
-                            <div key={i} className="bg-card p-4 rounded-2xl border border-border/50 flex items-center gap-3 animate-pulse">
-                                <div className="w-10 h-10 rounded-full bg-muted shrink-0" />
-                                <div className="space-y-2 flex-1">
-                                    <div className="h-4 bg-muted rounded w-32" />
-                                    <div className="h-3 bg-muted rounded w-24" />
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                    <PageState
+                        variant="loading"
+                        title="Loading people"
+                        description="Fetching your saved contacts."
+                    />
+                ) : isError ? (
+                    <InlineError
+                        message={getErrorMessage(error, "Couldn't load persons")}
+                        onRetry={() => refetch()}
+                    />
                 ) : persons.length === 0 ? (
-                    <div className="text-center py-16 px-4">
-                        <div className="w-20 h-20 mx-auto mb-5 bg-[hsl(var(--primary)/0.1)] rounded-[2rem] flex items-center justify-center -rotate-6 hover:rotate-0 transition-transform duration-300">
-                            <Users className="w-10 h-10 text-primary" />
-                        </div>
-                        <h3 className="text-xl font-bold mb-2 text-foreground/90">No persons added yet</h3>
-                        <p className="text-muted-foreground mb-8 max-w-[260px] mx-auto text-sm leading-relaxed">
-                            Add people you frequently split expenses with or track shared costs.
-                        </p>
-                    </div>
+                    <PageState
+                        variant="empty"
+                        title="No persons added yet"
+                        description="Add people you frequently split expenses with or track shared costs."
+                        actionLabel="Add person"
+                        onAction={() => setIsModalOpen(true)}
+                    />
                 ) : (
                     <div className="space-y-3">
                         {persons.map((person) => (
@@ -128,15 +130,11 @@ export const PersonsPage = () => {
 
                                 <div className="flex items-center gap-1">
                                     <motion.button
-                                        onClick={(e) => { e.stopPropagation(); handleDelete(person.id); }}
-                                        className={`p-2 rounded-xl transition-all opacity-0 group-hover:opacity-100 focus:opacity-100 text-xs font-semibold px-3 flex items-center gap-1 ${confirmingDeleteId === person.id
-                                                ? 'bg-destructive text-destructive-foreground opacity-100'
-                                                : 'text-muted-foreground hover:text-destructive hover:bg-destructive/10'
-                                            }`}
-                                        aria-label={confirmingDeleteId === person.id ? 'Confirm delete' : `Delete ${person.name}`}
+                                        onClick={(e) => { e.stopPropagation(); handleDelete(person); }}
+                                        className="p-2 rounded-xl transition-all opacity-0 group-hover:opacity-100 focus:opacity-100 text-xs font-semibold px-3 flex items-center gap-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                                        aria-label={`Delete ${person.name}`}
                                     >
                                         <Trash2 className="w-4 h-4" />
-                                        {confirmingDeleteId === person.id && <span>Confirm?</span>}
                                     </motion.button>
                                     <ChevronRight className="w-5 h-5 text-muted-foreground/50 group-hover:text-primary transition-colors" />
                                 </div>
@@ -149,7 +147,8 @@ export const PersonsPage = () => {
             {/* FAB */}
             <button
                 onClick={() => setIsModalOpen(true)}
-                className="fixed bottom-24 right-6 w-14 h-14 bg-[#88E2C8] text-[#0D3E36] rounded-[24px] shadow-lg flex items-center justify-center active:scale-95 transition-transform z-20 md:left-auto md:right-auto md:ml-[14rem]"
+                className="fixed right-6 w-14 h-14 bg-[#88E2C8] text-[#0D3E36] rounded-[24px] shadow-lg flex items-center justify-center active:scale-95 transition-transform z-20 md:left-auto md:right-auto md:ml-[14rem]"
+                style={{ bottom: 'max(6rem, calc(6rem + env(safe-area-inset-bottom, 0px)))' }}
                 aria-label="Add new person"
             >
                 <Plus className="w-6 h-6" strokeWidth={2.5} />
@@ -160,6 +159,18 @@ export const PersonsPage = () => {
                 onClose={() => setIsModalOpen(false)}
                 onAdd={handleAddPerson}
                 isLoading={createPersonMutation.isPending}
+            />
+
+            <ConfirmActionDialog
+                open={!!personToDelete}
+                onOpenChange={(open) => {
+                    if (!open) setPersonToDelete(null);
+                }}
+                title="Delete person?"
+                description={personToDelete ? `${personToDelete.name} will be removed from your saved persons.` : 'This person will be removed.'}
+                confirmLabel={deletePersonMutation.isPending ? 'Deleting...' : 'Delete'}
+                onConfirm={confirmDelete}
+                destructive
             />
         </div>
     );

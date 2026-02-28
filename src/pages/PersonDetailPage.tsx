@@ -5,6 +5,10 @@ import { useCurrency } from '@/context/CurrencyContext';
 import { PersonTimeline } from '@/components/persons/PersonTimeline';
 import { ArrowLeft, TrendingUp, TrendingDown, Scale } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { PageHeader } from '@/components/page/PageHeader';
+import { PageState } from '@/components/page/PageState';
+import { InlineError } from '@/components/page/InlineError';
+import { getErrorMessage } from '@/lib/errors';
 
 export const PersonDetailPage = () => {
     const { personName } = useParams<{ personName: string }>();
@@ -12,9 +16,20 @@ export const PersonDetailPage = () => {
     const { formatAmount } = useCurrency();
     const decodedName = decodeURIComponent(personName || '');
 
-    const { data: transactions = [], isLoading } = useQuery({
+    const {
+        data: transactions = [],
+        isLoading,
+        isError,
+        error,
+        refetch,
+    } = useQuery({
         queryKey: ['transactions'],
         queryFn: api.getTransactions,
+    });
+
+    const { data: persons = [] } = useQuery({
+        queryKey: ['persons'],
+        queryFn: api.getPersons,
     });
 
     // Filter loan transactions for this person
@@ -31,37 +46,56 @@ export const PersonDetailPage = () => {
         .reduce((s, t) => s + t.amount, 0);
 
     const netBalance = totalGiven - totalTaken;
+    const personExists = persons.some((person) => person.name.toLowerCase() === decodedName.toLowerCase());
+    const hasLoanHistory = loanTransactions.length > 0;
+    const shouldShowMissingState = !isLoading && decodedName && !personExists && !hasLoanHistory;
 
     return (
-        <div className="min-h-screen bg-background pb-24">
-            {/* Header */}
-            <div className="bg-card px-4 py-3 flex items-center gap-4 card-shadow sticky top-0 z-30">
-                <button
-                    className="p-2 rounded-full hover:bg-muted/50 transition-all active:scale-95"
-                    onClick={() => navigate(-1)}
-                    aria-label="Go back"
-                >
-                    <ArrowLeft className="w-5 h-5" />
-                </button>
-                <div className="flex items-center gap-3">
+        <div className="app-page-shell app-safe-bottom">
+            <PageHeader
+                title={decodedName || 'Person'}
+                subtitle={`${loanTransactions.length} transaction${loanTransactions.length !== 1 ? 's' : ''}`}
+                leading={(
+                    <button
+                        className="p-2 rounded-full hover:bg-muted/50 transition-all active:scale-95"
+                        onClick={() => navigate(-1)}
+                        aria-label="Go back"
+                    >
+                        <ArrowLeft className="w-5 h-5" />
+                    </button>
+                )}
+                icon={decodedName ? (
                     <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">
                         {decodedName.charAt(0).toUpperCase()}
                     </div>
-                    <div>
-                        <h1 className="text-lg font-bold leading-tight">{decodedName}</h1>
-                        <p className="text-xs text-muted-foreground">
-                            {loanTransactions.length} transaction{loanTransactions.length !== 1 ? 's' : ''}
-                        </p>
-                    </div>
-                </div>
-            </div>
+                ) : undefined}
+            />
 
             {/* Loading Skeleton */}
             {isLoading ? (
-                <div className="p-4 space-y-4">
-                    {[1, 2, 3].map((i) => (
-                        <div key={i} className="h-24 bg-muted/50 rounded-2xl animate-pulse" />
-                    ))}
+                <div className="app-page-content lg:max-w-4xl lg:mx-auto">
+                    <PageState
+                        variant="loading"
+                        title="Loading person details"
+                        description="Gathering related loan activity."
+                    />
+                </div>
+            ) : isError ? (
+                <div className="app-page-content lg:max-w-4xl lg:mx-auto pt-4">
+                    <InlineError
+                        message={getErrorMessage(error, "Couldn't load person details")}
+                        onRetry={() => refetch()}
+                    />
+                </div>
+            ) : shouldShowMissingState ? (
+                <div className="app-page-content lg:max-w-4xl lg:mx-auto pt-4">
+                    <PageState
+                        variant="empty"
+                        title="Person not found"
+                        description="This contact was deleted or does not exist anymore."
+                        actionLabel="Back to persons"
+                        onAction={() => navigate('/persons')}
+                    />
                 </div>
             ) : (
                 <>
@@ -71,7 +105,7 @@ export const PersonDetailPage = () => {
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-                            className="px-4 pt-4 pb-1 grid grid-cols-3 gap-2"
+                            className="app-page-content pt-4 pb-1 lg:max-w-4xl lg:mx-auto grid grid-cols-3 gap-2"
                         >
                             {/* Given */}
                             <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-3 text-center">
@@ -124,7 +158,7 @@ export const PersonDetailPage = () => {
 
                     {/* Timeline section heading */}
                     {loanTransactions.length > 0 && (
-                        <div className="px-4 pt-4 pb-1">
+                        <div className="app-page-content pt-4 pb-1 lg:max-w-4xl lg:mx-auto">
                             <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
                                 Transaction Timeline
                             </h2>

@@ -14,68 +14,88 @@ import {
   User,
 } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { CategoryManagementModal } from '@/components/settings/CategoryManagementModal';
-import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useLanguage } from '@/context/LanguageContext';
-import { useCurrency, CurrencyCode } from '@/context/CurrencyContext';
+import { useCurrency } from '@/context/CurrencyContext';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { getErrorMessage } from '@/lib/errors';
+import { ConfirmActionDialog } from '@/components/page/ConfirmActionDialog';
+import { PageHeader } from '@/components/page/PageHeader';
 
-export const SettingsPage = () => {
+interface SettingsPageProps {
+  onModalStateChange?: (isOpen: boolean) => void;
+}
+
+export const SettingsPage = ({ onModalStateChange }: SettingsPageProps = {}) => {
   const [dailyReminders, setDailyReminders] = useState(true);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [isSignOutDialogOpen, setIsSignOutDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const { signOut, user, profilePhoto, displayName, username } = useAuth();
   const navigate = useNavigate();
   const { language, setLanguage, t } = useLanguage();
   const { currency, setCurrency, availableCurrencies } = useCurrency();
 
-  const { data: transactions = [] } = useQuery({
-    queryKey: ['transactions'],
-    queryFn: api.getTransactions,
-  });
+  // We can leave this if we need it for other things, but for export we'll fetch on demand.
+  // Not strictly needed in SettingsPage except maybe for displaying a count, 
+  // but let's keep it as is.
 
-  const handleExportData = () => {
-    if (transactions.length === 0) {
-      toast.error('No transactions to export');
-      return;
+  useEffect(() => {
+    const hasModalOpen = isCategoryModalOpen || isDeleteDialogOpen || isSignOutDialogOpen;
+    onModalStateChange?.(hasModalOpen);
+    return () => onModalStateChange?.(false);
+  }, [isCategoryModalOpen, isDeleteDialogOpen, isSignOutDialogOpen, onModalStateChange]);
+
+  const handleExportData = async () => {
+    try {
+      toast.info('Preparing export...');
+      const allTransactions = await api.getTransactions();
+
+      if (allTransactions.length === 0) {
+        toast.error('No transactions to export');
+        return;
+      }
+
+      // Create CSV content
+      const headers = ['Date', 'Title', 'Category', 'Amount', 'Type', 'Person'];
+      const csvContent = [
+        headers.join(','),
+        ...allTransactions.map(t => [
+          t.date,
+          `"${t.title.replace(/"/g, '""')}"`, // escape quotes in title
+          `"${t.category}"`,
+          t.amount,
+          t.type,
+          t.person ? `"${t.person}"` : ''
+        ].join(','))
+      ].join('\n');
+
+      // Create and download file
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `transactions_${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      toast.success('Transactions exported successfully!');
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Failed to export data'));
     }
-
-    // Create CSV content
-    const headers = ['Date', 'Title', 'Category', 'Amount', 'Type', 'Person'];
-    const csvContent = [
-      headers.join(','),
-      ...transactions.map(t => [
-        t.date,
-        `"${t.title}"`,
-        t.category,
-        t.amount,
-        t.type,
-        t.person || ''
-      ].join(','))
-    ].join('\n');
-
-    // Create and download file
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', `transactions_${new Date().toISOString().split('T')[0]}.csv`);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    toast.success('Transactions exported successfully!');
   };
 
   const handleSignOut = async () => {
@@ -83,26 +103,26 @@ export const SettingsPage = () => {
       await signOut();
       toast.success('Signed out successfully');
       navigate('/auth');
-    } catch (error: any) {
-      toast.error('Error signing out');
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, 'Error signing out'));
     }
   };
 
   const handleDeleteAccount = async () => {
-    if (!confirmingDelete) {
-      setConfirmingDelete(true);
-      setTimeout(() => setConfirmingDelete(false), 5000);
-      return;
-    }
+    if (isDeletingAccount) return;
+    setIsDeletingAccount(true);
     try {
       await api.deleteAllUserData();
       await signOut();
       toast.success("Account data deleted and signed out.");
       navigate('/auth');
-    } catch (error: any) {
-      toast.error("Failed to delete account data: " + error.message);
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, 'Failed to delete account data'));
+    } finally {
+      setIsDeletingAccount(false);
+      setIsDeleteDialogOpen(false);
     }
-  }
+  };
 
   const handleReminderToggle = async (checked: boolean) => {
     setDailyReminders(checked);
@@ -141,17 +161,15 @@ export const SettingsPage = () => {
   const avatarUrl = profilePhoto || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.email || 'default'}`;
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      {/* Header */}
-      <div className="bg-card elevation-1 border-b border-border/50 sticky top-0 z-30 pb-2">
-        <div className="px-6 py-4 flex items-center gap-3 lg:max-w-4xl lg:mx-auto">
-          <User className="w-6 h-6 text-primary" />
-          <h1 className="text-xl font-bold">{t('settings')}</h1>
-        </div>
-      </div>
+    <div className="app-page-shell app-safe-bottom">
+      <PageHeader
+        title={t('settings')}
+        subtitle="Manage account, preferences, and data"
+        icon={<User className="w-6 h-6 text-primary" />}
+      />
 
       {/* Profile Section */}
-      <div className="p-4 pt-6 lg:max-w-4xl lg:mx-auto lg:w-full">
+      <div className="app-page-content pt-6 lg:max-w-4xl lg:mx-auto lg:w-full">
         <div className="bg-gradient-to-br from-primary/10 via-secondary/20 to-primary/10 rounded-[2rem] p-6 elevation-1 hover:elevation-2 transition-smooth">
           <div className="flex items-center gap-4">
             {/* Avatar with Google photo or fallback */}
@@ -200,22 +218,12 @@ export const SettingsPage = () => {
         </div>
       </div>
 
-      {/* Data & Preferences Section */}
+      {/* Preferences Section */}
       <div className="px-4 mb-6 lg:max-w-4xl lg:mx-auto">
         <h3 className="text-sm font-semibold text-primary tracking-wide mb-3 px-2">
-          {t('preferences')}
+          Preferences
         </h3>
         <div className="bg-card rounded-[1.5rem] elevation-1 border border-border/40 overflow-hidden flex flex-col">
-          <button
-            onClick={handleExportData}
-            className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
-          >
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center mr-4">
-              <Download className="w-5 h-5 text-blue-600" />
-            </div>
-            <span className="flex-1 text-left font-semibold text-sm">{t('export_data')}</span>
-            <ChevronRight className="w-5 h-5 text-muted-foreground" />
-          </button>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -237,17 +245,6 @@ export const SettingsPage = () => {
               <DropdownMenuItem onClick={() => setLanguage('hi')}>Hindi (हिंदी)</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-
-          <button
-            onClick={() => setIsCategoryModalOpen(true)}
-            className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
-          >
-            <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center mr-4">
-              <FolderOpen className="w-5 h-5 text-orange-600" />
-            </div>
-            <span className="flex-1 text-left font-semibold text-sm">{t('manage_categories')}</span>
-            <ChevronRight className="w-5 h-5 text-muted-foreground" />
-          </button>
 
 
           <DropdownMenu>
@@ -285,10 +282,40 @@ export const SettingsPage = () => {
         </div>
       </div>
 
+      {/* Data Management Section */}
+      <div className="px-4 mb-6 lg:max-w-4xl lg:mx-auto">
+        <h3 className="text-sm font-semibold text-primary tracking-wide mb-3 px-2">
+          Data Management
+        </h3>
+        <div className="bg-card rounded-[1.5rem] elevation-1 border border-border/40 overflow-hidden flex flex-col">
+          <button
+            onClick={() => setIsCategoryModalOpen(true)}
+            className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
+          >
+            <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center mr-4">
+              <FolderOpen className="w-5 h-5 text-orange-600" />
+            </div>
+            <span className="flex-1 text-left font-semibold text-sm">{t('manage_categories')}</span>
+            <ChevronRight className="w-5 h-5 text-muted-foreground" />
+          </button>
+
+          <button
+            onClick={handleExportData}
+            className="w-full flex items-center px-5 py-4 state-layer interactive-card relative text-left"
+          >
+            <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center mr-4">
+              <Download className="w-5 h-5 text-blue-600" />
+            </div>
+            <span className="flex-1 text-left font-semibold text-sm">{t('export_data')}</span>
+            <ChevronRight className="w-5 h-5 text-muted-foreground" />
+          </button>
+        </div>
+      </div>
+
       {/* About App Section */}
       <div className="px-4 mb-6 lg:max-w-4xl lg:mx-auto">
         <h3 className="text-sm font-semibold text-primary tracking-wide mb-3 px-2">
-          {t('about')}
+          Support & About
         </h3>
         <div className="bg-card rounded-[1.5rem] elevation-1 border border-border/40 overflow-hidden flex flex-col">
           {/* Privacy Policy REMOVED as requested */}
@@ -335,8 +362,8 @@ export const SettingsPage = () => {
         </h3>
         <div className="bg-card rounded-[1.5rem] elevation-1 border border-border/40 overflow-hidden flex flex-col">
           <button
-            onClick={handleSignOut}
-            className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
+            onClick={() => setIsSignOutDialogOpen(true)}
+            className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left hover:bg-slate-500/5"
           >
             <div className="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center mr-4">
               <LogOut className="w-5 h-5 text-slate-600" />
@@ -345,22 +372,15 @@ export const SettingsPage = () => {
           </button>
 
           <button
-            onClick={handleDeleteAccount}
-            className={`w-full flex items-center px-5 py-4 transition-colors relative text-left ${confirmingDelete
-              ? 'bg-destructive/15 rounded-b-3xl'
-              : 'hover:bg-destructive/10'
-              }`}
+            onClick={() => setIsDeleteDialogOpen(true)}
+            className="w-full flex items-center px-5 py-4 transition-colors relative text-left hover:bg-destructive/10"
           >
             <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center mr-4 shrink-0">
               <Trash2 className="w-5 h-5 text-red-600" />
             </div>
             <div className="flex-1 text-left">
-              <span className="font-medium text-sm text-destructive block">
-                {confirmingDelete ? '⚠️ Tap again to confirm delete' : t('delete_account')}
-              </span>
-              {confirmingDelete && (
-                <span className="text-xs text-destructive/70">This will wipe all your data. Cannot be undone.</span>
-              )}
+              <span className="font-medium text-sm text-destructive block">{t('delete_account')}</span>
+              <span className="text-xs text-destructive/70">All account data will be permanently removed.</span>
             </div>
           </button>
         </div>
@@ -370,6 +390,25 @@ export const SettingsPage = () => {
       <CategoryManagementModal
         isOpen={isCategoryModalOpen}
         onClose={() => setIsCategoryModalOpen(false)}
+      />
+
+      <ConfirmActionDialog
+        open={isSignOutDialogOpen}
+        onOpenChange={setIsSignOutDialogOpen}
+        title="Sign Out"
+        description="Are you sure you want to log out of your account on this device?"
+        confirmLabel="Sign out"
+        onConfirm={handleSignOut}
+      />
+
+      <ConfirmActionDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        title="Delete account data?"
+        description="This will permanently remove your transactions, categories, goals, budgets, and network data."
+        confirmLabel={isDeletingAccount ? 'Deleting...' : 'Delete account'}
+        onConfirm={handleDeleteAccount}
+        destructive
       />
     </div>
   );

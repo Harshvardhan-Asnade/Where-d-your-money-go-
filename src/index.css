@@ -84,6 +84,10 @@
     font-family: var(--font-display);
   }
 
+  #root {
+    min-height: 100vh;
+  }
+
   /* Keyboard Focus Indicators - Accessible & Premium */
   *:focus-visible {
     @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
@@ -259,5 +263,49 @@
 
   .focus-ring {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  .app-page-shell {
+    @apply min-h-screen bg-background;
+  }
+
+  .app-page-content {
+    @apply px-4 md:px-6;
+  }
+
+  .app-section {
+    @apply py-4 md:py-5;
+  }
+
+  .app-header-row {
+    @apply flex items-center justify-between gap-3 py-4;
+  }
+
+  .app-sticky-header {
+    @apply bg-card/95 backdrop-blur-md border-b border-border/60;
+  }
+
+  .app-safe-bottom {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-card-density {
+    @apply rounded-3xl border border-border/50 bg-card p-4 md:p-5;
+  }
+
+  .app-field-density {
+    @apply h-12 rounded-2xl px-4;
+  }
+
+  .app-button-density {
+    @apply h-11 rounded-2xl px-4 font-semibold;
+  }
+
+  .app-skeleton {
+    @apply bg-muted/70 rounded-2xl animate-pulse;
+  }
+
+  .app-modal-overlay {
+    @apply bg-foreground/35 backdrop-blur-sm;
   }
 }

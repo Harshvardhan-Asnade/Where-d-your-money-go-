@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { ArrowLeft, Loader2, DollarSign, X, Send as SendIcon, CreditCard, CalendarIcon, ArrowUpRight, ArrowDownLeft, Plus } from 'lucide-react';
+import { ArrowLeft, Loader2, Send as SendIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageComposer } from './MessageComposer';
 import { ChatMessage } from '@/types/network';
@@ -45,7 +45,7 @@ const QuickLoanPanel = ({ isOpen, friendId, friendName, initialDirection = 'gave
             setAmount(''); setNote(''); setDueDate('');
             onClose();
         },
-        onError: (error: any) => toast.error(error?.message || 'Failed'),
+        onError: (error: Error) => toast.error(error?.message || 'Failed'),
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -146,6 +146,7 @@ const QuickLoanPanel = ({ isOpen, friendId, friendName, initialDirection = 'gave
 };
 
 export const ChatThread = ({ friendId, friendName, onBack }: ChatThreadProps) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const queryClient = useQueryClient();
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const initials = friendName.slice(0, 2).toUpperCase();

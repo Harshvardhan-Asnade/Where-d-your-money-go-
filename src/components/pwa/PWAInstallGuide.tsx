@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Download, X, Share } from "lucide-react";
 
 export function PWAInstallGuide() {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
     const [isInstallable, setIsInstallable] = useState(false);
     const [isIOSPrompt, setIsIOSPrompt] = useState(false);
@@ -17,6 +18,7 @@ export function PWAInstallGuide() {
         }
 
         const isIOS =
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
         const isSafari = /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent);
 
@@ -67,34 +69,27 @@ export function PWAInstallGuide() {
 
     if (isInstallable) {
         return (
-            <div className="bg-gradient-to-r from-primary/10 to-transparent border border-primary/20 rounded-xl p-4 mb-6 flex items-start gap-4 shadow-sm relative overflow-hidden">
-                <div className="absolute right-0 top-0 h-full w-24 bg-gradient-to-l from-primary/5 to-transparent pointer-events-none" />
-
-                <div className="bg-primary/20 p-2.5 rounded-full flex-shrink-0 mt-0.5 relative z-10">
+            <div className="bg-primary/5 hover:bg-primary/10 transition-colors border border-primary/10 rounded-2xl p-3 mb-6 flex items-center gap-3 relative shadow-sm">
+                <div className="bg-primary/10 p-2.5 rounded-full flex-shrink-0">
                     <Download className="w-5 h-5 text-primary" />
                 </div>
 
-                <div className="flex-1 relative z-10">
-                    <h4 className="font-semibold text-foreground text-sm leading-tight mb-1 tracking-tight">
+                <div className="flex-1 flex items-center justify-between">
+                    <h4 className="font-semibold text-foreground text-sm tracking-tight">
                         Install the App
                     </h4>
-                    <p className="text-muted-foreground text-xs leading-relaxed max-w-[90%]">
-                        Get quick access from your home screen and a better full-screen experience.
-                    </p>
-                    <div className="mt-3">
-                        <Button
-                            onClick={handleInstallClick}
-                            size="sm"
-                            className="h-8 text-xs font-medium px-4 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
-                        >
-                            Download App
-                        </Button>
-                    </div>
+                    <Button
+                        onClick={handleInstallClick}
+                        size="sm"
+                        className="h-8 text-xs font-semibold px-4 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+                    >
+                        Download
+                    </Button>
                 </div>
 
                 <button
                     onClick={handleDismiss}
-                    className="p-1.5 -mr-1 -mt-1 text-muted-foreground/60 hover:text-muted-foreground hover:bg-secondary/50 rounded-full transition-colors relative z-10"
+                    className="p-1 -mr-1 text-muted-foreground/50 hover:text-foreground transition-colors absolute right-3 top-1/2 -translate-y-1/2"
                     aria-label="Dismiss message"
                 >
                     <X className="w-4 h-4" />
@@ -105,26 +100,24 @@ export function PWAInstallGuide() {
 
     if (isIOSPrompt) {
         return (
-            <div className="bg-gradient-to-r from-primary/10 to-transparent border border-primary/20 rounded-xl p-4 mb-6 relative overflow-hidden text-sm">
-                <div className="absolute right-0 top-0 h-full w-24 bg-gradient-to-l from-primary/5 to-transparent pointer-events-none" />
-
-                <div className="flex items-start gap-4">
-                    <div className="bg-primary/20 p-2.5 rounded-full flex-shrink-0 mt-0.5 relative z-10">
+            <div className="bg-primary/5 hover:bg-primary/10 transition-colors border border-primary/10 rounded-2xl p-3 mb-6 relative shadow-sm text-sm">
+                <div className="flex items-start gap-3 w-full pr-6">
+                    <div className="bg-primary/10 p-2.5 rounded-full flex-shrink-0">
                         <Download className="w-5 h-5 text-primary" />
                     </div>
 
-                    <div className="flex-1 relative z-10">
-                        <h4 className="font-semibold text-foreground text-sm leading-tight mb-1 tracking-tight">
+                    <div className="flex-1 flex flex-col justify-center">
+                        <h4 className="font-semibold text-foreground text-sm tracking-tight">
                             Install the App
                         </h4>
-                        <p className="text-muted-foreground text-xs leading-relaxed max-w-[95%]">
-                            To install this app on your iPhone or iPad, tap the <Share className="inline w-3 h-3 mx-1 text-primary" /> icon in the Safari menu bar and select <strong>"Add to Home Screen"</strong>.
+                        <p className="text-muted-foreground text-xs leading-relaxed mt-1">
+                            To install this app on your iPhone or iPad, tap the <Share className="inline w-3 h-3 mx-[2px] text-primary" /> icon in the Safari menu bar and select <strong>"Add to Home Screen"</strong>.
                         </p>
                     </div>
 
                     <button
                         onClick={handleDismiss}
-                        className="p-1.5 -mr-1 -mt-1 text-muted-foreground/60 hover:text-muted-foreground hover:bg-secondary/50 rounded-full transition-colors relative z-10"
+                        className="p-1 text-muted-foreground/50 hover:text-foreground transition-colors absolute right-2 top-2"
                         aria-label="Dismiss message"
                     >
                         <X className="w-4 h-4" />

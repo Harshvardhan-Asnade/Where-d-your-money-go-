@@ -1,0 +1,146 @@
+
+> whered-your-money-go@1.0.0 lint
+> eslint .
+
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/buckets/BudgetCreationModal.tsx
+  9:10  warning  'cn' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/expenses/AddTransactionModal.tsx
+    2:19  warning  'Info' is defined but never used                                                                             @typescript-eslint/no-unused-vars
+   72:22  warning  Unexpected any. Specify a different type                                                                     @typescript-eslint/no-explicit-any
+   87:22  warning  Unexpected any. Specify a different type                                                                     @typescript-eslint/no-explicit-any
+  100:6   warning  React Hook useEffect has a missing dependency: 'category'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/expenses/ExpenseHeader.tsx
+  14:10  warning  'AmountText' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/expenses/NotificationCenterModal.tsx
+  10:10  warning  'StatusChip' is defined but never used     @typescript-eslint/no-unused-vars
+  22:13  warning  'user' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  47:83  warning  'method' is defined but never used         @typescript-eslint/no-unused-vars
+  72:25  warning  Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/expenses/TransactionItem.tsx
+  133:10  warning  'hasHinted' is assigned a value but never used                                                        @typescript-eslint/no-unused-vars
+  133:21  warning  'setHasHinted' is assigned a value but never used                                                     @typescript-eslint/no-unused-vars
+  163:6   warning  React Hook useEffect has a missing dependency: 'x'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  165:34  warning  Unexpected any. Specify a different type                                                              @typescript-eslint/no-explicit-any
+  165:45  warning  Unexpected any. Specify a different type                                                              @typescript-eslint/no-explicit-any
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/network/ChatList.tsx
+  3:25  warning  'Loader2' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/network/ChatThread.tsx
+    4:30   warning  'DollarSign' is defined but never used            @typescript-eslint/no-unused-vars
+    4:42   warning  'X' is defined but never used                     @typescript-eslint/no-unused-vars
+    4:63   warning  'CreditCard' is defined but never used            @typescript-eslint/no-unused-vars
+    4:75   warning  'CalendarIcon' is defined but never used          @typescript-eslint/no-unused-vars
+    4:89   warning  'ArrowUpRight' is defined but never used          @typescript-eslint/no-unused-vars
+    4:103  warning  'ArrowDownLeft' is defined but never used         @typescript-eslint/no-unused-vars
+    4:118  warning  'Plus' is defined but never used                  @typescript-eslint/no-unused-vars
+   48:26   warning  Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
+  149:11   warning  'queryClient' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/network/MessageComposer.tsx
+  23:26  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/pwa/PWAInstallGuide.tsx
+   6:58  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  20:73  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/pwa/PWAUpdatePrompt.tsx
+  1:10  warning  'useEffect' is defined but never used  @typescript-eslint/no-unused-vars
+  1:21  warning  'useState' is defined but never used   @typescript-eslint/no-unused-vars
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/settings/CategoryManagementModal.tsx
+   2:27  warning  'Edit2' is defined but never used                            @typescript-eslint/no-unused-vars
+  26:12  warning  'editingId' is assigned a value but never used               @typescript-eslint/no-unused-vars
+  48:26  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  53:11  warning  'updateCategoryMutation' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  61:26  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  72:26  warning  Unexpected any. Specify a different type                     @typescript-eslint/no-explicit-any
+  91:11  warning  'allCategories' is assigned a value but never used           @typescript-eslint/no-unused-vars
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/theme-provider.tsx
+  25:5   warning  'defaultTheme' is assigned a value but never used                                                                               @typescript-eslint/no-unused-vars
+  26:5   warning  'storageKey' is assigned a value but never used                                                                                 @typescript-eslint/no-unused-vars
+  28:19  warning  'setTheme' is assigned a value but never used                                                                                   @typescript-eslint/no-unused-vars
+  38:20  warning  'theme' is defined but never used                                                                                               @typescript-eslint/no-unused-vars
+  50:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/trends/TrendsHeader.tsx
+  34:21  warning  'formatAmount' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/ui/AmountText.tsx
+  3:10  warning  'motion' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/ui/StatusChip.tsx
+  20:78  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/ui/badge.tsx
+  29:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/ui/button.tsx
+  47:18  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/ui/calendar.tsx
+  45:25  warning  '_props' is defined but never used  @typescript-eslint/no-unused-vars
+  46:26  warning  '_props' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/ui/chart.tsx
+  62:55  warning  '_' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/ui/form.tsx
+  129:10  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/ui/sidebar.tsx
+  636:3  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/ui/sonner.tsx
+  37:19  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/components/ui/toggle.tsx
+  37:18  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/context/AuthContext.tsx
+   42:34  warning  Unexpected any. Specify a different type                                                                                        @typescript-eslint/no-explicit-any
+   43:47  warning  Unexpected any. Specify a different type                                                                                        @typescript-eslint/no-explicit-any
+  154:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/context/CurrencyContext.tsx
+  65:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/context/LanguageContext.tsx
+  38:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/hooks/use-toast.ts
+  15:7  warning  'actionTypes' is assigned a value but only used as a type  @typescript-eslint/no-unused-vars
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/hooks/useRealtimeSubscriptions.ts
+  80:41  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/lib/demoApi.ts
+  226:34  warning  '_targetUsername' is defined but never used  @typescript-eslint/no-unused-vars
+  230:37  warning  '_inviteId' is defined but never used        @typescript-eslint/no-unused-vars
+  230:56  warning  '_action' is defined but never used          @typescript-eslint/no-unused-vars
+  240:31  warning  '_payload' is defined but never used         @typescript-eslint/no-unused-vars
+  252:30  warning  '_loanId' is defined but never used          @typescript-eslint/no-unused-vars
+  252:47  warning  '_amount' is defined but never used          @typescript-eslint/no-unused-vars
+  252:64  warning  '_note' is defined but never used            @typescript-eslint/no-unused-vars
+  256:29  warning  '_repaymentId' is defined but never used     @typescript-eslint/no-unused-vars
+  256:51  warning  '_action' is defined but never used          @typescript-eslint/no-unused-vars
+  293:48  warning  '_limit' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  318:32  warning  '_threadId' is defined but never used        @typescript-eslint/no-unused-vars
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/pages/ExpensesPage.tsx
+  39:14  warning  '_error' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/src/pages/Index.test.tsx
+  9:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/harshvardhan/Developer/Where-d-your-money-go-/vite.config.ts
+  7:38  warning  '_mode' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 75 problems (0 errors, 75 warnings)
+
