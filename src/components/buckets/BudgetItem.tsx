@@ -8,9 +8,10 @@ import { useCurrency } from '@/context/CurrencyContext';
 interface BudgetItemProps {
     budget: Budget;
     onDelete: (id: string) => void;
+    isConfirming?: boolean;
 }
 
-export const BudgetItem = ({ budget, onDelete }: BudgetItemProps) => {
+export const BudgetItem = ({ budget, onDelete, isConfirming = false }: BudgetItemProps) => {
     const category = defaultCategories.find(c => c.name === budget.category);
     const percentage = Math.min((budget.spent / budget.limit) * 100, 100);
     const { currency } = useCurrency();
@@ -53,11 +54,17 @@ export const BudgetItem = ({ budget, onDelete }: BudgetItemProps) => {
                 </div>
                 <Button
                     variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                    size={isConfirming ? 'sm' : 'icon'}
+                    className={cn(
+                        'h-8 transition-all',
+                        isConfirming
+                            ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90 px-3 gap-1.5 text-xs font-semibold'
+                            : 'w-8 text-destructive hover:text-destructive hover:bg-destructive/10'
+                    )}
                     onClick={() => onDelete(budget.id)}
                 >
                     <Trash2 className="h-4 w-4" />
+                    {isConfirming && <span>Confirm?</span>}
                 </Button>
             </div>
 

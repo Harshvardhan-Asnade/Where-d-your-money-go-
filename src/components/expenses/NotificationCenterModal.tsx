@@ -75,20 +75,25 @@ export const NotificationCenterModal = ({ isOpen, onClose }: NotificationCenterM
     };
 
     const getNotificationIcon = (type: string, isRead: boolean) => {
+        const opacity = isRead ? 'opacity-50' : '';
         switch (type) {
             case 'connection_invite':
             case 'connection_accepted':
             case 'invite_received':
-                return <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0", isRead ? "bg-blue-50 text-blue-400" : "bg-blue-100 text-blue-600")}><CheckCircle className="w-5 h-5" /></div>;
+                return <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-blue-500/15 text-blue-500", opacity)}><CheckCircle className="w-5 h-5" /></div>;
             case 'loan_request':
-                return <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0", isRead ? "bg-amber-50 text-amber-400" : "bg-amber-100 text-amber-600")}><Clock className="w-5 h-5" /></div>;
+                return <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-amber-500/15 text-amber-500", opacity)}><Clock className="w-5 h-5" /></div>;
             case 'loan_repaid':
             case 'repayment_request':
-                return <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0", isRead ? "bg-emerald-50 text-emerald-400" : "bg-emerald-100 text-emerald-600")}><CheckCircle className="w-5 h-5" /></div>;
+            case 'repayment_reviewed':
+            case 'loan_accepted':
+                return <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-emerald-500/15 text-emerald-500", opacity)}><CheckCircle className="w-5 h-5" /></div>;
+            case 'loan_rejected':
+                return <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-red-500/15 text-red-500", opacity)}><XCircle className="w-5 h-5" /></div>;
             case 'chat_message':
-                return <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0", isRead ? "bg-purple-50 text-purple-400" : "bg-purple-100 text-purple-600")}><BellRing className="w-5 h-5" /></div>;
+                return <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-purple-500/15 text-purple-500", opacity)}><BellRing className="w-5 h-5" /></div>;
             default:
-                return <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0", isRead ? "bg-gray-50 text-gray-400" : "bg-gray-100 text-gray-600")}><BellRing className="w-5 h-5" /></div>;
+                return <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-muted text-muted-foreground", opacity)}><BellRing className="w-5 h-5" /></div>;
         }
     };
 

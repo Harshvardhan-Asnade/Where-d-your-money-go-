@@ -4,13 +4,15 @@ import { api } from '@/lib/api';
 import {
     Users, UserPlus, Mail, MailOpen, Check, X,
     Loader2, Send, ChevronDown, ChevronUp,
-    MessageSquare, DollarSign, AlignJustify, Grip
+    MessageSquare, DollarSign, AlignJustify, Grip,
+    User, Plus, ChevronRight, Trash2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { PersonConnection, ConnectionInvite } from '@/types/network';
 import { ChatList } from '@/components/network/ChatList';
 import { ChatThread } from '@/components/network/ChatThread';
+import { AddPersonModal } from '@/components/persons/AddPersonModal';
 import { cn } from '@/lib/utils';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { useNavigate } from 'react-router-dom';
@@ -244,11 +246,15 @@ const InviteCard = memo(({ invite }: { invite: ConnectionInvite }) => {
 // ─── Main Page ───────────────────────────────────────────────────────────────
 export const NetworkPage = () => {
     const { username, profilePhoto } = useAuth();
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const [showInviteModal, setShowInviteModal] = useState(false);
     const [showInvites, setShowInvites] = useState(true);
-    const [activeSubTab, setActiveSubTab] = useState<'friends' | 'chat'>('friends');
+    const [activeSubTab, setActiveSubTab] = useState<'friends' | 'chat' | 'people'>('friends');
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
     const [activeChatFriend, setActiveChatFriend] = useState<{ id: string; name: string } | null>(null);
+    const [isAddPersonModalOpen, setIsAddPersonModalOpen] = useState(false);
+    const [confirmingDeletePersonId, setConfirmingDeletePersonId] = useState<string | null>(null);
 
     const friends = useQuery({
         queryKey: ['friends'],
@@ -259,6 +265,52 @@ export const NetworkPage = () => {
         queryKey: ['incoming-invites'],
         queryFn: api.getIncomingInvites,
     });
+
+    const personsQuery = useQuery({
+        queryKey: ['persons'],
+        queryFn: api.getPersons,
+    });
+
+    const createPersonMutation = useMutation({
+        mutationFn: api.createPerson,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['persons'] });
+            toast.success('Person added!');
+            setIsAddPersonModalOpen(false);
+        },
+        onError: (error: any) => toast.error(error.message || 'Failed to add person'),
+    });
+
+    const deletePersonMutation = useMutation({
+        mutationFn: api.deletePerson,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['persons'] });
+            toast.success('Person removed');
+        },
+        onError: (error: any) => toast.error(error.message || 'Failed to delete person'),
+    });
+
+    const handleDeletePerson = (id: string) => {
+        if (confirmingDeletePersonId === id) {
+            deletePersonMutation.mutate(id);
+            setConfirmingDeletePersonId(null);
+        } else {
+            setConfirmingDeletePersonId(id);
+            setTimeout(() => setConfirmingDeletePersonId(prev => prev === id ? null : prev), 3000);
+        }
+    };
+
+    const handleAddPerson = (name: string) => {
+        const exists = (personsQuery.data || []).some(
+            p => p.name.trim().toLowerCase() === name.trim().toLowerCase()
+        );
+        if (exists) {
+            toast.info('Person already exists');
+            setIsAddPersonModalOpen(false);
+            return;
+        }
+        createPersonMutation.mutate(name.trim());
+    };
 
     const friendsList = friends.data || [];
     const invitesList = invites.data || [];
@@ -298,7 +350,7 @@ export const NetworkPage = () => {
                         return (
                             <motion.button
                                 key={friend.id}
-                                onClick={() => setActiveChatFriend({ id: friend.id, name })}
+                                onClick={() => setActiveChatFriend({ id: friend.connectedUserId, name })}
                                 initial={{ opacity: 0, scale: 0 }}
                                 animate={{ opacity: 1, scale: pos.scale }}
                                 transition={{ delay: index * 0.1, type: "spring", stiffness: 200, damping: 20 }}
@@ -388,6 +440,18 @@ export const NetworkPage = () => {
                     <MessageSquare className="w-4 h-4" />
                     Chat
                 </button>
+                <button
+                    onClick={() => setActiveSubTab('people')}
+                    className={cn(
+                        'flex-1 py-2 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-1.5',
+                        activeSubTab === 'people'
+                            ? 'bg-card text-foreground shadow-sm'
+                            : 'text-muted-foreground'
+                    )}
+                >
+                    <User className="w-4 h-4" />
+                    People
+                </button>
             </div>
 
             {activeSubTab === 'chat' ? (
@@ -397,6 +461,81 @@ export const NetworkPage = () => {
                             setActiveChatFriend({ id: friendId, name: friendName })
                         }
                     />
+                </div>
+            ) : activeSubTab === 'people' ? (
+                <div className="lg:max-w-2xl lg:mx-auto space-y-3">
+                    {personsQuery.isLoading ? (
+                        [...Array(3)].map((_, i) => (
+                            <div key={i} className="bg-card p-4 rounded-2xl border border-border/50 flex items-center gap-3 animate-pulse">
+                                <div className="w-10 h-10 rounded-full bg-muted shrink-0" />
+                                <div className="flex-1 space-y-2">
+                                    <div className="h-4 bg-muted rounded w-32" />
+                                    <div className="h-3 bg-muted rounded w-24" />
+                                </div>
+                            </div>
+                        ))
+                    ) : (personsQuery.data || []).length === 0 ? (
+                        <div className="text-center py-16">
+                            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
+                                <User className="w-8 h-8 text-primary" />
+                            </div>
+                            <h3 className="font-semibold mb-1">No people added yet</h3>
+                            <p className="text-sm text-muted-foreground mb-4">Add people you track loans and expenses with</p>
+                            <button
+                                onClick={() => setIsAddPersonModalOpen(true)}
+                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-2xl text-sm font-medium"
+                            >
+                                <Plus className="w-4 h-4" />
+                                Add your first person
+                            </button>
+                        </div>
+                    ) : (
+                        (personsQuery.data || []).map((person) => (
+                            <motion.div
+                                key={person.id}
+                                initial={{ opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="bg-card p-4 rounded-2xl border border-border/50 hover:border-primary/20 transition-all hover:shadow-md flex items-center justify-between group cursor-pointer"
+                                onClick={() => navigate(`/persons/${encodeURIComponent(person.name)}`)}
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg">
+                                        {person.name.charAt(0).toUpperCase()}
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">{person.name}</p>
+                                        <p className="text-xs text-muted-foreground">Added {new Date(person.createdAt).toLocaleDateString()}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                    <motion.button
+                                        onClick={(e) => { e.stopPropagation(); handleDeletePerson(person.id); }}
+                                        className={cn(
+                                            'p-2 rounded-xl transition-all opacity-0 group-hover:opacity-100 focus:opacity-100 text-xs font-semibold flex items-center gap-1',
+                                            confirmingDeletePersonId === person.id
+                                                ? 'bg-destructive text-destructive-foreground opacity-100 px-3'
+                                                : 'text-muted-foreground hover:text-destructive hover:bg-destructive/10'
+                                        )}
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                        {confirmingDeletePersonId === person.id && <span>Confirm?</span>}
+                                    </motion.button>
+                                    <ChevronRight className="w-5 h-5 text-muted-foreground/50 group-hover:text-primary transition-colors" />
+                                </div>
+                            </motion.div>
+                        ))
+                    )}
+
+                    {/* FAB for people tab */}
+                    {(personsQuery.data || []).length > 0 && (
+                        <button
+                            onClick={() => setIsAddPersonModalOpen(true)}
+                            className="fixed bottom-24 right-6 w-14 h-14 bg-primary text-primary-foreground rounded-2xl shadow-lg flex items-center justify-center active:scale-95 transition-transform z-20"
+                            aria-label="Add new person"
+                        >
+                            <Plus className="w-6 h-6" strokeWidth={2.5} />
+                        </button>
+                    )}
                 </div>
             ) : isLoading ? (
                 <div className="flex items-center gap-4 overflow-x-auto pb-4 px-1 no-scrollbar lg:max-w-4xl lg:mx-auto">
@@ -507,8 +646,8 @@ export const NetworkPage = () => {
                                         connection={friend}
                                         onOpenChat={() => {
                                             const profile = friend.connectedProfile;
-                                            const name = profile?.fullName || profile?.email || 'Unknown';
-                                            setActiveChatFriend({ id: friend.id, name });
+                                            const name = profile?.fullName || profile?.username || profile?.email || 'Unknown';
+                                            setActiveChatFriend({ id: friend.connectedUserId, name });
                                         }}
                                     />
                                 ))}
@@ -519,6 +658,13 @@ export const NetworkPage = () => {
             )}
 
             <InviteModal isOpen={showInviteModal} onClose={() => setShowInviteModal(false)} />
+
+            <AddPersonModal
+                isOpen={isAddPersonModalOpen}
+                onClose={() => setIsAddPersonModalOpen(false)}
+                onAdd={handleAddPerson}
+                isLoading={createPersonMutation.isPending}
+            />
         </div>
     );
 };

@@ -17,6 +17,7 @@ export const BucketsPage = () => {
   const [activeTab, setActiveTab] = useState<BucketTab>('budgets');
   const [isCreatingGoal, setIsCreatingGoal] = useState(false);
   const [isCreatingBudget, setIsCreatingBudget] = useState(false);
+  const [confirmingDeleteBudgetId, setConfirmingDeleteBudgetId] = useState<string | null>(null);
   const [newGoal, setNewGoal] = useState({
     name: '',
     emoji: '💰',
@@ -112,8 +113,12 @@ export const BucketsPage = () => {
   };
 
   const handleDeleteBudget = (id: string) => {
-    if (window.confirm('Are you sure you want to delete this budget?')) {
+    if (confirmingDeleteBudgetId === id) {
       deleteBudgetMutation.mutate(id);
+      setConfirmingDeleteBudgetId(null);
+    } else {
+      setConfirmingDeleteBudgetId(id);
+      setTimeout(() => setConfirmingDeleteBudgetId(prev => prev === id ? null : prev), 3000);
     }
   };
 
@@ -318,6 +323,7 @@ export const BucketsPage = () => {
                     key={budget.id}
                     budget={budget}
                     onDelete={handleDeleteBudget}
+                    isConfirming={confirmingDeleteBudgetId === budget.id}
                   />
                 ))}
               </div>

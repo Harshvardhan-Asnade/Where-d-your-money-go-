@@ -537,16 +537,27 @@ export const api = {
 
         if (error) throw error;
 
-        return (data || []).map((n: any) => ({
-            id: n.id,
-            userId: n.user_id,
-            type: n.type,
-            title: n.title,
-            body: n.body,
-            data: n.data,
-            isRead: n.is_read,
-            createdAt: n.created_at,
-        }));
+        return (data || []).map((n: any) => {
+            // `n.data` is a JSONB column that may contain `actions` and other metadata
+            const rawData: Record<string, unknown> | null = n.data ?? null;
+            const actions = (rawData?.actions ?? null) as AppNotification['actions'];
+            // Strip actions out into dedicated field, keep rest as metadata
+            const metadata = rawData ? { ...rawData } : null;
+            if (metadata) delete (metadata as any).actions;
+
+            return {
+                id: n.id,
+                userId: n.user_id,
+                type: (n.type as string).toLowerCase(),
+                title: n.title,
+                body: n.body,
+                data: rawData,
+                isRead: n.is_read,
+                createdAt: n.created_at,
+                metadata,
+                actions,
+            } satisfies AppNotification;
+        });
     },
 
     markNotificationsRead: async (ids: string[]) => {

@@ -19,12 +19,14 @@ export interface SharedLoanRequest {
     /** Populated from a join */
     creatorProfile?: {
         id: string;
+        username?: string | null;
         email: string | null;
         fullName: string | null;
         avatarUrl: string | null;
     };
     counterpartyProfile?: {
         id: string;
+        username?: string | null;
         email: string | null;
         fullName: string | null;
         avatarUrl: string | null;

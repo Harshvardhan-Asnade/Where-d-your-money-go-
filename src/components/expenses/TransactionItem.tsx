@@ -19,22 +19,22 @@ interface TransactionItemProps {
 
 // Logic to get styles based on category/type
 const getStyle = (transaction: Transaction) => {
-  // Loan transactions get special black styling
+  // Loan transactions get special dark styling that works in both modes
   if (transaction.type === 'loan') {
     return {
-      bg: "bg-black",
-      iconBg: "bg-white/20",
-      iconColor: "text-white",
-      amountColor: "text-white"
+      bg: "bg-foreground",
+      iconBg: "bg-background/20",
+      iconColor: "text-background",
+      amountColor: "text-background"
     };
   }
 
   if (transaction.type === 'income') {
     return {
-      bg: "bg-[#B8D8BF]", // Sage Green
-      iconBg: "bg-[#E8F3EB]",
-      iconColor: "text-[#0D3E36]",
-      amountColor: "text-[#0D3E36]"
+      bg: "bg-emerald-500/15",
+      iconBg: "bg-emerald-500/20",
+      iconColor: "text-emerald-600 dark:text-emerald-400",
+      amountColor: "text-emerald-700 dark:text-emerald-400"
     };
   }
 
@@ -42,75 +42,75 @@ const getStyle = (transaction: Transaction) => {
   switch (transaction.category.toLowerCase()) {
     case 'transport':
       return {
-        bg: "bg-[#FFF6E5]", // Cream
-        iconBg: "bg-amber-50",
-        iconColor: "text-amber-700",
-        amountColor: "text-amber-700"
+        bg: "bg-amber-500/10",
+        iconBg: "bg-amber-500/15",
+        iconColor: "text-amber-600 dark:text-amber-400",
+        amountColor: "text-amber-700 dark:text-amber-400"
       };
     case 'food':
       return {
-        bg: "bg-white",
-        iconBg: "bg-orange-50",
-        iconColor: "text-orange-600",
-        amountColor: "text-[#0D3E36]"
+        bg: "bg-orange-500/10",
+        iconBg: "bg-orange-500/15",
+        iconColor: "text-orange-600 dark:text-orange-400",
+        amountColor: "text-orange-700 dark:text-orange-400"
       };
     case 'shopping':
       return {
-        bg: "bg-[#EAFBF7]",
-        iconBg: "bg-white",
-        iconColor: "text-[#0D3E36]",
-        amountColor: "text-[#0D3E36]"
+        bg: "bg-primary/10",
+        iconBg: "bg-primary/15",
+        iconColor: "text-primary",
+        amountColor: "text-primary"
       };
     case 'subscription':
       return {
-        bg: "bg-purple-50",
-        iconBg: "bg-purple-100",
-        iconColor: "text-purple-600",
-        amountColor: "text-purple-700"
+        bg: "bg-purple-500/10",
+        iconBg: "bg-purple-500/15",
+        iconColor: "text-purple-600 dark:text-purple-400",
+        amountColor: "text-purple-700 dark:text-purple-400"
       };
     case 'health':
     case 'medical':
       return {
-        bg: "bg-rose-50",
-        iconBg: "bg-rose-100",
-        iconColor: "text-rose-600",
-        amountColor: "text-rose-700"
+        bg: "bg-rose-500/10",
+        iconBg: "bg-rose-500/15",
+        iconColor: "text-rose-600 dark:text-rose-400",
+        amountColor: "text-rose-700 dark:text-rose-400"
       };
     case 'entertainment':
       return {
-        bg: "bg-violet-50",
-        iconBg: "bg-violet-100",
-        iconColor: "text-violet-600",
-        amountColor: "text-violet-700"
+        bg: "bg-violet-500/10",
+        iconBg: "bg-violet-500/15",
+        iconColor: "text-violet-600 dark:text-violet-400",
+        amountColor: "text-violet-700 dark:text-violet-400"
       };
     case 'utilities':
     case 'bills':
       return {
-        bg: "bg-sky-50",
-        iconBg: "bg-sky-100",
-        iconColor: "text-sky-600",
-        amountColor: "text-sky-700"
+        bg: "bg-sky-500/10",
+        iconBg: "bg-sky-500/15",
+        iconColor: "text-sky-600 dark:text-sky-400",
+        amountColor: "text-sky-700 dark:text-sky-400"
       };
     case 'travel':
       return {
-        bg: "bg-teal-50",
-        iconBg: "bg-teal-100",
-        iconColor: "text-teal-600",
-        amountColor: "text-teal-700"
+        bg: "bg-teal-500/10",
+        iconBg: "bg-teal-500/15",
+        iconColor: "text-teal-600 dark:text-teal-400",
+        amountColor: "text-teal-700 dark:text-teal-400"
       };
     case 'education':
       return {
-        bg: "bg-indigo-50",
-        iconBg: "bg-indigo-100",
-        iconColor: "text-indigo-600",
-        amountColor: "text-indigo-700"
+        bg: "bg-indigo-500/10",
+        iconBg: "bg-indigo-500/15",
+        iconColor: "text-indigo-600 dark:text-indigo-400",
+        amountColor: "text-indigo-700 dark:text-indigo-400"
       };
     default:
       return {
-        bg: "bg-white",
-        iconBg: "bg-[#88E2C8]/30",
-        iconColor: "text-[#0D3E36]",
-        amountColor: "text-[#0D3E36]"
+        bg: "bg-card border border-border/60",
+        iconBg: "bg-primary/10",
+        iconColor: "text-primary",
+        amountColor: "text-foreground"
       };
   }
 }

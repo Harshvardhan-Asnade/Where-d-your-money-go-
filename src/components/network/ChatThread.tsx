@@ -124,7 +124,7 @@ export const ChatThread = ({ friendId, friendName, onBack }: ChatThreadProps) =>
         queryFn: () => api.getOrCreateChatThread(friendId),
     });
 
-    const threadId = (threadData as any)?.id || (threadData as any)?.[0]?.id;
+    const threadId = threadData as string | undefined;
 
     // Fetch messages
     const { data: messages = [], isLoading: loadingMessages } = useQuery({

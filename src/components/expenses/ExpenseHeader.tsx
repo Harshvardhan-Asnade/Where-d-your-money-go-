@@ -66,7 +66,7 @@ export const ExpenseHeader = ({
           <div className="flex items-center gap-4">
             <button
               onClick={onNotifications}
-              className="relative w-10 h-10 rounded-full bg-white border border-border shadow-sm flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+              className="relative w-10 h-10 rounded-full bg-card border border-border shadow-sm flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
               aria-label="Open notifications"
             >
               <Bell className="w-5 h-5 text-primary" />
@@ -91,7 +91,7 @@ export const ExpenseHeader = ({
         <div className="mb-8 lg:mb-12">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-bold text-primary/60 tracking-[0.2em] uppercase">Period Balance</p>
-            <div className="flex items-center gap-1 bg-white rounded-full px-2 py-1 shadow-sm border border-border">
+            <div className="flex items-center gap-1 bg-card rounded-full px-2 py-1 shadow-sm border border-border">
               <button onClick={onPrevMonth} className="p-1 hover:bg-muted rounded-full transition-colors">
                 <ChevronLeft className="w-4 h-4 text-primary" />
               </button>
@@ -126,7 +126,7 @@ export const ExpenseHeader = ({
         </div>
 
         {/* Action Buttons Row - Wrapped in Container */}
-        <div className="bg-white/50 backdrop-blur-sm rounded-[32px] p-2 shadow-sm border border-border/50 mb-6 lg:mb-0 max-w-2xl">
+        <div className="bg-card/70 backdrop-blur-sm rounded-[32px] p-2 shadow-sm border border-border/50 mb-6 lg:mb-0 max-w-2xl">
           <div className="flex items-center gap-3">
             {/* Add Money (Primary) */}
             <button
@@ -140,7 +140,7 @@ export const ExpenseHeader = ({
             {/* Analytics (Secondary) */}
             <button
               onClick={() => onAnalytics ? onAnalytics() : toast.info('Analytics feature coming soon!')}
-              className="flex-1 flex items-center justify-center gap-2 bg-white text-primary border-2 border-primary/10 px-6 py-4 rounded-[24px] hover:bg-primary/5 hover:border-primary/20 active:scale-95 transition-all"
+              className="flex-1 flex items-center justify-center gap-2 bg-muted text-primary border border-border px-6 py-4 rounded-[24px] hover:bg-muted/80 active:scale-95 transition-all"
             >
               <BarChart3 className="w-5 h-5" />
               <span className="font-bold text-sm sm:text-base">View Trends</span>
@@ -150,7 +150,7 @@ export const ExpenseHeader = ({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className="w-[4rem] h-[4rem] flex items-center justify-center bg-white text-primary border-2 border-primary/10 rounded-[24px] hover:bg-primary/5 hover:border-primary/20 active:scale-95 transition-all outline-none"
+                  className="w-[4rem] h-[4rem] flex items-center justify-center bg-muted text-primary border border-border rounded-[24px] hover:bg-muted/80 active:scale-95 transition-all outline-none"
                   aria-label="More options"
                 >
                   <MoreHorizontal className="w-6 h-6" />

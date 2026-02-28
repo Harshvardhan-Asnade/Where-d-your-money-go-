@@ -74,27 +74,27 @@ export const PersonDetailPage = () => {
                             className="px-4 pt-4 pb-1 grid grid-cols-3 gap-2"
                         >
                             {/* Given */}
-                            <div className="bg-gradient-to-br from-emerald-50 to-green-50 border border-emerald-200/60 rounded-2xl p-3 text-center">
-                                <div className="w-8 h-8 mx-auto mb-1.5 rounded-full bg-emerald-100 flex items-center justify-center">
-                                    <TrendingUp className="w-4 h-4 text-emerald-600" />
+                            <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-3 text-center">
+                                <div className="w-8 h-8 mx-auto mb-1.5 rounded-full bg-emerald-500/15 flex items-center justify-center">
+                                    <TrendingUp className="w-4 h-4 text-emerald-500" />
                                 </div>
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 mb-0.5">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-500 mb-0.5">
                                     Sent
                                 </p>
-                                <p className="text-sm font-extrabold text-emerald-700 truncate">
+                                <p className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 truncate">
                                     {formatAmount(totalGiven)}
                                 </p>
                             </div>
 
                             {/* Taken */}
-                            <div className="bg-gradient-to-br from-red-50 to-rose-50 border border-red-200/60 rounded-2xl p-3 text-center">
-                                <div className="w-8 h-8 mx-auto mb-1.5 rounded-full bg-red-100 flex items-center justify-center">
+                            <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-3 text-center">
+                                <div className="w-8 h-8 mx-auto mb-1.5 rounded-full bg-red-500/15 flex items-center justify-center">
                                     <TrendingDown className="w-4 h-4 text-red-500" />
                                 </div>
                                 <p className="text-[10px] font-bold uppercase tracking-wider text-red-500 mb-0.5">
                                     Received
                                 </p>
-                                <p className="text-sm font-extrabold text-red-600 truncate">
+                                <p className="text-sm font-extrabold text-red-600 dark:text-red-400 truncate">
                                     {formatAmount(totalTaken)}
                                 </p>
                             </div>
@@ -109,10 +109,10 @@ export const PersonDetailPage = () => {
                                 </p>
                                 <p
                                     className={`text-sm font-extrabold truncate ${netBalance > 0
-                                            ? 'text-emerald-700'
-                                            : netBalance < 0
-                                                ? 'text-red-600'
-                                                : 'text-foreground'
+                                        ? 'text-emerald-600 dark:text-emerald-400'
+                                        : netBalance < 0
+                                            ? 'text-red-600 dark:text-red-400'
+                                            : 'text-foreground'
                                         }`}
                                 >
                                     {netBalance > 0 ? '+' : ''}

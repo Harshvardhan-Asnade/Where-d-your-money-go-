@@ -11,6 +11,7 @@ import { motion } from 'framer-motion';
 
 export const PersonsPage = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
     const queryClient = useQueryClient();
     const navigate = useNavigate();
     const { t } = useLanguage();
@@ -43,9 +44,14 @@ export const PersonsPage = () => {
         },
     });
 
-    const handleDelete = (id: string, name: string) => {
-        if (window.confirm(`Are you sure you want to delete ${name}?`)) {
+    const handleDelete = (id: string) => {
+        if (confirmingDeleteId === id) {
             deletePersonMutation.mutate(id);
+            setConfirmingDeleteId(null);
+        } else {
+            setConfirmingDeleteId(id);
+            // Auto-reset after 3 seconds if user doesn't confirm
+            setTimeout(() => setConfirmingDeleteId(prev => prev === id ? null : prev), 3000);
         }
     };
 
@@ -121,13 +127,17 @@ export const PersonsPage = () => {
                                 </div>
 
                                 <div className="flex items-center gap-1">
-                                    <button
-                                        onClick={(e) => { e.stopPropagation(); handleDelete(person.id, person.name); }}
-                                        className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
-                                        aria-label={`Delete ${person.name}`}
+                                    <motion.button
+                                        onClick={(e) => { e.stopPropagation(); handleDelete(person.id); }}
+                                        className={`p-2 rounded-xl transition-all opacity-0 group-hover:opacity-100 focus:opacity-100 text-xs font-semibold px-3 flex items-center gap-1 ${confirmingDeleteId === person.id
+                                                ? 'bg-destructive text-destructive-foreground opacity-100'
+                                                : 'text-muted-foreground hover:text-destructive hover:bg-destructive/10'
+                                            }`}
+                                        aria-label={confirmingDeleteId === person.id ? 'Confirm delete' : `Delete ${person.name}`}
                                     >
-                                        <Trash2 className="w-5 h-5" />
-                                    </button>
+                                        <Trash2 className="w-4 h-4" />
+                                        {confirmingDeleteId === person.id && <span>Confirm?</span>}
+                                    </motion.button>
                                     <ChevronRight className="w-5 h-5 text-muted-foreground/50 group-hover:text-primary transition-colors" />
                                 </div>
                             </motion.div>

@@ -33,6 +33,7 @@ import {
 export const SettingsPage = () => {
   const [dailyReminders, setDailyReminders] = useState(true);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const { signOut, user, profilePhoto, displayName, username } = useAuth();
   const navigate = useNavigate();
   const { language, setLanguage, t } = useLanguage();
@@ -88,15 +89,18 @@ export const SettingsPage = () => {
   };
 
   const handleDeleteAccount = async () => {
-    if (window.confirm("Are you SURE you want to delete your account? This will wipe ALL your transactions, goals, and budgets. This action CANNOT be undone.")) {
-      try {
-        await api.deleteAllUserData();
-        await signOut();
-        toast.success("Account data deleted and signed out.");
-        navigate('/auth');
-      } catch (error: any) {
-        toast.error("Failed to delete account data: " + error.message);
-      }
+    if (!confirmingDelete) {
+      setConfirmingDelete(true);
+      setTimeout(() => setConfirmingDelete(false), 5000);
+      return;
+    }
+    try {
+      await api.deleteAllUserData();
+      await signOut();
+      toast.success("Account data deleted and signed out.");
+      navigate('/auth');
+    } catch (error: any) {
+      toast.error("Failed to delete account data: " + error.message);
     }
   }
 
@@ -245,16 +249,6 @@ export const SettingsPage = () => {
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </button>
 
-          <button
-            onClick={() => navigate('/persons')}
-            className="w-full flex items-center px-5 py-4 border-b border-border/50 state-layer interactive-card relative text-left"
-          >
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center mr-4">
-              <User className="w-5 h-5 text-cyan-600" />
-            </div>
-            <span className="flex-1 text-left font-medium text-sm">Manage Persons</span>
-            <ChevronRight className="w-5 h-5 text-muted-foreground" />
-          </button>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -352,12 +346,22 @@ export const SettingsPage = () => {
 
           <button
             onClick={handleDeleteAccount}
-            className="w-full flex items-center px-5 py-4 hover:bg-destructive/10 transition-colors relative text-left"
+            className={`w-full flex items-center px-5 py-4 transition-colors relative text-left ${confirmingDelete
+                ? 'bg-destructive/15 rounded-b-3xl'
+                : 'hover:bg-destructive/10'
+              }`}
           >
-            <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center mr-4">
+            <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center mr-4 shrink-0">
               <Trash2 className="w-5 h-5 text-red-600" />
             </div>
-            <span className="flex-1 text-left font-medium text-sm text-destructive">{t('delete_account')}</span>
+            <div className="flex-1 text-left">
+              <span className="font-medium text-sm text-destructive block">
+                {confirmingDelete ? '⚠️ Tap again to confirm delete' : t('delete_account')}
+              </span>
+              {confirmingDelete && (
+                <span className="text-xs text-destructive/70">This will wipe all your data. Cannot be undone.</span>
+              )}
+            </div>
           </button>
         </div>
       </div>

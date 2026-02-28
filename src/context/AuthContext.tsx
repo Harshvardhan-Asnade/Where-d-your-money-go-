@@ -124,8 +124,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 setDisplayName(null);
                 setUsername(null);
             }
-
-            setLoading(false);
+            // Note: setLoading(false) is intentionally NOT called here.
+            // loading is only set to false once after the initial getSession() call.
         });
 
         return () => subscription.unsubscribe();
